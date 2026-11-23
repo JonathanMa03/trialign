@@ -24,9 +24,9 @@ from trialign.data.partitions import freeze_partitions  # noqa: E402
 from trialign.models.retrieval import retrieve_neighbors  # noqa: E402
 from trialign.models.tfidf import TfidfEncoder  # noqa: E402
 
-PACKET = ROOT / "data/processed/pair_pilot_v1/training_review_v2.jsonl"
+PACKET = ROOT / "data/archive/pair_pilot_v1/training_review_v2.jsonl"
 POLICY = ROOT / "configs/pair_review_sampling_v2.json"
-CORPUS = ROOT / "data/processed/trial100_v1.parquet"
+CORPUS = ROOT / "data/current/corpus/trial100_v1.parquet"
 PINS = {
     "mpnet": "e8c3b32edf5434bc2275fc9bab85f82640a19130",
     "biolord": "167aab527b238a50ca65224e6319215d2ff4fc9f",
@@ -44,15 +44,15 @@ def normalized(text):
 def prepare():
     freeze_partitions(ROOT, verify=True)
     policy = json.loads(POLICY.read_text())
-    partitions = json.loads((ROOT / "data/processed/partitions_v1/partitions.json").read_text())
-    inventory = json.loads((ROOT / "data/processed/family_audit_v1/trial_inventory.json").read_text())
+    partitions = json.loads((ROOT / "data/current/support/partitions_v1/partitions.json").read_text())
+    inventory = json.loads((ROOT / "data/current/support/family_audit_v1/trial_inventory.json").read_text())
     records = load_parquet_corpus(CORPUS)
     train_indices = [i for i, r in enumerate(records) if partitions["assignments"][r.trial_id] == "train"]
     train = [records[i] for i in train_indices]
     by_id = {r.criterion_id: r for r in train}
     pilot = [json.loads(line) for line in (PACKET.parent / "pairs.jsonl").read_text().splitlines()]
     inputs = [CORPUS, POLICY, Path(__file__), PACKET.parent / "pairs.jsonl",
-              ROOT / "data/processed/partitions_v1/manifest.json",
+              ROOT / "data/current/support/partitions_v1/manifest.json",
               ROOT / "configs/retrieval_relevance_v1.json"]
     rng = np.random.default_rng(policy["seed"])
 

@@ -112,8 +112,8 @@ def finalize(audit, decisions_path, pilot):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--audit", type=Path, default=Path("data/processed/family_audit_v1"))
+    parser.add_argument("--audit", type=Path, default=Path("data/current/support/family_audit_v1"))
     parser.add_argument("--decisions", type=Path, default=Path("configs/family_audit_decisions_v1.json"))
-    parser.add_argument("--pilot", type=Path, default=Path("data/processed/pair_pilot_v1/manifest.json"))
+    parser.add_argument("--pilot", type=Path, default=Path("data/archive/pair_pilot_v1/manifest.json"))
     args = parser.parse_args()
     finalize(args.audit, args.decisions, args.pilot)

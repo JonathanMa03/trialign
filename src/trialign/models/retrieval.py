@@ -11,6 +11,7 @@ def retrieve_neighbors(
     model="tfidf",
     model_revision=None,
     text_field="comparison_text",
+    scorer=None,
 ):
     if top_k < 1:
         raise ValueError("top_k must be at least 1.")
@@ -25,33 +26,34 @@ def retrieve_neighbors(
 
     for i, query in enumerate(records):
         # Score one query at a time, avoiding an all-by-all matrix.
-        similarities = embeddings[i:i + 1] @ embeddings.T
+        similarities = scorer(i) if scorer is not None else embeddings[i : i + 1] @ embeddings.T
 
         if sparse.issparse(similarities):
             scores = similarities.toarray().ravel()
         else:
             scores = np.asarray(similarities).ravel()
+        if len(scores) != len(records) or not np.isfinite(scores).all():
+            raise ValueError("Retrieval scores must be finite and cover every candidate.")
 
         candidates = [
             j
             for j, candidate in enumerate(records)
-            if candidate.criterion_id != query.criterion_id
-            and candidate.trial_id != query.trial_id
+            if candidate.criterion_id != query.criterion_id and candidate.trial_id != query.trial_id
         ]
 
-        candidates.sort(
-            key=lambda j: (-float(scores[j]), records[j].criterion_id)
-        )
+        candidates.sort(key=lambda j: (-float(scores[j]), records[j].criterion_id))
 
         for rank, j in enumerate(candidates[:top_k], start=1):
-            neighbors.append({
-                "query_id": query.criterion_id,
-                "candidate_id": records[j].criterion_id,
-                "rank": rank,
-                "score": float(scores[j]),
-                "model": model,
-                "model_revision": model_revision,
-                "text_field": text_field,
-            })
+            neighbors.append(
+                {
+                    "query_id": query.criterion_id,
+                    "candidate_id": records[j].criterion_id,
+                    "rank": rank,
+                    "score": float(scores[j]),
+                    "model": model,
+                    "model_revision": model_revision,
+                    "text_field": text_field,
+                }
+            )
 
     return neighbors

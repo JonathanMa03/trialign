@@ -15,7 +15,7 @@ from trialign.tools.correspondence import NoClinicalCounterpart, correspondence
 from trialign.tools.registry import ToolRegistry
 from trialign.tools.source_quality import assess_source
 
-VERSION = "agent-runtime-8"
+VERSION = "agent-runtime-12"
 AgentResult = PairResult
 
 

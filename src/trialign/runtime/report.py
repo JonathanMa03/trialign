@@ -126,6 +126,9 @@ def comparison_workbook(job):
                 [f"{agent} {field} (USD)", value if value is not None else "Unknown"]
             )
     summary = job["summary"]
+    from trialign.runtime.scoring import trial_score
+
+    score = trial_score(job)
     sheet(
         "Summary",
         ["Item", "Value"],
@@ -136,6 +139,14 @@ def comparison_workbook(job):
             ["Criteria A / B", f"{len(job['criteria_a'])} / {len(job['criteria_b'])}"],
             ["Run status", job["status"]],
             ["Run message", job.get("message", "")],
+            ["Trial score contract", score["version"]],
+            ["Trial similarity estimate / 100", score["estimate"]],
+            ["Score status", score["status"]],
+            ["Unresolved-score lower / upper", f"{score['lower']} / {score['upper']}"],
+            ["Score interpretation", score["message"]],
+            ["Scoring settings", json.dumps(score["settings"], sort_keys=True)],
+            ["Comparison mode", job.get("comparison_mode", "Historical relationship run")],
+            ["Missing importance weights", score.get("unassessed_importance", 0)],
             ["Assigned candidate pairs", summary["candidate_pairs"]],
             ["Examined pairs", summary["compared_pairs"]],
             ["Evidence-supported proposals", summary["supported_pairs"]],
@@ -164,6 +175,126 @@ def comparison_workbook(job):
         [32, 115],
     )
     records = {r["criterion_id"]: r for r in job["criteria_a"] + job["criteria_b"]}
+    sheet(
+        "Criterion importance",
+        [
+            "Criterion",
+            "Trial",
+            "Concept",
+            "Source",
+            "Importance",
+            "Estimate importance",
+            "Method",
+            "Rank",
+            "Rationale",
+            "Evidence",
+            "Human reviewed",
+        ],
+        [
+            [
+                r["criterion_id"],
+                r["trial_id"],
+                r["entity"],
+                r["source"],
+                r["importance"],
+                r["estimated_importance"],
+                r["method"],
+                r["rank"],
+                r["rationale"],
+                r["quote"],
+                r["human_reviewed"],
+            ]
+            for r in score.get("importance", [])
+        ],
+        [40, 25, 30, 90, 16, 18, 30, 12, 80, 70, 20],
+    )
+    sheet(
+        "Importance review history",
+        [
+            "Criterion",
+            "Version",
+            "Importance",
+            "Reviewer",
+            "Rationale",
+            "Created (UTC)",
+            "Contract",
+        ],
+        [
+            [
+                id,
+                i,
+                r["importance"],
+                r["reviewer_id"],
+                r["rationale"],
+                r["created_at"],
+                r["contract"],
+            ]
+            for id, history in job.get("importance_reviews", {}).items()
+            for i, r in enumerate(history, 1)
+        ],
+        [45, 12, 18, 30, 95, 32, 25],
+    )
+    sheet(
+        "Score contributions",
+        [
+            "Unit",
+            "Kind",
+            "Criterion IDs",
+            "Source text",
+            "Mass",
+            "Agreement",
+            "Estimate agreement",
+            "Contribution points from 50",
+            "Lower contribution",
+            "Upper contribution",
+            "Method",
+            "Uncertain",
+            "Reason",
+            "Importance weight",
+            "From trial side",
+            "Trial IDs",
+        ],
+        [
+            [
+                u["unit_id"],
+                u["kind"],
+                "\n".join(u["criterion_ids"]),
+                "\n↔\n".join(u["sources"]),
+                u["mass"],
+                u["agreement"],
+                u["estimated_agreement"],
+                u["contribution"],
+                u["lower_contribution"],
+                u["upper_contribution"],
+                u["method"],
+                u["uncertain"],
+                u["reason"],
+                u["weight"],
+                u["side"],
+                " ↔ ".join(str(id or "") for id in u["trial_ids"]),
+            ]
+            for u in score["contributions"]
+        ],
+        [40, 18, 45, 90, 10, 16, 18, 24, 22, 22, 30, 15, 90, 20, 20, 45],
+    )
+    sheet(
+        "Score review history",
+        ["Unit", "Version", "Agreement", "Reviewer", "Rationale", "Created (UTC)", "Contract"],
+        [
+            [
+                unit,
+                i,
+                review["agreement"],
+                review["reviewer_id"],
+                review["rationale"],
+                review["created_at"],
+                review["contract"],
+            ]
+            for unit, history in job.get("score_reviews", {}).items()
+            for i, review in enumerate(history, 1)
+        ],
+        [45, 12, 18, 30, 95, 32, 25],
+    )
     results = {(r["criterion_a_id"], r["criterion_b_id"]): r for r in job["results"]}
     pair_rows = []
     for candidate in job["candidates"]:
@@ -178,7 +309,14 @@ def comparison_workbook(job):
                 a["source"],
                 b["entity"],
                 b["source"],
-                readable(result.get("label")) or "No decision",
+                (
+                    f"Agreement: {(result.get('agreement_score') or {}).get('agreement')}"
+                    if result.get("comparison_mode") == "continuous_similarity"
+                    and (result.get("agreement_score") or {}).get("accepted")
+                    else "Agreement needs review"
+                    if result.get("comparison_mode") == "continuous_similarity"
+                    else readable(result.get("label")) or "No decision"
+                ),
                 "Not examined"
                 if not result
                 else "Needs review"
@@ -204,6 +342,8 @@ def comparison_workbook(job):
                 else "Not run",
                 (result.get("model_prediction") or {}).get("relevance_score"),
                 (result.get("model_prediction") or {}).get("artifact_sha256", ""),
+                (result.get("agreement_score") or {}).get("agreement"),
+                (result.get("agreement_score") or {}).get("accepted"),
             ]
         )
     sheet(
@@ -213,7 +353,7 @@ def comparison_workbook(job):
             "A criterion source",
             "B concept",
             "B criterion source",
-            "Proposed relationship",
+            "Comparison summary (historical label for legacy runs)",
             "Decision status",
             "Explanation",
             "Comparison frame",
@@ -230,9 +370,35 @@ def comparison_workbook(job):
             "Learned proposal (uncalibrated)",
             "Learned relevance score",
             "Learned artifact SHA-256",
+            "Continuous agreement",
+            "Agreement proposal supported",
         ],
         pair_rows,
-        [25, 65, 25, 65, 27, 30, 80, 60, 70, 27, 65, 24, 22, 22, 36, 36, 32, 75, 40, 24, 75],
+        [
+            25,
+            65,
+            25,
+            65,
+            27,
+            30,
+            80,
+            60,
+            70,
+            27,
+            65,
+            24,
+            22,
+            22,
+            36,
+            36,
+            32,
+            75,
+            40,
+            24,
+            75,
+            24,
+            28,
+        ],
     )
     coverage_rows = []
     for side in ["a", "b"]:

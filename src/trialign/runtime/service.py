@@ -31,6 +31,7 @@ from trialign.models.runtime import (
 )
 from trialign.runtime.catalog import Catalog
 from trialign.runtime.metrics import estimate_api_cost, pricing_settings
+from trialign.runtime.scoring import scoring_settings, trial_score
 from trialign.runtime.storage import (
     atomic_write,
     migrate_legacy_runs,
@@ -49,7 +50,7 @@ def now():
     return datetime.now(UTC).isoformat()
 
 
-def alignment_candidates(a, b, *, encoder=None, min_score=0):
+def alignment_candidates(a, b, *, encoder=None, min_score=0, projection_out=None):
     """Maximum-weight one-to-one assignment with explicit unmatched options.
 
     Shared parent prose never supplies a retrieval feature or a concept mapping.
@@ -59,6 +60,17 @@ def alignment_candidates(a, b, *, encoder=None, min_score=0):
 
     if not a or not b:
         return []
+    from trialign.runtime.criterion_units import canonical_records
+    from trialign.schemas import CriterionRecord
+
+    a = [
+        CriterionRecord.model_validate(r)
+        for r in canonical_records([r.model_dump(mode="json") for r in a])[0]
+    ]
+    b = [
+        CriterionRecord.model_validate(r)
+        for r in canonical_records([r.model_dump(mode="json") for r in b])[0]
+    ]
     a = sorted(a, key=lambda row: row.criterion_id)
     b = sorted(b, key=lambda row: row.criterion_id)
     if len({r.criterion_id for r in a + b}) != len(a) + len(b):
@@ -70,7 +82,15 @@ def alignment_candidates(a, b, *, encoder=None, min_score=0):
     if hasattr(encoder, "fit"):
         encoder.fit(texts)
     vectors = encoder.encode(texts)
-    similarities = vectors[: len(a)] @ vectors[len(a) :].T
+    if projection_out is not None:
+        from trialign.runtime.projection import project_criteria
+
+        projection_out.update(project_criteria(vectors, a, b))
+    similarities = (
+        encoder.pair_scores(texts, len(a))
+        if getattr(encoder, "name", None) == "bm25"
+        else vectors[: len(a)] @ vectors[len(a) :].T
+    )
     similarities = (
         similarities.toarray() if hasattr(similarities, "toarray") else np.asarray(similarities)
     )
@@ -83,7 +103,11 @@ def alignment_candidates(a, b, *, encoder=None, min_score=0):
             allowed, reason = correspondence(left, right)
             if allowed and np.isfinite(similarities[i, j]) and similarities[i, j] >= min_score:
                 score = float(similarities[i, j])
-                weights[i, j] = 1 + max(0, min(1, score))
+                weights[i, j] = 1 + (
+                    score / (1 + score)
+                    if getattr(encoder, "name", None) == "bm25"
+                    else max(0, min(1, score))
+                )
                 reasons[i, j] = reason
     rows, columns = linear_sum_assignment(weights, maximize=True)
     candidates = []
@@ -165,6 +189,9 @@ class ComparisonService:
             "skill_version": planner.skills.version,
             "tools": list(AgentOrchestrator().tools.names),
             "matching_policy": MATCHING_VERSION,
+            "scoring_defaults": scoring_settings(),
+            "default_comparison_mode": "continuous_similarity",
+            "importance_layers": ["rank", "assign_continuous_values"],
             "hooks": [
                 "clinical counterpart gate",
                 "input_validation",
@@ -248,8 +275,12 @@ class ComparisonService:
         if retrieval_model in BASELINE_TOKEN_LIMITS:
             raw_options.setdefault("max_seq_length", BASELINE_TOKEN_LIMITS[retrieval_model])
         options = EncoderOptions.model_validate(raw_options)
-        if retrieval_model not in {"tfidf", "mpnet", "biolord", "trained"}:
+        if retrieval_model not in {"tfidf", "bm25", "mpnet", "biolord", "biobert", "trained"}:
             raise ValueError("Choose a registered retrieval model.")
+        if retrieval_model != "bm25" and options.min_score > 1:
+            raise ValueError("Cosine candidate thresholds must not exceed 1.")
+        if retrieval_model == "bm25" and options.min_score < 0:
+            raise ValueError("BM25 candidate thresholds must be nonnegative.")
         if (
             retrieval_model in BASELINE_TOKEN_LIMITS
             and options.max_seq_length > BASELINE_TOKEN_LIMITS[retrieval_model]
@@ -259,6 +290,14 @@ class ComparisonService:
                 "choose a smaller value."
             )
         use_relationship_model = bool(request.get("use_relationship_model", False))
+        comparison_mode = request.get(
+            "comparison_mode",
+            "legacy_relationship" if use_relationship_model else "continuous_similarity",
+        )
+        if comparison_mode not in {"continuous_similarity", "legacy_relationship"}:
+            raise ValueError("Unknown comparison mode.")
+        if comparison_mode == "continuous_similarity" and use_relationship_model:
+            raise ValueError("The old relationship classifier is not a continuous scorer.")
         artifact_metadata = None
         if use_relationship_model or retrieval_model == "trained":
             manifest_path = configured_artifact(self.root) / "manifest.json"
@@ -278,6 +317,7 @@ class ComparisonService:
                 "testing_only": bool(manifest.get("draft_labels")),
             }
         pricing = pricing_settings(request.get("pricing"))
+        score_config = scoring_settings(request.get("scoring_settings"))
         requested_pairs = int(request.get("max_pairs", 0))
         max_pairs = requested_pairs
         raw_calls = request.get("max_model_calls", 200)
@@ -295,6 +335,7 @@ class ComparisonService:
             retrieval_started = time.perf_counter()
             retrieval_cpu_started = time.thread_time()
             deferred = not synchronous
+            criterion_map = {}
             if deferred:
                 candidates = []
                 encoder_metadata = {
@@ -320,13 +361,14 @@ class ComparisonService:
                     else self.encoder_pool.get(retrieval_model, options)
                 )
                 candidates = alignment_candidates(
-                    a, b, encoder=encoder, min_score=options.min_score
+                    a, b, encoder=encoder, min_score=options.min_score, projection_out=criterion_map
                 )
                 encoder_metadata = (
                     encoder.metadata()
                     if hasattr(encoder, "metadata")
                     else {"id": retrieval_model, "options": options.model_dump()}
                 )
+                criterion_map["representation_metadata"] = encoder_metadata
             retrieval_seconds = time.perf_counter() - retrieval_started
             retrieval_cpu_seconds = time.thread_time() - retrieval_cpu_started
             max_pairs = (
@@ -338,7 +380,11 @@ class ComparisonService:
             run_id = "run-" + uuid4().hex
             inputs = [r.model_dump(mode="json") for r in [*a, *b]]
             job = {
-                "schema_version": "comparison-run-1",
+                "schema_version": "comparison-run-2",
+                "comparison_mode": comparison_mode,
+                "criterion_importance": {},
+                "importance_reviews": {},
+                "importance_assessments": {},
                 "note": str(request.get("note") or "").strip(),
                 "display_status": "",
                 "run_id": run_id,
@@ -375,6 +421,9 @@ class ComparisonService:
                     "max_seconds": seconds,
                     "requested_pair_limit": requested_pairs,
                     "pricing": pricing,
+                    "scoring_settings": score_config,
+                    "comparison_mode": comparison_mode,
+                    "importance_max_output_tokens": 8000,
                     "request_timeout_seconds": 35,
                     "max_output_tokens": 1800,
                 },
@@ -395,9 +444,12 @@ class ComparisonService:
                 "max_seconds": seconds,
                 "use_llm": bool(request.get("use_llm", True)),
                 "candidates": candidates,
+                "criterion_map": criterion_map,
                 "matching_policy": MATCHING_VERSION,
                 "results": [],
                 "reviews": {},
+                "scoring_settings": score_config,
+                "score_reviews": {},
                 "events": [],
                 "revision": 0,
                 "message": "Comparison queued",
@@ -458,6 +510,7 @@ class ComparisonService:
                         [CriterionRecord.model_validate(r) for r in job["criteria_b"]],
                         encoder=encoder,
                         min_score=options.min_score,
+                        projection_out=job.setdefault("criterion_map", {}),
                     )
                     job["encoder_metadata"] = (
                         encoder.metadata()
@@ -465,6 +518,7 @@ class ComparisonService:
                         else job["encoder_metadata"]
                     )
                     settings["encoder_metadata"] = job["encoder_metadata"]
+                    job["criterion_map"]["representation_metadata"] = job["encoder_metadata"]
                     job["retrieval_pending"] = False
                 finally:
                     job["metrics"]["retrieval_seconds"] = round(time.perf_counter() - started, 6)
@@ -513,19 +567,127 @@ class ComparisonService:
                     job["model_calls"] = budget.model_calls
                     self._save(job)
 
+            if (
+                job["scoring_settings"]["importance"] == "llm_two_layer"
+                and provider is not None
+                and job["use_llm"]
+            ):
+                from trialign.agents.importance import ImportanceAssessmentError, propose_importance
+                from trialign.runtime.criterion_units import canonical_records
+
+                def importance_event(stage, data):
+                    event_hook(
+                        {
+                            "stage": stage,
+                            "data": data,
+                            "time": now(),
+                            "sequence": len(job["events"]) + 1,
+                            "run_id": run_id,
+                        }
+                    )
+
+                for side in ("a", "b"):
+                    budget.check()
+                    canonical, _ = canonical_records(job["criteria_" + side])
+                    try:
+                        assessment = propose_importance(
+                            [CriterionRecord.model_validate(r) for r in canonical],
+                            job["title_" + side],
+                            provider,
+                            budget,
+                            importance_event,
+                        )
+                    except BudgetExceeded:
+                        raise
+                    except Exception as exc:
+                        assessment = {
+                            "weights": {},
+                            "error": type(exc).__name__,
+                            "message": str(exc)
+                            if isinstance(exc, ImportanceAssessmentError)
+                            else "Importance assessment failed; numerical values need review.",
+                        }
+                    with self.lock:
+                        job["importance_assessments"][side] = assessment
+                        job["criterion_importance"].update(assessment["weights"])
+                        self._save(job)
+
             for candidate in job["candidates"][: job["max_pairs"]]:
                 budget.check()
                 a = CriterionRecord.model_validate(records[candidate["a"]])
                 b = CriterionRecord.model_validate(records[candidate["b"]])
-                result = runner.compare(a, b, budget=budget, on_event=event_hook, run_id=run_id)
-                with self.lock:
-                    job["results"].append(
-                        {
-                            **result.model_dump(mode="json"),
-                            "retrieval_score": candidate["retrieval_score"],
-                        }
+                if job.get("comparison_mode") == "continuous_similarity":
+                    from trialign.agents.scoring import compare_requirements
+
+                    result_data = compare_requirements(
+                        a,
+                        b,
+                        provider if job["use_llm"] else None,
+                        budget,
+                        event_hook,
+                        run_id=run_id,
                     )
-                    self._save(job)
+                    with self.lock:
+                        job["results"].append(
+                            {**result_data, "retrieval_score": candidate["retrieval_score"]}
+                        )
+                        self._save(job)
+                    if result_data.get("budget_limited"):
+                        raise BudgetExceeded(result_data["rationale"])
+                else:
+                    result = runner.compare(a, b, budget=budget, on_event=event_hook, run_id=run_id)
+                    with self.lock:
+                        job["results"].append(
+                            {
+                                **result.model_dump(mode="json"),
+                                "retrieval_score": candidate["retrieval_score"],
+                            }
+                        )
+                        self._save(job)
+                    # Continuous agreement is a new task; do not map old partial/directional
+                    # classes to arbitrary numbers. Preserve the pair even if scoring is limited.
+                    if (
+                        provider is not None
+                        and job["use_llm"]
+                        and not result.should_escalate
+                        and result.label
+                        not in {RelationshipLabel.EQUIVALENT, RelationshipLabel.CONTRADICTORY}
+                    ):
+                        from trialign.agents.scoring import propose_agreement
+
+                        def score_event(stage, data, pair_result=result):
+                            event_hook(
+                                {
+                                    "stage": stage,
+                                    "data": data,
+                                    "time": now(),
+                                    "sequence": len(job["events"]) + 1,
+                                    "pair_id": pair_result.pair_id,
+                                    "trace_id": pair_result.trace_id,
+                                    "run_id": run_id,
+                                }
+                            )
+
+                        try:
+                            if budget.remaining_model_calls < 3:
+                                raise BudgetExceeded(
+                                    "Insufficient budget for continuous agreement scoring"
+                                )
+                            score = propose_agreement(a, b, provider, budget, score_event)
+                        except BudgetExceeded:
+                            raise
+                        except Exception as exc:
+                            score = {
+                                "accepted": False,
+                                "agreement": None,
+                                "rationale": (
+                                    f"Agreement scoring failed ({type(exc).__name__}); "
+                                    "review required."
+                                ),
+                            }
+                        with self.lock:
+                            job["results"][-1]["agreement_score"] = score
+                            self._save(job)
             budget.check()
             limited = len(job["results"]) < len(job["candidates"])
             job["status"] = "limited" if limited else "completed"
@@ -534,7 +696,7 @@ class ComparisonService:
                 f"{len(job['candidates'])} retrieved candidates. "
                 "Remaining candidates were not examined."
                 if limited
-                else "All retrieved candidates processed; inspect unresolved cases and coverage."
+                else "Comparison finished; inspect agreement and importance contributions."
             )
         except BudgetExceeded as exc:
             job["status"] = "cancelled" if budget.cancelled.is_set() else "limited"
@@ -584,6 +746,7 @@ class ComparisonService:
 
     def _save(self, job):
         job["updated_at"] = now()
+        job["trial_score"] = trial_score(job)
         write_run(self.directory, job)
 
     def get(self, run_id):
@@ -609,6 +772,11 @@ class ComparisonService:
             "supported_pairs": len(supported),
             "needs_review": sum(r["should_escalate"] for r in results),
             "reviewed_pairs": len(job["reviews"]),
+            "reviewed_items": (
+                len(job["reviews"])
+                + len(job.get("score_reviews", {}))
+                + len(job.get("importance_reviews", {}))
+            ),
             "labels": dict(Counter(r["label"] for r in results if r["label"])),
         }
         from trialign.schemas import CriterionRecord
@@ -658,6 +826,7 @@ class ComparisonService:
                         if identifier not in candidates
                         else "One-to-one counterpart examined; see its decision and review status."
                     )
+        job["trial_score"] = trial_score(job)
         return job
 
     def list_runs(self):
@@ -731,4 +900,139 @@ class ComparisonService:
             history.append(decision.model_dump(mode="json"))
             job["revision"] += 1
             self._save(job)
+        return self.get(run_id)
+
+    def review_score(self, run_id, body):
+        """Append a separately reviewed continuous score, never overwrite old labels."""
+        import math
+
+        with self.lock:
+            job = read_run(self.directory, run_id)
+            if job["status"] in {"queued", "running", "cancelling"}:
+                raise ValueError("Wait for the run to finish before reviewing scores.")
+            if int(body.get("expected_revision", -1)) != job["revision"]:
+                raise ValueError("This review changed in another window; reload before saving.")
+            units = {u["unit_id"]: u for u in trial_score(job)["contributions"]}
+            unit_id = str(body.get("unit_id", ""))
+            if unit_id not in units:
+                raise ValueError("Scoring unit is not part of this comparison.")
+            raw = body.get("agreement")
+            if isinstance(raw, bool):
+                raise ValueError("Agreement must be a number between 0 and 1.")
+            agreement = float(raw)
+            if not math.isfinite(agreement) or not 0 <= agreement <= 1:
+                raise ValueError("Agreement must be between 0 and 1.")
+            reviewer = str(body.get("reviewer_id", "")).strip()
+            rationale = str(body.get("rationale", "")).strip()
+            if not reviewer or not rationale:
+                raise ValueError("Provide reviewer name and rationale.")
+            job.setdefault("score_reviews", {}).setdefault(unit_id, []).append(
+                {
+                    "agreement": agreement,
+                    "reviewer_id": reviewer,
+                    "rationale": rationale,
+                    "created_at": now(),
+                    "contract": "trial-score-2",
+                    "relationship_review_count": units[unit_id].get("relationship_review_count", 0),
+                }
+            )
+            job["revision"] += 1
+            self._save(job)
+        return self.get(run_id)
+
+    def review_importance(self, run_id, body):
+        """Append human importance review, independently of pairing and agreement."""
+        import math
+
+        from trialign.runtime.criterion_units import canonical_records
+
+        with self.lock:
+            job = read_run(self.directory, run_id)
+            if job["status"] in {"queued", "running", "cancelling"}:
+                raise ValueError("Wait for the run to finish before reviewing importance.")
+            if int(body.get("expected_revision", -1)) != job["revision"]:
+                raise ValueError("This review changed in another window; reload before saving.")
+            if job.get("scoring_settings", {}).get("importance") == "equal":
+                raise ValueError("Equal-baseline weights are fixed. Start a weighted/manual run.")
+            rows = canonical_records(job["criteria_a"])[0] + canonical_records(job["criteria_b"])[0]
+            id = str(body.get("criterion_id", ""))
+            if id not in {r["criterion_id"] for r in rows}:
+                raise ValueError("Criterion is not a scored requirement in this run.")
+            value = body.get("importance")
+            if isinstance(value, bool):
+                raise ValueError("Importance must be between 0 and 1.")
+            value = float(value)
+            if not math.isfinite(value) or not 0 <= value <= 1:
+                raise ValueError("Importance must be between 0 and 1.")
+            reviewer, rationale = (
+                str(body.get("reviewer_id", "")).strip(),
+                str(body.get("rationale", "")).strip(),
+            )
+            if not reviewer or not rationale:
+                raise ValueError("Provide reviewer name and rationale.")
+            job.setdefault("importance_reviews", {}).setdefault(id, []).append(
+                {
+                    "importance": value,
+                    "reviewer_id": reviewer,
+                    "rationale": rationale,
+                    "created_at": now(),
+                    "contract": "trial-score-2",
+                }
+            )
+            if trial_score(job)["estimate"] is None:
+                raise ValueError("At least one criterion must retain a positive importance weight.")
+            job["revision"] += 1
+            self._save(job)
+        return self.get(run_id)
+
+    def build_criterion_map(self, run_id):
+        """Add a missing map to a saved run without rerunning comparisons or LLM calls."""
+        with self.lock:
+            job = read_run(self.directory, run_id)
+            if job["status"] in {"queued", "running", "cancelling"}:
+                raise ValueError(
+                    "The criterion map is built during candidate retrieval; wait or stop the run."
+                )
+            if job.get("criterion_map", {}).get("points"):
+                return self.get(run_id)
+            revision = job["revision"]
+        from trialign.schemas import CriterionRecord
+
+        settings = job.get("provider_settings", {})
+        model = settings.get("retrieval_model", job.get("encoder", "tfidf"))
+        if model not in {"tfidf", "bm25", "mpnet", "biolord", "biobert", "trained"}:
+            raise ValueError("Historical representation is not registered; start a new comparison.")
+        raw_options = dict(
+            settings.get("encoder_options") or job.get("encoder_metadata", {}).get("options") or {}
+        )
+        raw_options.setdefault("max_seq_length", BASELINE_TOKEN_LIMITS.get(model, 384))
+        options = EncoderOptions.model_validate(raw_options)
+        encoder = (
+            self.encoder_factory()
+            if self._injected_encoder and model == "tfidf"
+            else self.encoder_pool.get(model, options)
+        )
+        expected = job.get("encoder_metadata", {}).get("artifact_sha256")
+        if model == "trained" and expected != encoder.artifact_digest:
+            raise ValueError(
+                "Trained representation changed; start a new comparison to build a matching map."
+            )
+        projection = {}
+        started = time.perf_counter()
+        alignment_candidates(
+            [CriterionRecord.model_validate(r) for r in job["criteria_a"]],
+            [CriterionRecord.model_validate(r) for r in job["criteria_b"]],
+            encoder=encoder,
+            projection_out=projection,
+        )
+        projection["build_seconds"] = time.perf_counter() - started
+        projection["representation_metadata"] = (
+            encoder.metadata() if hasattr(encoder, "metadata") else {"id": model}
+        )
+        with self.lock:
+            current = read_run(self.directory, run_id)
+            if current["revision"] != revision:
+                raise ValueError("The run changed while building its map; reload and try again.")
+            current["criterion_map"] = projection
+            self._save(current)
         return self.get(run_id)

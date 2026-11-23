@@ -4,15 +4,16 @@ from __future__ import annotations
 
 import hashlib
 import json
+from collections.abc import Iterable
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any
 
 import pandas as pd
 from pydantic import ValidationError
 
+from trialign.data.paths import PROJECT_ROOT, data_path
 from trialign.schemas import CriterionRecord
-
 
 REQUIRED_COLUMNS = {
     "source",
@@ -109,7 +110,7 @@ def load_corpus(
     Invalid rows are reported rather than silently dropped. Set ``fail_on_invalid``
     when producing a frozen dataset.
     """
-    source = Path(path)
+    source = data_path(PROJECT_ROOT, path)
     frame = pd.read_excel(source, sheet_name=sheet, dtype=object)
     missing = sorted(REQUIRED_COLUMNS - set(frame.columns))
     if missing:
@@ -128,12 +129,14 @@ def load_corpus(
         try:
             records.append(CriterionRecord.model_validate(row))
         except ValidationError as exc:
-            errors.append({
-                "excel_row": excel_row,
-                "criterion_id": row.get("criterion_id"),
-                "trial_id": row.get("trial_id"),
-                "errors": exc.errors(include_url=False),
-            })
+            errors.append(
+                {
+                    "excel_row": excel_row,
+                    "criterion_id": row.get("criterion_id"),
+                    "trial_id": row.get("trial_id"),
+                    "errors": exc.errors(include_url=False),
+                }
+            )
 
     if fail_on_invalid and errors:
         raise ValueError(f"{len(errors)} workbook rows failed schema validation")
@@ -195,7 +198,7 @@ def write_corpus(
 
 def load_parquet_corpus(path: str | Path) -> list[CriterionRecord]:
     """Read a corpus previously written by :func:`write_corpus`."""
-    source = Path(path)
+    source = data_path(PROJECT_ROOT, path)
     frame = pd.read_parquet(source)
     manifest_path = source.with_suffix(source.suffix + ".manifest.json")
     if manifest_path.exists():
@@ -216,4 +219,3 @@ def load_parquet_corpus(path: str | Path) -> list[CriterionRecord]:
         normalized = normalize_workbook_row(row)
         records.append(CriterionRecord.model_validate(normalized))
     return records
-

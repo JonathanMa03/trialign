@@ -87,6 +87,12 @@ def handler(service):
                         return self.send_json(200, service.cancel(run_id))
                     if method == "POST" and parts[-1] == "review":
                         return self.send_json(200, service.review(run_id, body))
+                    if method == "POST" and parts[-1] == "importance-review":
+                        return self.send_json(200, service.review_importance(run_id, body))
+                    if method == "POST" and parts[-1] == "criterion-map":
+                        return self.send_json(200, service.build_criterion_map(run_id))
+                    if method == "POST" and parts[-1] == "score-review":
+                        return self.send_json(200, service.review_score(run_id, body))
                     if method == "GET" and parts[-1] == "export":
                         if parse_qs(urlparse(self.path).query).get("format") == ["json"]:
                             return self.send_json(

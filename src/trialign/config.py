@@ -8,14 +8,16 @@ from typing import Any
 import yaml
 from pydantic import BaseModel, Field
 
+from trialign.data.paths import data_path
+
 ROOT = Path(__file__).resolve().parents[2]
 
 
 class DataConfig(BaseModel):
-    source_workbook: Path = Path("data/trial100_v1.xlsx")
+    source_workbook: Path = Path("data/current/corpus/trial100_v1.xlsx")
     review_sheet: str = "Human Review"
     reviewed_statuses: list[str] = Field(default_factory=lambda: ["accepted", "corrected"])
-    processed_dir: Path = Path("data/processed")
+    processed_dir: Path = Path("data/working")
     artifact_dir: Path = Path("artifacts")
 
 
@@ -39,7 +41,7 @@ class Settings(BaseModel):
         return int(self.project.get("seed", 20261011))
 
     def resolve(self, path: Path) -> Path:
-        return path if path.is_absolute() else ROOT / path
+        return data_path(ROOT, path)
 
 
 def load_settings(path: str | Path | None = None) -> Settings:
@@ -52,4 +54,3 @@ def load_settings(path: str | Path | None = None) -> Settings:
     if abs(total - 1.0) > 1e-8:
         raise ValueError(f"Split proportions must sum to 1.0, got {total}.")
     return settings
-

@@ -15,6 +15,8 @@ from uuid import uuid4
 import numpy as np
 from pydantic import BaseModel, ConfigDict, Field
 
+from trialign.models.biobert import MODEL_ID, POOLING, REVISION, BioBERTEncoder
+from trialign.models.bm25 import BM25Encoder
 from trialign.models.dense import DenseEncoder
 from trialign.models.tfidf import TfidfEncoder
 
@@ -24,8 +26,9 @@ BASELINES = {
         "e8c3b32edf5434bc2275fc9bab85f82640a19130",
     ),
     "biolord": ("FremyCompany/BioLORD-2023", "167aab527b238a50ca65224e6319215d2ff4fc9f"),
+    "biobert": (MODEL_ID, REVISION),
 }
-BASELINE_TOKEN_LIMITS = {"mpnet": 384, "biolord": 128}
+BASELINE_TOKEN_LIMITS = {"mpnet": 384, "biolord": 128, "biobert": 512}
 SERIALIZER = "criterion-v1"
 
 
@@ -70,7 +73,9 @@ class EncoderOptions(BaseModel):
     device: Literal["cpu", "cuda", "mps", "auto"] = "cpu"
     batch_size: int = Field(default=16, ge=1, le=256)
     max_seq_length: int = Field(default=384, ge=16, le=8192)
-    min_score: float = Field(default=0, ge=-1, le=1)
+    min_score: float = Field(default=0, ge=-1, allow_inf_nan=False)
+    bm25_k1: float = Field(default=1.5, gt=0, le=20)
+    bm25_b: float = Field(default=0.75, ge=0, le=1)
     ngram_max: int = Field(default=2, ge=1, le=3)
     max_features: int | None = Field(default=None, ge=100, le=500000)
 
@@ -106,6 +111,19 @@ def encoder_capabilities(root):
         importlib.util.find_spec("sentence_transformers") is not None
         and importlib.util.find_spec("torch") is not None
     )
+    biobert = (
+        importlib.util.find_spec("transformers") is not None
+        and importlib.util.find_spec("torch") is not None
+    )
+    if biobert:
+        from importlib.metadata import PackageNotFoundError, version
+
+        try:
+            biobert = tuple(
+                int(part) for part in version("torch").split("+")[0].split(".")[:2]
+            ) >= (2, 6)
+        except (PackageNotFoundError, ValueError):
+            biobert = False
     trained, draft = False, False
     try:
         manifest = json.loads((configured_artifact(root) / "manifest.json").read_text())
@@ -115,14 +133,21 @@ def encoder_capabilities(root):
         pass
     return [
         {"id": "tfidf", "label": "TF-IDF", "available": True},
+        {"id": "bm25", "label": "BM25", "available": True},
         *[
             {
                 "id": k,
-                "label": k.upper() if k == "mpnet" else "BioLORD",
-                "available": dense,
+                "label": {
+                    "mpnet": "MPNet",
+                    "biolord": "BioLORD",
+                    "biobert": "BioBERT (mean-pooled)",
+                }[k],
+                "available": biobert if k == "biobert" else dense,
                 "revision": v[1],
                 "max_seq_length": BASELINE_TOKEN_LIMITS[k],
-                "reason": "" if dense else "Install the models optional dependencies.",
+                "reason": ""
+                if (biobert if k == "biobert" else dense)
+                else "Install models dependencies (BioBERT requires torch >= 2.6).",
             }
             for k, v in BASELINES.items()
         ],
@@ -154,9 +179,15 @@ class RuntimeEncoder:
                     "backend serve --pilot-model test command."
                 )
             self.artifact_digest = self.backend.artifact_digest
-        elif name not in {"tfidf", *BASELINES}:
+        elif name not in {"tfidf", "bm25", *BASELINES}:
             raise ValueError("Unknown retrieval model.")
-        self.revision = BASELINES[name][1] if name in BASELINES else self.artifact_digest
+        self.revision = (
+            BASELINES[name][1]
+            if name in BASELINES
+            else "bm25-okapi-1"
+            if name == "bm25"
+            else self.artifact_digest
+        )
 
     def text(self, record):
         return (
@@ -166,13 +197,22 @@ class RuntimeEncoder:
         )
 
     def fit(self, texts):
-        if self.name == "tfidf":
+        if self.name == "bm25":
+            self.backend = BM25Encoder(k1=self.options.bm25_k1, b=self.options.bm25_b).fit(texts)
+        elif self.name == "tfidf":
             self.backend = TfidfEncoder()
             self.backend.vectorizer.set_params(
                 ngram_range=(1, self.options.ngram_max), max_features=self.options.max_features
             )
             self.backend.fit(texts)
         return self
+
+    def pair_scores(self, texts, left_count):
+        if self.name != "bm25":
+            raise ValueError("Explicit pair scoring is only used by BM25.")
+        forward = self.backend.scores(texts[:left_count])[:, left_count:]
+        reverse = self.backend.scores(texts[left_count:])[:, :left_count]
+        return (forward + reverse.T) / 2
 
     def metadata(self):
         return {
@@ -189,20 +229,23 @@ class RuntimeEncoder:
             "serializer": SERIALIZER if self.name == "trained" else "entity-source-v1",
             "options": self.options.model_dump(),
             "cache_hit": self.cache_hit,
+            "score_type": "bidirectional_mean_raw_bm25" if self.name == "bm25" else "cosine",
+            "pooling": POOLING if self.name == "biobert" else None,
+            "lexical_revision": "bm25-okapi-1" if self.name == "bm25" else None,
             "effective_max_seq_length": (
                 None
-                if self.name == "tfidf"
+                if self.name in {"tfidf", "bm25"}
                 else self.backend.config.max_seq_length
                 if self.name == "trained"
                 else self.options.max_seq_length
             ),
             "effective_device": "cpu"
-            if self.name == "tfidf"
+            if self.name in {"tfidf", "bm25"}
             else "embedding_cache"
             if self.cache_hit
             else getattr(self.backend, "effective_device", self.options.device),
             "effective_batch_size": None
-            if self.name == "tfidf"
+            if self.name in {"tfidf", "bm25"}
             else self.backend.config.batch_size
             if self.name == "trained"
             else self.options.batch_size,
@@ -210,13 +253,14 @@ class RuntimeEncoder:
 
     def encode(self, texts):
         texts = list(texts)
-        if self.name == "tfidf":
+        if self.name in {"tfidf", "bm25"}:
             return self.backend.encode(texts)
         key = hashlib.sha256(
             json.dumps(
                 {
                     "encoder": self.name,
                     "revision": self.revision,
+                    **({"pooling": POOLING} if self.name == "biobert" else {}),
                     "options": {
                         k: v
                         for k, v in self.options.model_dump().items()
@@ -241,7 +285,7 @@ class RuntimeEncoder:
                     path.unlink(missing_ok=True)
             if self.backend is None:
                 model, revision = BASELINES[self.name]
-                self.backend = DenseEncoder(
+                self.backend = (BioBERTEncoder if self.name == "biobert" else DenseEncoder)(
                     model,
                     revision=revision,
                     device=self.options.device,
@@ -285,7 +329,7 @@ class EncoderPool:
         self.lock = threading.Lock()
 
     def get(self, name, options):
-        if name == "tfidf":
+        if name in {"tfidf", "bm25"}:
             return RuntimeEncoder(self.root, name, options)
         # Ranking thresholds do not alter embeddings or require another loaded model.
         key = name + json.dumps(

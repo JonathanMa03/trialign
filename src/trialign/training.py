@@ -16,6 +16,7 @@ from torch.nn import functional as F
 
 from trialign.data.annotations import load_label_split
 from trialign.data.partitions import sha
+from trialign.data.paths import PROJECT_ROOT, data_path
 from trialign.models.joint import LABELS, JointModel, device_name
 from trialign.models.runtime import BASELINES, SERIALIZER, serialize_criterion
 from trialign.schemas import CriterionRecord
@@ -75,6 +76,7 @@ def train_model(
     resume=False,
     checkpoint_every_updates=10,
 ):
+    release = data_path(root or PROJECT_ROOT, release)
     output = Path(output)
     if output.exists():
         raise ValueError("Model directory exists; use a new experiment version.")
@@ -129,9 +131,9 @@ def _train_model(release, output, config, *, root, synthetic, allow_draft_labels
 
         partitions = load_partition_release(root)
         if manifest.get("corpus_sha256") != sha(
-            Path(root) / "data/processed/trial100_v1.parquet"
+            Path(root) / "data/current/corpus/trial100_v1.parquet"
         ) or manifest.get("partitions_sha256") != sha(
-            Path(root) / "data/processed/partitions_v1/manifest.json"
+            Path(root) / "data/current/support/partitions_v1/manifest.json"
         ):
             raise ValueError("Label corpus/partition fingerprints do not match this repository.")
         for split, rows in [("train", train), ("validation", validation)]:

@@ -10,10 +10,12 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 from trialign.data.corpus import load_parquet_corpus
+from trialign.data.paths import PARTITIONS as PARTITION_DIRECTORY
+from trialign.data.paths import data_path
 
 PARTITIONS = ("train", "validation", "test")
 POLICY = Path("configs/evaluation_policy_v1.json")
-RELEASE = Path("data/processed/partitions_v1")
+RELEASE = PARTITION_DIRECTORY
 
 
 def sha(path):
@@ -146,14 +148,14 @@ def contract_text(root, policy):
 
 def payloads(root):
     policy = json.loads((root / POLICY).read_text())
-    corpus = root / policy["corpus"]
+    corpus = data_path(root, policy["corpus"])
     if sha(corpus) != policy["corpus_sha256"]:
         raise ValueError("Frozen corpus checksum changed.")
     metadata = json.loads(corpus.with_suffix(".parquet.manifest.json").read_text())
     if metadata["parquet_sha256"] != sha(corpus):
         raise ValueError("Corpus manifest does not match the snapshot.")
-    family = json.loads((root / policy["family_mapping"]).read_text())
-    inventory = json.loads((root / policy["inventory"]).read_text())
+    family = json.loads(data_path(root, policy["family_mapping"]).read_text())
+    inventory = json.loads(data_path(root, policy["inventory"]).read_text())
     if family["corpus_sha256"] != sha(corpus):
         raise ValueError("Family map was generated for a different corpus.")
     if sha(root / "configs/family_audit_decisions_v1.json") != family["decision_ledger_sha256"]:
@@ -271,7 +273,7 @@ def payloads(root):
 
 def freeze_partitions(root, output=None, *, verify=False):
     root = Path(root)
-    output = Path(output) if output else root / RELEASE
+    output = data_path(root, output or RELEASE)
     generated, policy = payloads(root)
     sources = [
         POLICY,
@@ -284,7 +286,7 @@ def freeze_partitions(root, output=None, *, verify=False):
         Path("data/processed/pair_pilot_v1/manifest.json"),
         Path("data/processed/pair_pilot_v1/release_v1/manifest.json"),
     ]
-    provenance = {str(path): sha(root / path) for path in sources}
+    provenance = {str(path): sha(data_path(root, path)) for path in sources}
     contract_hash = hashlib.sha256(contract_text(root, policy).encode()).hexdigest()
     if verify:
         manifest = json.loads((output / "manifest.json").read_text())

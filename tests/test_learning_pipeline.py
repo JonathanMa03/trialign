@@ -700,7 +700,7 @@ def test_annotation_import_uses_tracked_workbook_without_local_jsonl(synthetic_w
     from trialign.data.annotations import inspect_annotations
 
     source, _, headers = synthetic_workbook
-    registry = tmp_path / "data/processed/pair_pilot_v1/trial100_v1_pair_labeling.xlsx"
+    registry = tmp_path / "data/current/reviews/pair_relationship_review.xlsx"
     registry.parent.mkdir(parents=True)
     shutil.copyfile(source, registry)
     report = inspect_annotations(tmp_path, source)

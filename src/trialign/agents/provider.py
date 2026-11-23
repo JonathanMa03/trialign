@@ -67,13 +67,18 @@ class OpenAIProvider:
         schema: type[BaseModel],
         *,
         timeout_seconds: float = 35,
+        max_output_tokens: int = 1800,
     ) -> BaseModel:
         # Call and revision budgets are enforced by the orchestrator, not SDK retries.
         self.calls += 1
         started = time.perf_counter()
-        agent = (
-            "critic" if role in {"criterion_critic_assessment", "criterion_critique"} else "judge"
-        )
+        critic_role = role in {
+            "criterion_critic_assessment",
+            "criterion_critique",
+            "criterion_score_assessment",
+            "criterion_score_critique",
+        }
+        agent = "critic" if critic_role else "judge"
         entry = {
             "agent": agent,
             "role": role,
@@ -83,9 +88,7 @@ class OpenAIProvider:
         }
         try:
             response = self.client.responses.create(
-                model=self.critic_model
-                if role in {"criterion_critic_assessment", "criterion_critique"}
-                else self.model,
+                model=self.critic_model if critic_role else self.model,
                 instructions=instructions,
                 input=json.dumps(payload, ensure_ascii=False),
                 text={
@@ -96,12 +99,20 @@ class OpenAIProvider:
                         "strict": True,
                     }
                 },
-                max_output_tokens=1800,
+                max_output_tokens=max_output_tokens,
                 store=False,
                 timeout=max(1, timeout_seconds),
             )
         except Exception as exc:
             entry["error_type"] = type(exc).__name__
+            entry["error_code"] = getattr(exc, "code", None)
+            entry["http_status"] = getattr(exc, "status_code", None)
+            response = getattr(exc, "response", None)
+            retry_after = getattr(response, "headers", {}).get("retry-after")
+            try:
+                entry["retry_after_seconds"] = float(retry_after) if retry_after else None
+            except (ValueError, TypeError):
+                entry["retry_after_seconds"] = None
             raise
         finally:
             entry["elapsed_seconds"] = round(time.perf_counter() - started, 6)

@@ -201,7 +201,13 @@ def test_review_and_history_survive_reload(tmp_path):
     service = ComparisonService(tmp_path)
     service.catalog.add([age("A"), age("B", 21)], origin="test")
     job = service.create(
-        {"trial_a": "HARNESS-A", "trial_b": "HARNESS-B", "use_llm": False}, synchronous=True
+        {
+            "trial_a": "HARNESS-A",
+            "trial_b": "HARNESS-B",
+            "use_llm": False,
+            "comparison_mode": "legacy_relationship",
+        },
+        synchronous=True,
     )
     pair = job["results"][0]
     body = {
@@ -290,9 +296,9 @@ def test_relocated_checkout_runs_without_upstream_or_credentials(tmp_path):
     standalone = tmp_path / "standalone"
     shutil.copytree(ROOT / "src", standalone / "src", ignore=shutil.ignore_patterns("__pycache__"))
     for relative in [
-        "data/processed/trial100_v1.parquet",
-        "data/processed/trial100_v1.parquet.manifest.json",
-        "data/processed/family_audit_v1/trial_inventory.json",
+        "data/current/corpus/trial100_v1.parquet",
+        "data/current/corpus/trial100_v1.parquet.manifest.json",
+        "data/current/support/family_audit_v1/trial_inventory.json",
     ]:
         destination = standalone / relative
         destination.parent.mkdir(parents=True, exist_ok=True)
@@ -527,7 +533,14 @@ def test_stop_comparison_preserves_partial_results_and_stops_next_pair(tmp_path,
         return original(*args, **kwargs)
 
     monkeypatch.setattr(AgentOrchestrator, "compare", delayed)
-    run = service.create({"trial_a": "HARNESS-A", "trial_b": "HARNESS-B", "use_llm": False})
+    run = service.create(
+        {
+            "trial_a": "HARNESS-A",
+            "trial_b": "HARNESS-B",
+            "use_llm": False,
+            "comparison_mode": "legacy_relationship",
+        }
+    )
     assert entered.wait(3)
     service.cancel(run["run_id"])
     release.set()
@@ -779,8 +792,8 @@ def test_assignment_uses_global_score_instead_of_reusing_top_neighbor():
             # Cross-similarity matrix [[.9, .8], [.85, .1]].
             return np.array([[1.0, 0.0], [0.0, 1.0], [0.9, 0.85], [0.8, 0.1]])
 
-    left = [age("A", criterion_id="a1"), age("A", criterion_id="a2")]
-    right = [age("B", criterion_id="b1"), age("B", criterion_id="b2")]
+    left = [age("A", criterion_id="a1"), age("A", 19, criterion_id="a2")]
+    right = [age("B", criterion_id="b1"), age("B", 19, criterion_id="b2")]
     pairs = alignment_candidates(left, right, encoder=Encoder())
     assert {(p["a"], p["b"]) for p in pairs} == {("a1", "b2"), ("a2", "b1")}
     assert alignment_candidates(left, [age("B", entity="Total Bilirubin")]) == []
@@ -827,7 +840,13 @@ def test_time_budget_preserves_decision_and_marks_remaining_assignment_unexamine
 
     monkeypatch.setattr(AgentOrchestrator, "compare", expire_after_first)
     job = service.create(
-        {"trial_a": "HARNESS-A", "trial_b": "HARNESS-B", "use_llm": False}, synchronous=True
+        {
+            "trial_a": "HARNESS-A",
+            "trial_b": "HARNESS-B",
+            "use_llm": False,
+            "comparison_mode": "legacy_relationship",
+        },
+        synchronous=True,
     )
     assert job["status"] == "limited"
     assert len(job["results"]) == 1
@@ -872,6 +891,10 @@ def test_excel_report_preserves_sources_unexamined_pairs_and_review_history(tmp_
     wb = load_workbook(BytesIO(comparison_workbook(job)))
     assert wb.sheetnames == [
         "Summary",
+        "Criterion importance",
+        "Importance review history",
+        "Score contributions",
+        "Score review history",
         "Pair decisions",
         "Criterion coverage",
         "Review history",
@@ -1171,10 +1194,12 @@ def test_frozen_partitions_cover_corpus_reservations_and_quarantine():
         release["assignments"][t] in {"train", "quarantine"}
         for t in release["development_reserved_trial_ids"]
     )
-    records = load_parquet_corpus(ROOT / "data/processed/trial100_v1.parquet")
-    family = json.loads((ROOT / "data/processed/family_audit_v1/family_mapping.json").read_text())
+    records = load_parquet_corpus(ROOT / "data/current/corpus/trial100_v1.parquet")
+    family = json.loads(
+        (ROOT / "data/current/support/family_audit_v1/family_mapping.json").read_text()
+    )
     inventory = json.loads(
-        (ROOT / "data/processed/family_audit_v1/trial_inventory.json").read_text()
+        (ROOT / "data/current/support/family_audit_v1/trial_inventory.json").read_text()
     )
     policy = json.loads((ROOT / "configs/evaluation_policy_v1.json").read_text())
     sources_by_partition = {

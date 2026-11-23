@@ -3,10 +3,10 @@ project:
   schema_version: "0.1.0"
 
 data:
-  source_workbook: data/trial100_v1.xlsx
+  source_workbook: data/current/corpus/trial100_v1.xlsx
   review_sheet: Human Review
   reviewed_statuses: [accepted, corrected]
-  processed_dir: data/processed
+  processed_dir: data/working
   artifact_dir: artifacts
 
 splits:

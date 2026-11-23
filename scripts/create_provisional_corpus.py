@@ -49,7 +49,7 @@ def main():
     selected.sort(key=lambda record: record.criterion_id)
 
     output = settings.resolve(
-        Path("data/processed/criteria_provisional.parquet")
+        Path("data/working/criteria_provisional.parquet")
     )
     write_corpus(
         selected,

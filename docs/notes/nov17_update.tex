@@ -1,0 +1,351 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=.85in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,enumitem,xcolor,tikz,hyperref}
+\definecolor{trialblue}{HTML}{2475B0}
+\definecolor{trialorange}{HTML}{D87B31}
+\definecolor{ideablue}{HTML}{1655BC}
+\hypersetup{colorlinks=true,linkcolor=trialblue,
+  pdftitle={TriAlign: November 17 Meeting Update}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{.3em}
+\setlength{\emergencystretch}{2em}
+\setlist[itemize]{leftmargin=1.5em,itemsep=.25em,topsep=.3em}
+\setlist[enumerate]{leftmargin=1.7em,itemsep=.3em,topsep=.3em}
+\title{TriAlign: November 17 Update}
+\author{}
+\date{TA Meeting: November 17, 2026}
+
+\begin{document}
+\maketitle
+\vspace{-2em}
+
+\section{Meeting Recap and Adjusted Direction}
+\textbf{Main question organizing the next phase:} Can criterion-level
+comparisons produce an explainable trial-wide similarity score that agrees
+with clinical review, and do importance weighting or LLM assistance improve it?
+
+\begin{itemize}
+\item Focus on how individual terms and atomic criteria contribute to a
+statistical and clinically meaningful similarity score between trials.
+\item Compare individual criteria first, then combine those comparisons into
+an overall trial-wide score.
+\item A weighted average may be a more straightforward starting point than
+classifying which trial is more restrictive and in which direction.
+\item Test whether base embedding models actually capture important differences
+in meaning, rather than just similar wording.
+\item Even if embeddings are insufficient, showing where they fail and creating
+a useful evaluation framework could still be a worthwhile contribution.
+\item Following Jiatong's feedback, start with a small reviewed set and equal
+weights. The blue ideas below are possible extensions toward this same
+question, not separate project goals or prerequisites for the first version.
+\end{itemize}
+
+\section{TODO List}
+\begin{itemize}
+\item Contact Jack after the break to discuss the updated direction.
+\item Implement BioBERT and BM25 alongside TF--IDF, MPNet, and BioLORD.
+\item Prepare a small reviewed set covering thresholds, negation, and timing,
+alongside exact matches, paraphrases, and unmatched criteria.
+\item Define matching and counting rules, then build an equally weighted trial
+score and compare the methods on the same examples.
+\item Include a small set of reviewed whole-trial comparisons to assess whether
+the combined score reflects the important similarities and differences.
+\item Show actual score contributions in the dashboard first. Test weighting,
+LLM assistance, and additional training as later, separate experiments.
+\end{itemize}
+
+\section{Atomic Criteria Comparison and Trial-Wise Score}
+\begin{itemize}
+\item Match atomic criteria between Trial A and Trial B, while keeping their
+original context available.
+\item Score how closely each matched pair agrees. Two criteria can discuss the
+same topic but set different eligibility requirements.
+\item \textbf{Importance applies to all criteria, whether matched or unmatched.}
+Assess each criterion's strength in its trial context; finding a match does
+not itself make that criterion more or less important.
+\item \textbf{The trial-wide score aggregates matched and unmatched criteria,}
+accounting for their importance and showing which criteria drive similarities
+and differences. An important matched rule can be a strong similarity; an
+important difference or genuinely unmatched rule can reduce similarity.
+\item Severity or importance can be continuous, rather than a choice among
+a fixed number of categories. It describes criterion strength in context;
+comparison determines whether the rules agree or differ. The exact aggregation
+method remains open.
+\item \textbf{Working definition:} use ``criterion importance'' for how strongly
+a criterion matters for eligibility in its trial context. ``Severity'' is
+shorthand for this importance, not a measure of how sick a patient is.
+Restrictiveness means how narrow a requirement is; patient impact means who
+or how many people are affected. These are not interchangeable, and the
+review rubric still needs agreement with Jack.
+\item Show what drives the total score, so the user can inspect the individual
+criteria rather than seeing only one number.
+\item The score's meaning still needs agreement: similarity of eligibility
+rules is not automatically the percentage of patients eligible for both trials.
+\end{itemize}
+
+\textbf{First version: equal weights and clear counting rules}
+\begin{itemize}
+\item Give all comparison units equal weight initially. This is a baseline
+to test the framework; it does not assume that all criteria are clinically
+equally important.
+\item Start with one-to-one matches and allow criteria to remain unmatched.
+Count a matched pair once, rather than once for each trial.
+\item Check unmatched criteria for missed matches or extraction gaps before
+treating absence as a true difference. Unknown evidence should remain flagged.
+\item Flag cases where several statements express one requirement. Preserve
+AND/OR context and do not reuse the same criterion across several scored
+matches. Grouped matches can be reviewed as an extension.
+\item Decide how matched agreement and unmatched differences enter the score,
+and how to normalize for different trial sizes. Check that duplicates or
+splitting one requirement into more statements do not unfairly change it.
+\item Review criterion-level results and whole-trial comparisons separately.
+Use development examples to choose the rules, then assess the fixed approach
+on held-out trials using the existing family-aware partitions.
+\end{itemize}
+
+\begingroup\color{ideablue}
+\textbf{Importance weighting: later experiment, open to interpretation and ideas.}
+After the equal-weight framework works, test whether these approaches improve
+agreement with clinical review. They are not decisions from the meeting:
+\begin{itemize}
+\item \textbf{Score strength continuously:} allow any value within an agreed
+range, rather than only low, medium, and high. A range such as 0 to 1 is one
+possible way to display strength, not a finalized choice. Reviewers would
+explain why a criterion has a weaker or stronger effect in these trials.
+\item \textbf{Use reference examples:} agree on examples of weaker and stronger
+effects to make scores consistent. Reviewers could also compare two cases
+and say which has the stronger effect when an exact number is hard to assign.
+\item \textbf{Clinical importance:} consider how a criterion shapes the
+disease group, treatment suitability, or a major safety requirement. Avoid
+assigning the same importance to a topic in every trial.
+\item \textbf{Effect on eligibility:} consider how many patients might be affected.
+This would need patient data or credible estimates; the criterion text alone
+cannot tell us the number excluded.
+\item \textbf{Keep the target clear:} do not combine clinical importance,
+restrictiveness, and patient impact into one weight until the review rubric
+specifies what the weight should represent.
+\item \textbf{Learn from reviewed examples:} once clinicians have ranked enough
+cases, train a model to suggest weights, with a short explanation and an
+option for human correction.
+\item \textbf{Check whether weighting helps:} compare the proposed weights with
+a version where all criteria count equally. Avoid counting repeated or closely
+related rules multiple times. Unclear cases should remain open for review.
+\end{itemize}
+\endgroup
+
+\section{Possible Borrowing Idea from Sentiment Models}
+\textit{Training extension: revisit after the basic scoring framework and
+reviewed evaluation set are established.}
+
+\textbf{What Jack suggested}
+\begin{itemize}
+\item Jack suggested that borrowing from sentiment models could work, with
+pretraining followed by supervised fine-tuning.
+\item The sentiment analogy is about learning the strength of a signal from
+text. Examples such as $(-1,0,+1)$ or $(-2,-1,0,+1,+2)$ illustrate the idea;
+they do not prescribe three or five output categories for TriAlign.
+\item Our scores could be continuous, allowing intermediate values throughout
+an agreed range. Severity should express how strongly a criterion affects
+the comparison, rather than simply assign it to a category.
+\item A financial sentiment model is one possible starting point to test.
+The main idea worth borrowing is learning score strength from examples;
+financial training itself may or may not help with clinical criteria.
+\end{itemize}
+
+\textbf{What would we pretrain?}
+\begin{itemize}
+\item Start with an existing pretrained text model, such as a biomedical
+encoder. We would continue training its language understanding, rather than
+build a new LLM from scratch.
+\item For a BERT-style model, further pretraining could use unlabelled
+eligibility text: hide some words and train the model to predict them from
+the surrounding text. This helps it learn the language used in trial rules;
+it does not directly teach clinical similarity or severity.
+\item Possible material includes eligibility sections, their parent context,
+and relevant protocol text that we are permitted to use. Keep validation and
+test trial families out of this additional training.
+\item Our 100-trial corpus is a small starting collection. Do not assume that
+further pretraining on it will help; test that against simply fine-tuning the
+existing model. More suitable unlabelled text may be needed.
+\item Confirm with Jack whether he meant this additional clinical-language
+training or simply starting from a model that is already pretrained.
+\end{itemize}
+{\small Background: continued training on domain text is described in
+\href{https://aclanthology.org/2020.acl-main.740/}{Don't Stop Pretraining};
+\href{https://huggingface.co/docs/course/chapter7/3}{Hugging Face's masked-language-model tutorial}
+explains the hidden-word approach.}
+
+\textbf{Then do supervised fine-tuning}
+\begin{enumerate}
+\item \textbf{Define the score.} Agree on what similarity and severity measure,
+what the ends of their ranges mean, and examples of intermediate strengths.
+Do not assume a five-level scale. Missing evidence should be marked for
+review rather than treated as a middle-strength score.
+\item \textbf{Prepare reviewed examples.} Each example would include both
+criteria, relevant context, the agreed score, and a short reason. Existing
+relationship labels can inform this work but should not be automatically
+converted into the new scores.
+\item \textbf{Train the scoring model.} Give it both criteria and teach it
+to predict a continuous reviewed score (a regression task), rather than
+choose one of five labels. For severity, provide reviewed strength scores
+and trial context; comparisons of which case has a stronger effect could
+also help train a ranker. Severity training should cover all criteria,
+whether matched or unmatched; pairing is used to compare their requirements.
+\item \textbf{Compare simple alternatives.} Test direct fine-tuning against
+additional clinical pretraining followed by fine-tuning. A financial sentiment
+starting point can be another experiment using the same reviewed examples.
+\item \textbf{Evaluate on held-out trials.} Check agreement with reviewers,
+inspect fuzzy cases, and see whether the resulting trial score is useful.
+Better language prediction alone would not establish better clinical scoring.
+\end{enumerate}
+
+\begingroup\color{ideablue}
+\textbf{Possible LLM roles: staged extensions, open to interpretation and ideas.}
+First test LLM assistance on fuzzy comparisons while keeping weights equal.
+Then test importance weighting separately, so we can tell which change helps.
+The two-layer weighting idea remains a proposed later experiment:
+\begin{itemize}
+\item \textbf{Layer 1 --- rank criteria by severity.} Give the LLM all criteria
+from a trial, their relevant context, and agreed reference examples. Ask it
+to rank their importance, allowing ties and uncertain cases, with short
+source-based reasons. Include both matched and unmatched criteria. Repeat
+for the other trial using the same guidance.
+\item \textbf{Layer 2 --- assign numerical values.} Use the ranking, source
+context, and shared reference examples to assign a continuous importance
+value to each criterion. Ranking tells us the order, but not how far apart
+the values should be. Do not simply convert rank positions into evenly
+spaced weights or force every trial to have equally important top criteria.
+Use the same numerical scale across trials, and check that values respect
+the ranking or flag a conflict for review.
+\item \textbf{Keep importance separate from the match result.} These two layers
+assess criterion strength. The comparison step then uses matched and unmatched
+criteria, together with their weights, to explain the overall similarity.
+Neither layer should invent how many patients would be excluded.
+\item \textbf{Handle fuzzy comparisons.} Ask it to explain differences involving
+exceptions, treatment history, timing, or AND/OR conditions when embedding
+similarity alone is insufficient. Let it return ``needs review'' when the
+source does not support a clear answer.
+\item \textbf{Check whether a criterion is really unmatched.} It could look
+for the same rule expressed elsewhere or across several statements before
+assigning a penalty for its apparent absence.
+\item \textbf{Use the judge/critic workflow.} The judge proposes a score and
+reason. A critic first assesses the sources without seeing that proposal,
+then checks the reasoning. Disagreement can go to human review; agreement
+does not guarantee correctness.
+\item \textbf{Help prepare training examples.} LLM suggestions can reduce
+review effort, but keep them separate from human-approved labels. Evaluate
+against independently reviewed cases, not the LLM's own answers.
+\item \textbf{Keep the final calculation transparent.} The LLM suggests local
+scores or weights; ordinary code combines them into the trial score and the
+dashboard shows their contributions. Compare this with a version without
+LLM assistance to see whether the extra step helps.
+\end{itemize}
+\textbf{Non-LLM ways to determine weights: also open to interpretation and ideas.}
+\begin{itemize}
+\item \textbf{Clinician-defined scoring rules.} Reviewers could agree on how
+to weight criteria using disease relevance, treatment suitability, safety,
+and trial context. Ordinary code would apply the rules and explain each
+weight. Apply the same guidance to matched and unmatched criteria, leaving
+unsupported cases for review.
+\item \textbf{A small supervised scoring model.} Use reviewed examples to
+train a regression model or ranker that predicts continuous strength. Inputs
+could include the clinical topic, the criterion's requirements, and trial
+context. This would not require a generative LLM. Matching similarity alone
+should not be assumed to measure importance.
+\item \textbf{Reviewers compare criteria.} Ask which of two criteria has the
+stronger importance in context, then fit a ranking model from those judgments. This may be
+easier than assigning exact numerical weights at the start, although mapping
+the ranking to a numerical scale would still need agreement.
+\item \textbf{Patient-based estimates, if suitable data become available.}
+Estimate how many patients in a defined reference group are affected by a
+criterion. This could inform one aspect of its weight, but population impact
+is not the same as clinical importance. It also depends on the other trial
+requirements, so interactions would need to be considered.
+\item \textbf{Suggested first comparison.} Begin with reviewer-defined rules
+and equally weighted contributions, then test a small learned scorer against
+LLM suggestions on the same held-out examples. Keep the scoring definition
+consistent so we can assess which approach best reproduces reviewed judgments.
+\end{itemize}
+\endgroup
+
+\section{Visualization and Dashboard}
+\begin{itemize}
+\item \textbf{Panel 1 --- criterion point clouds:} each point is a criterion,
+and each color represents a trial. Nearby points should suggest similar
+criteria. Clicking a point would show the text and its proposed match.
+\item \textbf{Panel 2 --- actual contributions to the trial score:} show the
+contributions used in the calculation, including matched and unmatched
+criteria. Begin with equal weights; add importance weights only when tested.
+The display should identify its reference so positive and negative bars
+have a clear meaning.
+\item Link the panels: selecting a point or bar should highlight the same
+criterion and show why it affected the score.
+\item The point cloud is a visual summary, so its displayed distances may not
+exactly preserve the original similarity scores. A contribution plot can start
+with the score's actual weighted contributions; formal Shapley analysis can
+be investigated later.
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+% Two illustrative panels; positions and bars are not model outputs.
+\draw[rounded corners,draw=black!25,fill=black!2] (0,0) rectangle (7.1,4.5);
+\draw[rounded corners,draw=black!25,fill=black!2] (7.35,0) rectangle (14.45,4.5);
+\node[font=\small\bfseries] at (3.55,4.12) {1. Criteria across two trials};
+\node[font=\small\bfseries] at (10.9,4.12) {2. What changes the similarity score?};
+\fill[trialblue] (.65,3.62) circle (.07);
+\node[anchor=west] at (.8,3.62) {Trial A};
+\fill[trialorange] (2.6,3.62) circle (.07);
+\node[anchor=west] at (2.75,3.62) {Trial B};
+\draw[black!20] (.55,.85) -- (6.6,.85);
+\draw[black!20] (.55,.85) -- (.55,3.25);
+\foreach \x/\y in {1.3/1.5,1.65/1.85,2.0/1.45,2.2/2.15,2.65/1.8,3.0/2.3,3.3/1.65}
+  \fill[trialblue] (\x,\y) circle (.075);
+\foreach \x/\y in {2.35/2.3,2.8/2.0,3.2/2.45,3.65/1.85,3.95/2.35,4.35/2.0,5.65/1.3}
+  \fill[trialorange] (\x,\y) circle (.075);
+\draw[black!50,dashed] (2.2,2.15) -- (2.35,2.3);
+\node[font=\scriptsize,align=center] at (2.7,2.95) {Nearby points:\\possible matches};
+\draw[black!45,->] (5.35,2.4) -- (5.65,1.45);
+\node[font=\scriptsize,align=center] at (5.4,2.8) {Unmatched\\criterion};
+\node[font=\scriptsize] at (3.55,.4) {Click a point to inspect its source text};
+% Contribution bars around a common zero line.
+\draw[black!50] (11.45,1.05) -- (11.45,3.4);
+\node[font=\scriptsize] at (11.45,.88) {0};
+\node[anchor=east,font=\scriptsize] at (10.25,3.05) {Disease criteria};
+\node[anchor=east,font=\scriptsize] at (10.25,2.5) {Prior treatment};
+\node[anchor=east,font=\scriptsize] at (10.25,1.95) {Unmatched rule};
+\node[anchor=east,font=\scriptsize] at (10.25,1.4) {Timing difference};
+\fill[trialblue!85] (11.45,2.9) rectangle (13.55,3.2);
+\fill[trialblue!85] (11.45,2.35) rectangle (12.7,2.65);
+\fill[trialorange!85] (10.5,1.8) rectangle (11.45,2.1);
+\fill[trialorange!85] (10.9,1.25) rectangle (11.45,1.55);
+\node[font=\scriptsize] at (10.8,.53) {Lowers score};
+\node[font=\scriptsize] at (13.0,.53) {Raises score};
+\end{tikzpicture}
+\caption{Dashboard concept only. Point positions and contribution sizes are
+illustrative, not results from the model.}
+\end{figure}
+
+\section{Next Steps}
+\begin{enumerate}
+\item Confirm the main question and the meaning of the trial score with Jack.
+Agree on criterion importance before asking reviewers to assign weights.
+\item Build a small reviewed set covering thresholds, negation, timing,
+paraphrases, and unmatched criteria, plus whole-trial comparisons. Keep
+development examples separate from held-out evaluation examples.
+\item Add BioBERT and BM25. Define one-to-one matching, unmatched handling,
+duplicate handling, and score normalization; build the equal-weight baseline.
+\item Prototype the dashboard using actual contributions and source text.
+Assess whether reviewers can understand and check the score.
+\item Test LLM assistance on fuzzy cases with weights unchanged. Separately
+test importance weighting on the same evaluation cases. Compare each with
+the baseline before testing their combination.
+\item If the framework is useful and reviewed labels are available, revisit
+two-layer LLM weighting, non-LLM learned weights, sentiment-inspired scoring,
+and additional pretraining. Clarify Jack's intended pretraining step before
+committing to that experiment. Formal Shapley analysis is also deferred.
+\end{enumerate}
+
+\end{document}

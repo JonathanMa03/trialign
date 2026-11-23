@@ -28,7 +28,7 @@ dependencies = [
 
 [project.optional-dependencies]
 models = [
-  "torch>=2.3,<3",
+  "torch>=2.6,<3",
   "transformers>=4.44,<6",
   "datasets>=2.20,<5",
   "sentence-transformers>=3.0,<6",

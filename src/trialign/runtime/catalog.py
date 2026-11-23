@@ -56,14 +56,14 @@ class Catalog:
         self.records = {}
         self.titles = {}
         self.input_hashes = {}
-        path = root / "data/processed/trial100_v1.parquet"
+        path = root / "data/current/corpus/trial100_v1.parquet"
         if path.is_file():
             manifest = json.loads(path.with_suffix(".parquet.manifest.json").read_text())
             if hashlib.sha256(path.read_bytes()).hexdigest() != manifest["parquet_sha256"]:
                 raise ValueError("Frozen corpus checksum failed.")
             self.add(load_parquet_corpus(path), origin="frozen trial100_v1")
             self.input_hashes["frozen_corpus"] = manifest["parquet_sha256"]
-        inventory = root / "data/processed/family_audit_v1/trial_inventory.json"
+        inventory = root / "data/current/support/family_audit_v1/trial_inventory.json"
         if inventory.is_file():
             for trial_id, row in json.loads(inventory.read_text()).items():
                 self.titles[trial_id] = row.get("identification", {}).get("briefTitle", trial_id)

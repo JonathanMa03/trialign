@@ -13,6 +13,7 @@ from openpyxl import load_workbook
 
 from trialign.data.corpus import load_parquet_corpus
 from trialign.data.partitions import load_partition_release, sha
+from trialign.data.paths import PROJECT_ROOT, data_path
 from trialign.schemas import RelationshipLabel
 
 RELEVANCE = {"direct_counterpart": 2, "related_topic": 1, "unrelated": 0, "uncertain": None}
@@ -68,12 +69,14 @@ def _human(row):
 
 def inspect_annotations(root: Path, workbook: Path, *, packets=None, draft_pilot=False):
     """Audit all rows. Draft/unresolved rows remain visible, never implicit negatives."""
+    workbook = data_path(root, workbook)
+    packets = [data_path(root, p) for p in packets] if packets is not None else None
     partition = load_partition_release(root)
-    corpus_path = root / "data/processed/trial100_v1.parquet"
+    corpus_path = root / "data/current/corpus/trial100_v1.parquet"
     corpus = {r.criterion_id: r for r in load_parquet_corpus(corpus_path)}
     default_packets = [
-        root / "data/processed/pair_pilot_v1/pairs.jsonl",
-        root / "data/processed/pair_pilot_v1/training_review_v2.jsonl",
+        root / "data/archive/pair_pilot_v1/pairs.jsonl",
+        root / "data/archive/pair_pilot_v1/training_review_v2.jsonl",
     ]
     packet_paths = packets if packets is not None else [p for p in default_packets if p.is_file()]
     packet = {}
@@ -91,7 +94,7 @@ def inspect_annotations(root: Path, workbook: Path, *, packets=None, draft_pilot
             packet[item["pair_id"]] = item
     # The tracked labeling workbook is the authoritative registry on a clean checkout;
     # construction JSONL packets are optional local provenance, not Git dependencies.
-    registry_path = root / "data/processed/pair_pilot_v1/trial100_v1_pair_labeling.xlsx"
+    registry_path = root / "data/current/reviews/pair_relationship_review.xlsx"
     registry_used = False
     if registry_path.is_file():
         registry_book = load_workbook(registry_path, read_only=True, data_only=False)
@@ -308,6 +311,7 @@ def inspect_annotations(root: Path, workbook: Path, *, packets=None, draft_pilot
 def release_annotations(
     root, workbook, output, *, approve_research_use=False, allow_partial=False, packets=None
 ):
+    workbook = data_path(root, workbook)
     if not approve_research_use:
         raise ValueError(
             "An explicit research-use approval is required; drafts cannot be released."
@@ -319,7 +323,7 @@ def release_annotations(
     end = guide.index("\n\\section{", begin + 1)
     relationship_contract = hashlib.sha256(guide[begin:end].encode()).hexdigest()
     expected = json.loads(
-        (root / "data/processed/pair_pilot_v1/release_v1/manifest.json").read_text()
+        (root / "data/archive/pair_pilot_v1/release_v1/manifest.json").read_text()
     )["annotation_contract_sha256"]
     if relationship_contract != expected:
         raise ValueError("Frozen relationship annotation contract changed.")
@@ -364,8 +368,8 @@ def release_annotations(
             "approved_for_research_training": True,
             "clinical_validation_claimed": False,
             "source_workbook_sha256": sha(workbook),
-            "corpus_sha256": sha(root / "data/processed/trial100_v1.parquet"),
-            "partitions_sha256": sha(root / "data/processed/partitions_v1/manifest.json"),
+            "corpus_sha256": sha(root / "data/current/corpus/trial100_v1.parquet"),
+            "partitions_sha256": sha(root / "data/current/support/partitions_v1/manifest.json"),
             "relevance_contract_sha256": sha(root / "configs/retrieval_relevance_v1.json"),
             "relationship_contract_sha256": relationship_contract,
             "annotation_contracts": ["pair-guide-0.2", "retrieval-relevance-1.0"],
@@ -384,7 +388,7 @@ def release_draft_pilot(root, workbook, output):
     import shutil
     import tempfile
 
-    root, workbook, output = Path(root), Path(workbook), Path(output)
+    root, workbook, output = Path(root), data_path(root, workbook), Path(output)
     if output.exists():
         raise ValueError("Pilot directory exists; use a new version.")
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -424,8 +428,8 @@ def release_draft_pilot(root, workbook, output):
             "clinical_validation_claimed": False,
             "purpose": "Provisional training on unvalidated workbook proposals only.",
             "source_workbook_sha256": before,
-            "corpus_sha256": sha(root / "data/processed/trial100_v1.parquet"),
-            "partitions_sha256": sha(root / "data/processed/partitions_v1/manifest.json"),
+            "corpus_sha256": sha(root / "data/current/corpus/trial100_v1.parquet"),
+            "partitions_sha256": sha(root / "data/current/support/partitions_v1/manifest.json"),
             "relevance_contract_sha256": sha(root / "configs/retrieval_relevance_v1.json"),
             "relationship_contract_sha256": hashlib.sha256(guide[begin:end].encode()).hexdigest(),
             "construction_packets": report["packet_hashes"],
@@ -447,7 +451,7 @@ def release_draft_pilot(root, workbook, output):
 
 
 def load_label_split(directory, split, *, allow_synthetic=False, allow_draft_labels=False):
-    directory = Path(directory)
+    directory = data_path(PROJECT_ROOT, directory)
     manifest = json.loads((directory / "manifest.json").read_text())
     draft = manifest.get("schema_version") == "draft-label-pilot-1"
     if draft:

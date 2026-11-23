@@ -20,6 +20,8 @@ from openpyxl import load_workbook
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
+from trialign.data.paths import data_path, recorded_data_path  # noqa: E402
+
 PILOT = Path("data/processed/pair_pilot_v1")
 OUTPUT = PILOT / "release_v1"
 CORPUS = Path("data/processed/trial100_v1.parquet")
@@ -145,40 +147,40 @@ def validate_workbook(path: Path, pairs: list[dict], reviews: list[dict]) -> Non
 def load_inputs(root: Path) -> tuple[list[dict], list[dict], dict, list[Path]]:
     from trialign.data.corpus import load_parquet_corpus
 
-    manifest = read_json(root / PILOT / "manifest.json")
-    corpus_manifest = read_json(root / CORPUS.with_suffix(".parquet.manifest.json"))
-    require(sha(root / CORPUS) == manifest["corpus_sha256"]
+    manifest = read_json(data_path(root, PILOT / "manifest.json"))
+    corpus_manifest = read_json(data_path(root, CORPUS.with_suffix(".parquet.manifest.json")))
+    require(sha(data_path(root, CORPUS)) == manifest["corpus_sha256"]
             == corpus_manifest["parquet_sha256"], "Frozen corpus checksum changed")
-    require(sha(root / CORPUS.with_suffix(".parquet.manifest.json"))
+    require(sha(data_path(root, CORPUS.with_suffix(".parquet.manifest.json")))
             == manifest["corpus_manifest_sha256"], "Corpus manifest changed")
-    require(sha(root / corpus_manifest["source_workbook"])
+    require(sha(data_path(root, corpus_manifest["source_workbook"]))
             == corpus_manifest["source_sha256"], "Frozen source workbook changed")
-    require(sha(root / PILOT / "pairs.jsonl") == manifest["files"]["pairs.jsonl"],
+    require(sha(data_path(root, PILOT / "pairs.jsonl")) == manifest["files"]["pairs.jsonl"],
             "Original sampling packet changed")
-    pairs = read_jsonl(root / PILOT / "pairs.jsonl")
-    reviews = read_jsonl(root / PILOT / "adjudication_2026-11-07.jsonl")
-    draft = read_jsonl(root / PILOT / "annotations_ai_draft_2026-11-07.jsonl")
+    pairs = read_jsonl(data_path(root, PILOT / "pairs.jsonl"))
+    reviews = read_jsonl(data_path(root, PILOT / "adjudication_2026-11-07.jsonl"))
+    draft = read_jsonl(data_path(root, PILOT / "annotations_ai_draft_2026-11-07.jsonl"))
     require(len(pairs) == len(reviews) == len(draft) == manifest["pairs"] == 75,
             "Pilot, history and review coverage must be exactly 75")
     require(len({p["pair_id"] for p in pairs}) == 75
             and len({p["pair_group_id"] for p in pairs}) == 75,
             "Duplicate ordered or unordered pairs")
-    snapshot_path = root / PILOT / "source_checks_2026-11-07.json"
+    snapshot_path = data_path(root, PILOT / "source_checks_2026-11-07.json")
     snapshot = read_json(snapshot_path)
-    family = read_json(root / AUDIT / "family_mapping.json")
+    family = read_json(data_path(root, AUDIT / "family_mapping.json"))
     family_decisions = read_json(root / DECISIONS)
-    screening = read_json(root / AUDIT / "screening_manifest.json")
+    screening = read_json(data_path(root, AUDIT / "screening_manifest.json"))
     require(family["corpus_sha256"] == manifest["corpus_sha256"], "Family corpus mismatch")
     require(family["decision_ledger_sha256"] == sha(root / DECISIONS), "Stale family decisions")
-    require(family["pilot_manifest_sha256"] == sha(root / PILOT / "manifest.json"),
+    require(family["pilot_manifest_sha256"] == sha(data_path(root, PILOT / "manifest.json")),
             "Stale family reservations")
     for name, key in [("candidate_edges.json", "candidate_edges_sha256"),
                       ("registry_snapshot.json", "registry_snapshot_sha256"),
                       ("external_registry_snapshot.json", "external_registry_snapshot_sha256")]:
-        require(sha(root / AUDIT / name) == family_decisions[key], f"Stale family input: {name}")
-    require(sha(root / AUDIT / "trial_inventory.json") == screening["trial_inventory_sha256"],
+        require(sha(data_path(root, AUDIT / name)) == family_decisions[key], f"Stale family input: {name}")
+    require(sha(data_path(root, AUDIT / "trial_inventory.json")) == screening["trial_inventory_sha256"],
             "Stale trial inventory")
-    corpus = load_parquet_corpus(root / CORPUS)
+    corpus = load_parquet_corpus(data_path(root, CORPUS))
     by_id = {record.criterion_id: record for record in corpus}
     require(len(by_id) == len(corpus) == corpus_manifest["rows"], "Corpus identity mismatch")
     trial_ids = {record.trial_id for record in corpus}
@@ -229,7 +231,7 @@ def load_inputs(root: Path) -> tuple[list[dict], list[dict], dict, list[Path]]:
     trial_reuse = Counter(tuple(sorted([p["a"]["trial_id"], p["b"]["trial_id"]])) for p in pairs)
     require(max(reuse.values()) <= manifest["max_pairs_per_criterion"], "Criterion reuse exceeded")
     require(max(trial_reuse.values()) <= manifest["max_pairs_per_trial_pair"], "Trial reuse exceeded")
-    validate_workbook(root / PILOT / "trial100_v1_pair_labeling.xlsx", pairs, reviews)
+    validate_workbook(data_path(root, PILOT / "trial100_v1_pair_labeling.xlsx"), pairs, reviews)
     paths = [CORPUS, CORPUS.with_suffix(".parquet.manifest.json"),
              Path(corpus_manifest["source_workbook"]), DECISIONS]
     paths += [PILOT / name for name in ["manifest.json", "pairs.jsonl",
@@ -293,14 +295,14 @@ def freeze(output: Path, root: Path = ROOT) -> dict:
     payloads, counts = build_outputs(pairs, reviews, family)
     contract_hash = hashlib.sha256(guide_text(root).encode()).hexdigest()
     # Hash inputs before writing; no existing sampling, corpus or review file is modified.
-    files = {p.as_posix(): {"sha256": sha(root / p), "bytes": (root / p).stat().st_size}
+    files = {p.as_posix(): {"sha256": sha(data_path(root, p)), "bytes": data_path(root, p).stat().st_size}
              for p in inputs}
     require(output.resolve().is_relative_to(root.resolve()), "Output must be inside the checkout")
     output.mkdir(parents=True)
     for name, content in payloads.items():
         path = output / name
         path.write_bytes(content)
-        files[path.relative_to(root).as_posix()] = {"sha256": sha(path), "bytes": len(content)}
+        files[recorded_data_path(path.relative_to(root)).as_posix()] = {"sha256": sha(path), "bytes": len(content)}
     manifest = {
         "schema_version": "pair-review-release-1", "release_id": RELEASE_ID,
         "status": "frozen_development_review",
@@ -314,7 +316,7 @@ def freeze(output: Path, root: Path = ROOT) -> dict:
                                     or source_blockers(r)],
         "unresolved_pair_numbers": [r["pair_number"] for r in reviews if r["label"] == "ambiguous"],
         "source_role_quarantine_pair_numbers": [10],
-        "pilot_development_trial_ids": sorted(read_json(root / PILOT / "manifest.json")
+        "pilot_development_trial_ids": sorted(read_json(data_path(root, PILOT / "manifest.json"))
                                                ["reserved_development_trial_ids"]),
         "family_holdout_excluded_trial_ids": family["holdout_excluded_trial_ids"],
         "family_mapping_status": family["status"], "final_partitions_assigned": False,
@@ -341,7 +343,7 @@ def verify(output: Path, root: Path = ROOT) -> dict:
     for name, expected in manifest["files"].items():
         relative = Path(name)
         require(not relative.is_absolute() and ".." not in relative.parts, "Unsafe manifest path")
-        path = root / relative
+        path = data_path(root, relative)
         require(path.stat().st_size == expected["bytes"] and sha(path) == expected["sha256"],
                 f"Release checksum mismatch: {name}")
     require(hashlib.sha256(guide_text(root).encode()).hexdigest()
@@ -350,7 +352,7 @@ def verify(output: Path, root: Path = ROOT) -> dict:
     payloads, counts = build_outputs(pairs, reviews, family)
     require(manifest["counts"] == counts, "Manifest counts do not match reviewed decisions")
     expected_files = {p.as_posix() for p in inputs}
-    expected_files.update((output / name).relative_to(root).as_posix() for name in payloads)
+    expected_files.update(recorded_data_path((output / name).relative_to(root)).as_posix() for name in payloads)
     require(set(manifest["files"]) == expected_files, "Manifest file coverage changed")
     for name, content in payloads.items():
         require((output / name).read_bytes() == content, f"Release disposition changed: {name}")
@@ -367,7 +369,7 @@ def main() -> None:
     parser.add_argument("--output", type=Path, default=OUTPUT)
     parser.add_argument("--verify", action="store_true", help="Read-only integrity verification")
     args = parser.parse_args()
-    output = args.output if args.output.is_absolute() else ROOT / args.output
+    output = data_path(ROOT, args.output)
     result = verify(output) if args.verify else freeze(output)
     print(json.dumps(result, sort_keys=True))
 
