@@ -1,10 +1,40 @@
-"""Importance-weighted trial scoring, contract trial-score-2 (not population overlap)."""
+"""Importance-weighted trial scoring, contract trial-score-3 (not population overlap)."""
 
 from __future__ import annotations
 
 import math
 
-VERSION = "trial-score-2"
+VERSION = "trial-score-3"
+
+
+def weighting_comparison(job):
+    """Isolate weighting while retaining identical assignments and agreement evidence."""
+    weighted = trial_score(job)
+    equal_job = {
+        **job,
+        "scoring_settings": {**weighted["settings"], "importance": "equal"},
+        # Human importance overrides otherwise take precedence even in equal mode.
+        # Remove them only from this derived comparison, never the saved run.
+        "importance_reviews": {},
+    }
+    equal = trial_score(equal_job)
+    delta = (
+        weighted["estimate"] - equal["estimate"]
+        if weighted["estimate"] is not None and equal["estimate"] is not None
+        else None
+    )
+    return {
+        "equal": {k: equal[k] for k in ("estimate", "lower", "upper", "status")},
+        "configured": {k: weighted[k] for k in ("estimate", "lower", "upper", "status")},
+        "difference_points": delta,
+        "importance_mode": weighted["settings"]["importance"],
+        "unassessed_importance": weighted.get("unassessed_importance", 0),
+        "interpretation": (
+            "Same matches, agreement judgments and unmatched penalty; only importance changes. "
+            "A score change demonstrates sensitivity to weighting, not clinical improvement. "
+            "Ranges reflect unresolved evidence, not statistical confidence intervals."
+        ),
+    }
 
 
 def scoring_settings(raw=None):
@@ -18,9 +48,12 @@ def scoring_settings(raw=None):
     if not math.isfinite(penalty) or not 0 <= penalty <= 1:
         raise ValueError("Unmatched penalty must be between 0 and 1.")
     importance = raw.get("importance", "llm_two_layer")
-    if importance not in {"equal", "llm_two_layer", "manual"}:
-        raise ValueError("Choose equal, manual, or llm_two_layer importance.")
-    return {"version": VERSION, "importance": importance, "unmatched_penalty": penalty}
+    if importance not in {"equal", "llm_two_layer", "manual", "trained_mpnet", "trained_tfidf"}:
+        raise ValueError(
+            "Choose equal, manual, llm_two_layer, trained_mpnet or trained_tfidf importance."
+        )
+    return {"version": VERSION, "importance": importance, "unmatched_penalty": penalty,
+            "normalization": "within_trial_equal_trial"}
 
 
 def trial_score(job):
@@ -141,7 +174,7 @@ def trial_score(job):
         else:
             value, method, reason = (
                 proposal.get("importance"),
-                "llm_two_layer",
+                proposal.get("method", "llm_two_layer"),
                 proposal.get("rationale", "Importance not assessed; equal-weight fallback only."),
             )
         known = value is not None
@@ -161,11 +194,40 @@ def trial_score(job):
                 "human_reviewed": bool(review),
             }
         )
-    weights = {r["criterion_id"]: r["estimated_importance"] for r in importance}
-    denominator = sum(weights.values())
-    if denominator <= 0:
-        result["message"] = "All importance weights are zero; at least one must be positive."
+    # Current ranks follow effective scores, including reviews; preserve proposal ranks separately.
+    for side in ("A", "B"):
+        scoped = [r for r in importance if r["side"] == side]
+        ranked = [
+            r for r in scoped if r["importance"] is not None and r["method"] != "equal_baseline"
+        ]
+        levels = {
+            value: index + 1
+            for index, value in enumerate(sorted({r["importance"] for r in ranked}, reverse=True))
+        }
+        for row in scoped:
+            row["current_rank"] = (
+                levels.get(row["importance"]) if row["method"] != "equal_baseline" else None
+            )
+            row["ranked_criteria"] = len(ranked)
+    raw_totals = {
+        side: math.fsum(r["estimated_importance"] for r in importance if r["side"] == side)
+        for side in ("A", "B")
+    }
+    if any(total <= 0 for total in raw_totals.values()):
+        empty = ", ".join(side for side, total in raw_totals.items() if total <= 0)
+        result["message"] = (
+            f"Trial {empty} has no positive total importance. "
+            "Each trial needs at least one positive importance value before normalization."
+        )
         return result
+    # Importance scores remain on their original 0--1 scale; scoring weights
+    # sum to one INSIDE each trial. Each trial receives half the comparison mass.
+    for row in importance:
+        row["within_trial_weight"] = row["estimated_importance"] / raw_totals[row["side"]]
+        row["comparison_weight"] = 0.5 * row["within_trial_weight"]
+        row["comparison_share_percent"] = 100 * row["comparison_weight"]
+    weights = {r["criterion_id"]: r["within_trial_weight"] for r in importance}
+    denominator = 2.0  # one unit-normalized importance budget per trial
     unknown_importance = sum(r["importance"] is None for r in importance)
     low = high = estimate = 0.0
     uncertain_mass = 0
@@ -187,10 +249,19 @@ def trial_score(job):
         lo, hi = (0.0, 1.0) if uncertain else (q, q)
         estimated = 0.5 if q is None else q
         unit["weight"] = sum(weights[id] for id in unit["criterion_ids"])
+        unit["raw_importance_weight"] = sum(
+            r["estimated_importance"] for r in importance if r["criterion_id"] in unit["criterion_ids"]
+        )
         unit["importance_values"] = [
             next(r for r in importance if r["criterion_id"] == id) for id in unit["criterion_ids"]
         ]
         factor = 100 * unit["weight"] / denominator
+        side_weights = {
+            side: sum(
+                r["within_trial_weight"] for r in unit["importance_values"] if r["side"] == side
+            )
+            for side in ("A", "B")
+        }
         low += factor * lo
         high += factor * hi
         estimate += factor * estimated
@@ -203,11 +274,68 @@ def trial_score(job):
             ),
             sources=[records[i]["source"] for i in unit["criterion_ids"]],
             estimated_agreement=estimated,
+            importance_share_percent=factor,
+            similarity_credit_points=factor * estimated,
+            similarity_loss_points=factor * (1 - estimated),
+            loss_by_trial={
+                side: 100 * side_weights[side] / denominator * (1 - estimated)
+                for side in ("A", "B")
+            },
+            minimum_loss_points=factor * (1 - hi),
+            maximum_loss_points=factor * (1 - lo),
             uncertain=uncertain,
             contribution=factor * (estimated - 0.5),
             lower_contribution=factor * (lo - 0.5),
             upper_contribution=factor * (hi - 0.5),
         )
+    unmatched = [u for u in units if u["kind"] == "unmatched"]
+    matched = [u for u in units if u["kind"] == "matched"]
+    matched_weight = sum(u["weight"] for u in matched)
+    matched_only = (
+        100 * sum(u["weight"] * u["estimated_agreement"] for u in matched) / matched_weight
+        if matched_weight > 0
+        else None
+    )
+    unmatched_summary = {
+        "version": "unmatched-accounting-1",
+        "count": len(unmatched),
+        "total_importance": sum(u["weight"] for u in unmatched),
+        "importance_share_percent": sum(u["importance_share_percent"] for u in unmatched),
+        "estimated_loss_points": sum(u["similarity_loss_points"] for u in unmatched),
+        "minimum_loss_points": sum(u["minimum_loss_points"] for u in unmatched),
+        "maximum_loss_points": sum(u["maximum_loss_points"] for u in unmatched),
+        "matched_loss_points": sum(u["similarity_loss_points"] for u in matched),
+        "score_ignoring_unmatched": matched_only,
+        "score_including_unmatched": estimate,
+        "change_from_including_unmatched": estimate - matched_only
+        if matched_only is not None
+        else None,
+        "unverified_count": sum(u["uncertain"] for u in unmatched),
+        "unassessed_severity_count": sum(
+            r["importance"] is None or r["method"] == "equal_baseline"
+            for u in unmatched
+            for r in u["importance_values"]
+        ),
+        "trials": {},
+        "interpretation": (
+            "Each criterion retains its own importance regardless of matching. "
+            "Each trial's scoring weights sum to 1 and each trial contributes 50%. "
+            "Estimated loss is 50 × importance / own-trial importance total × "
+            "(1 − estimated agreement). Unverified absence has a loss range. "
+            "The matched-only score is a diagnostic that omits unmatched criteria, "
+            "not an alternative clinical recommendation. Missing importance uses "
+            "an explicit fallback; numeric loss ranges are conditional on these weights."
+        ),
+    }
+    for side in ("A", "B"):
+        group = [u for u in unmatched if u["side"] == side]
+        unmatched_summary["trials"][side] = {
+            "count": len(group),
+            "total_importance": sum(u["weight"] for u in group),
+            "importance_share_percent": sum(u["importance_share_percent"] for u in group),
+            "estimated_loss_points": sum(u["similarity_loss_points"] for u in group),
+            "unverified_count": sum(u["uncertain"] for u in group),
+        }
     result.update(
         status="provisional"
         if uncertain_mass
@@ -221,18 +349,34 @@ def trial_score(job):
         contributions=units,
         total_mass=n,
         total_weight=denominator,
+        total_raw_importance=math.fsum(raw_totals.values()),
+        trial_importance_totals=raw_totals,
+        trial_weight_totals={
+            side: math.fsum(r["within_trial_weight"] for r in importance if r["side"] == side)
+            for side in ("A", "B")
+        },
+        trial_comparison_shares={"A": 0.5, "B": 0.5},
+        trial_agreement_scores={
+            side: 100 * math.fsum(
+                r["within_trial_weight"] * unit["estimated_agreement"]
+                for unit in units for r in unit["importance_values"] if r["side"] == side
+            )
+            for side in ("A", "B")
+        },
         importance=importance,
+        unmatched_summary=unmatched_summary,
         unassessed_importance=unknown_importance,
         duplicate_aliases={k: v for k, v in aliases.items() if k != v},
         raw_criterion_count=len(job.get("criteria_a", [])) + len(job.get("criteria_b", [])),
         uncertain_mass=uncertain_mass,
         assessed_mass=n - uncertain_mass,
         message=(
+            "Within-trial weights sum to 1; Trial A and Trial B each contribute 50%. "
             "Importance-weighted eligibility-rule similarity. Matched agreement and unmatched "
             "differences contribute using their criterion importance. "
             + (
                 f"{unknown_importance} importance weights are missing: those use an explicit "
-                "equal-weight fallback for the estimate, with conservative score bounds 0–100. "
+                "raw-importance-1 fallback before within-trial normalization, with conservative score bounds 0–100. "
                 if unknown_importance
                 else ""
             )

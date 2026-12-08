@@ -147,6 +147,27 @@ def comparison_workbook(job):
             ["Scoring settings", json.dumps(score["settings"], sort_keys=True)],
             ["Comparison mode", job.get("comparison_mode", "Historical relationship run")],
             ["Missing importance weights", score.get("unassessed_importance", 0)],
+            ["Weight normalization", "Within-trial weights sum to 1; each trial contributes 50%"],
+            ["Raw importance totals by trial", json.dumps(score.get("trial_importance_totals", {}))],
+            ["Normalized weight sums by trial", json.dumps(score.get("trial_weight_totals", {}))],
+            ["Trial-side agreement scores", json.dumps(score.get("trial_agreement_scores", {}))],
+            ["Unmatched criteria", score.get("unmatched_summary", {}).get("count")],
+            [
+                "Score ignoring unmatched criteria",
+                score.get("unmatched_summary", {}).get("score_ignoring_unmatched"),
+            ],
+            [
+                "Unmatched share of total importance (%)",
+                score.get("unmatched_summary", {}).get("importance_share_percent"),
+            ],
+            [
+                "Estimated unmatched similarity loss (points)",
+                score.get("unmatched_summary", {}).get("estimated_loss_points"),
+            ],
+            [
+                "Unverified unmatched comparisons",
+                score.get("unmatched_summary", {}).get("unverified_count"),
+            ],
             ["Assigned candidate pairs", summary["candidate_pairs"]],
             ["Examined pairs", summary["compared_pairs"]],
             ["Evidence-supported proposals", summary["supported_pairs"]],
@@ -185,10 +206,15 @@ def comparison_workbook(job):
             "Importance",
             "Estimate importance",
             "Method",
-            "Rank",
+            "Proposed rank",
             "Rationale",
             "Evidence",
             "Human reviewed",
+            "Current within-trial rank",
+            "Scored criteria in trial",
+            "Within-trial normalized weight",
+            "Overall comparison weight (trial share 0.5)",
+            "Overall comparison share (%)",
         ],
         [
             [
@@ -203,10 +229,15 @@ def comparison_workbook(job):
                 r["rationale"],
                 r["quote"],
                 r["human_reviewed"],
+                r.get("current_rank"),
+                r.get("ranked_criteria"),
+                r["within_trial_weight"],
+                r["comparison_weight"],
+                r["comparison_share_percent"],
             ]
             for r in score.get("importance", [])
         ],
-        [40, 25, 30, 90, 16, 18, 30, 12, 80, 70, 20],
+        [40, 25, 30, 90, 16, 18, 30, 18, 80, 70, 20, 25, 25, 26, 32, 27],
     )
     sheet(
         "Importance review history",
@@ -250,7 +281,7 @@ def comparison_workbook(job):
             "Method",
             "Uncertain",
             "Reason",
-            "Importance weight",
+            "Sum of within-trial normalized weights",
             "From trial side",
             "Trial IDs",
         ],
@@ -276,6 +307,54 @@ def comparison_workbook(job):
             for u in score["contributions"]
         ],
         [40, 18, 45, 90, 10, 16, 18, 24, 22, 22, 30, 15, 90, 20, 20, 45],
+    )
+    sheet(
+        "Unmatched impact",
+        [
+            "Trial side",
+            "Trial ID",
+            "Criterion ID",
+            "Concept",
+            "Source text",
+            "Severity / importance",
+            "Within-trial normalized weight",
+            "Weight method",
+            "Overall comparison share (%)",
+            "Estimated similarity loss (points)",
+            "Minimum loss (points)",
+            "Maximum loss (points)",
+            "Unverified",
+            "Importance rationale",
+            "Comparison rationale",
+            "Current within-trial rank",
+            "Proposed rank",
+        ],
+        [
+            [
+                u["side"],
+                u["trial_ids"][0],
+                u["criterion_ids"][0],
+                u["title"],
+                u["sources"][0],
+                None
+                if u["importance_values"][0]["method"] == "equal_baseline"
+                else u["importance_values"][0]["importance"],
+                u["weight"],
+                u["importance_values"][0]["method"],
+                u["importance_share_percent"],
+                u["similarity_loss_points"],
+                u["minimum_loss_points"],
+                u["maximum_loss_points"],
+                u["uncertain"],
+                u["importance_values"][0]["rationale"],
+                u["reason"],
+                u["importance_values"][0].get("current_rank"),
+                u["importance_values"][0].get("rank"),
+            ]
+            for u in sorted(score["contributions"], key=lambda u: -u["similarity_loss_points"])
+            if u["kind"] == "unmatched"
+        ],
+        [15, 25, 40, 35, 90, 22, 22, 32, 24, 24, 24, 24, 18, 85, 85, 25, 18],
     )
     sheet(
         "Score review history",

@@ -41,6 +41,8 @@ def handler(service):
                 body = self.body() if method == "POST" else {}
                 if path == "/api/health":
                     return self.send_json(200, {"status": "ok", **service.capabilities()})
+                if path == "/api/provider-models" and method == "GET":
+                    return self.send_json(200, service.provider_models())
                 if path == "/api/trials" and method == "GET":
                     return self.send_json(200, {"trials": service.catalog.trials()})
                 if path == "/api/import" and method == "POST":
@@ -162,8 +164,12 @@ def handler(service):
     return Handler
 
 
-def run_browser_app(root: Path, *, port=8766, open_browser=False, runtime_directory=None):
-    service = ComparisonService(root, directory=runtime_directory)
+def run_browser_app(
+    root: Path, *, port=8766, open_browser=False, runtime_directory=None, importance_pilot=None
+):
+    service = ComparisonService(
+        root, directory=runtime_directory, importance_pilot=importance_pilot
+    )
     server = ThreadingHTTPServer(("127.0.0.1", port), handler(service))
     server.daemon_threads = True
     url = f"http://127.0.0.1:{server.server_port}"

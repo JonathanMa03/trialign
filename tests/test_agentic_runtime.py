@@ -894,6 +894,7 @@ def test_excel_report_preserves_sources_unexamined_pairs_and_review_history(tmp_
         "Criterion importance",
         "Importance review history",
         "Score contributions",
+        "Unmatched impact",
         "Score review history",
         "Pair decisions",
         "Criterion coverage",
@@ -905,6 +906,11 @@ def test_excel_report_preserves_sources_unexamined_pairs_and_review_history(tmp_
     assert {row[5] for row in pairs[1:]} == {"Not examined", "Evidence-supported proposal"}
     assert next(row for row in pairs[1:] if row[5] != "Not examined")[9] == "Ambiguous"
     assert len(list(wb["Criterion coverage"].values)) == 5
+    unmatched_rows = list(wb["Unmatched impact"].values)
+    # Both pairs are assigned; the examination cap does not make an assigned pair unmatched.
+    assert len(unmatched_rows) == 1
+    assert unmatched_rows[0][9] == "Estimated similarity loss (points)"
+    assert all(row[9] >= 0 for row in unmatched_rows[1:])
     assert wb["Review history"].max_row == 3
     assert wb["Review history"]["D2"].value == "=Literal source note"
     assert wb["Review history"]["D2"].data_type == "s"
@@ -1299,3 +1305,50 @@ def test_pair_cli_uses_training_only_and_rejects_unfrozen_assignments(tmp_path, 
     )
     assert result.exit_code != 0
     assert not (tmp_path / "bad.parquet").exists()
+
+
+def test_provider_catalog_filters_models_and_never_returns_credentials(monkeypatch):
+    from types import SimpleNamespace
+
+    import openai
+
+    from trialign.agents.provider import available_provider_models
+
+    class Client:
+        def __init__(self, **kwargs):
+            assert kwargs['timeout'] == 10 and kwargs['max_retries'] == 0
+            self.models = SimpleNamespace(list=lambda: SimpleNamespace(data=[
+                SimpleNamespace(id=name) for name in
+                ['gpt-test', 'gpt-test-audio', 'text-embedding-test', 'o3-test']
+            ]))
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            pass
+
+    monkeypatch.setattr(openai, 'OpenAI', Client)
+    config = {'api_key': 'test-secret', 'model': 'gpt-test', 'critic_model': 'o3-test'}
+    result = available_provider_models(config)
+    assert result['models'] == ['gpt-test', 'o3-test']
+    assert result['api_confirmed']
+    assert 'test-secret' not in json.dumps(result)
+    no_key = available_provider_models({**config, 'api_key': ''})
+    assert no_key['source'] == 'configured' and not no_key['api_confirmed']
+
+
+def test_provider_catalog_failure_preserves_configured_choices_without_error_body(monkeypatch):
+    import openai
+
+    from trialign.agents.provider import available_provider_models
+
+    def fail(**kwargs):
+        raise RuntimeError('sensitive endpoint or token details')
+
+    monkeypatch.setattr(openai, 'OpenAI', fail)
+    result = available_provider_models({'api_key': 'secret', 'model': 'judge',
+                                        'critic_model': 'critic'})
+    assert result['models'] == ['critic', 'judge']
+    assert not result['api_confirmed']
+    assert 'sensitive' not in json.dumps(result) and 'secret' not in json.dumps(result)

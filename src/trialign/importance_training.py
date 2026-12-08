@@ -114,10 +114,14 @@ def train_importance(
             )
         if {r["trial_id"] for r in train} & {r["trial_id"] for r in validation}:
             raise ValueError("Importance training and validation trials overlap.")
-        result = _fit(root, release, output, config, context, train, validation, manifest, run, synthetic)
+        result = _fit(
+            root, release, output, config, context, train, validation, manifest, run, synthetic
+        )
         run.progress(
             status=result.get("status", "completed"),
-            phase="checkpoint saved" if result.get("status") == "paused" else "model and fit report saved",
+            phase="checkpoint saved"
+            if result.get("status") == "paused"
+            else "model and fit report saved",
             output=str(output),
         )
         return result
@@ -131,21 +135,38 @@ def _fit(root, release, output, config, context, train, validation, manifest, ru
     device = device_name(config.device)
     run.progress(phase="loading encoder and continuous importance head")
     model = ImportanceModel(
-        config, synthetic=synthetic, cache_folder=Path(root) / "artifacts/model_cache/huggingface/hub"
+        config,
+        synthetic=synthetic,
+        cache_folder=Path(root) / "artifacts/model_cache/huggingface/hub",
     ).to(device)
     texts = {"train": _texts(train, context), "validation": _texts(validation, context)}
     truncation = {"train": 0, "validation": 0}
+    input_handling = {}
     if not synthetic:
         run.progress(phase="auditing criterion and local-context token lengths")
         for split, strings in texts.items():
-            truncation[split] = sum(
-                len(model.encoder.tokenizer(t, truncation=False, verbose=False)["input_ids"])
-                > config.max_seq_length
-                for t in strings
-            )
+            if config.truncation_policy == "chunk":
+                from trialign.models.long_text import window_audit
+
+                input_handling[split] = window_audit(
+                    model.encoder.tokenizer,
+                    strings,
+                    config.max_seq_length,
+                    config.chunk_overlap_tokens,
+                )
+            else:
+                truncation[split] = sum(
+                    len(model.encoder.tokenizer(t, truncation=False, verbose=False)["input_ids"])
+                    > config.max_seq_length
+                    for t in strings
+                )
         if any(truncation.values()) and config.truncation_policy == "error":
             raise ValueError(f"Importance inputs exceed token limit: {truncation}.")
-        run.progress(phase="source token audit completed", truncated_inputs=truncation)
+        run.progress(
+            phase="source token audit completed",
+            truncated_inputs=truncation,
+            input_handling=input_handling,
+        )
     groups = [{"params": model.head.parameters(), "lr": config.head_learning_rate}]
     if not config.freeze_encoder:
         groups.append({"params": model.encoder.parameters(), "lr": config.encoder_learning_rate})
@@ -166,16 +187,26 @@ def _fit(root, release, output, config, context, train, validation, manifest, ru
     source_hashes = {
         name: sha(Path(__file__).parent / name)
         for name in (
-            "importance_training.py", "models/importance.py", "models/joint.py", "models/runtime.py",
-            "data/importance_labels.py", "data/importance_review.py", "training_control.py",
+            "importance_training.py",
+            "models/importance.py",
+            "models/long_text.py",
+            "models/joint.py",
+            "models/runtime.py",
+            "data/importance_labels.py",
+            "data/importance_review.py",
+            "training_control.py",
         )
     }
     fingerprint = {
-        "schema": "importance-checkpoint-1", "config": config.model_dump(),
+        "schema": "importance-checkpoint-1",
+        "config": config.model_dump(),
         "release_sha256": sha(release / "manifest.json"),
         "train_sha256": sha(release / "train.jsonl"),
         "validation_sha256": sha(release / "validation.jsonl"),
-        "synthetic": synthetic, "device": device, "packages": packages, "code": source_hashes,
+        "synthetic": synthetic,
+        "device": device,
+        "packages": packages,
+        "code": source_hashes,
     }
     rng = random.Random(config.seed)
     best, stale, best_state, history = float("inf"), 0, None, []
@@ -184,37 +215,57 @@ def _fit(root, release, output, config, context, train, validation, manifest, ru
 
     def checkpoint(epoch, batch, ordering):
         n = np.random.get_state()
-        run.save({
-            "fingerprint": fingerprint, "model": model.state_dict(),
-            "optimizer": optimizer.state_dict(), "schedule": schedule.state_dict(),
-            "best": best, "stale": stale, "best_state": best_state, "history": history,
-            "epoch": epoch, "next_batch": batch, "order": ordering,
-            "completed_updates": completed_updates, "loss_sum": loss_sum, "loss_count": loss_count,
-            "shuffle_rng": rng.getstate(), "python_rng": random.getstate(),
-            "numpy_rng": [n[0], n[1].tolist(), n[2], n[3], n[4]],
-            "torch_rng": torch.get_rng_state(),
-            "cuda_rng": torch.cuda.get_rng_state_all() if device == "cuda" else None,
-            "mps_rng": torch.mps.get_rng_state() if device == "mps" else None,
-        })
+        run.save(
+            {
+                "fingerprint": fingerprint,
+                "model": model.state_dict(),
+                "optimizer": optimizer.state_dict(),
+                "schedule": schedule.state_dict(),
+                "best": best,
+                "stale": stale,
+                "best_state": best_state,
+                "history": history,
+                "epoch": epoch,
+                "next_batch": batch,
+                "order": ordering,
+                "completed_updates": completed_updates,
+                "loss_sum": loss_sum,
+                "loss_count": loss_count,
+                "shuffle_rng": rng.getstate(),
+                "python_rng": random.getstate(),
+                "numpy_rng": [n[0], n[1].tolist(), n[2], n[3], n[4]],
+                "torch_rng": torch.get_rng_state(),
+                "cuda_rng": torch.cuda.get_rng_state_all() if device == "cuda" else None,
+                "mps_rng": torch.mps.get_rng_state() if device == "mps" else None,
+            }
+        )
 
     if run.resume:
         run.progress(phase="restoring importance checkpoint")
         state = run.load()
         if state["fingerprint"] != fingerprint:
-            raise ValueError("Resume requires identical labels, configuration, code, device and libraries.")
+            raise ValueError(
+                "Resume requires identical labels, configuration, code, device and libraries."
+            )
         model.load_state_dict(state["model"])
         optimizer.load_state_dict(state["optimizer"])
         schedule.load_state_dict(state["schedule"])
-        best, stale, best_state, history = (state[k] for k in ("best", "stale", "best_state", "history"))
+        best, stale, best_state, history = (
+            state[k] for k in ("best", "stale", "best_state", "history")
+        )
         start_epoch, next_batch, order = (state[k] for k in ("epoch", "next_batch", "order"))
-        completed_updates, loss_sum, loss_count = (state[k] for k in ("completed_updates", "loss_sum", "loss_count"))
+        completed_updates, loss_sum, loss_count = (
+            state[k] for k in ("completed_updates", "loss_sum", "loss_count")
+        )
         rng.setstate(state["shuffle_rng"])
         random.setstate(state["python_rng"])
         n = state["numpy_rng"]
         np.random.set_state((n[0], np.array(n[1], dtype=np.uint32), n[2], n[3], n[4]))
         torch.set_rng_state(state["torch_rng"])
-        if device == "cuda": torch.cuda.set_rng_state_all(state["cuda_rng"])
-        if device == "mps": torch.mps.set_rng_state(state["mps_rng"])
+        if device == "cuda":
+            torch.cuda.set_rng_state_all(state["cuda_rng"])
+        if device == "mps":
+            torch.mps.set_rng_state(state["mps_rng"])
         del state
     else:
         checkpoint(0, 0, None)
@@ -231,7 +282,9 @@ def _fit(root, release, output, config, context, train, validation, manifest, ru
             order = list(range(len(train)))
             rng.shuffle(order)
             next_batch, loss_sum, loss_count = 0, 0.0, 0
-        batches = [order[i:i+config.batch_size] for i in range(0, len(order), config.batch_size)]
+        batches = [
+            order[i : i + config.batch_size] for i in range(0, len(order), config.batch_size)
+        ]
         model.train()
         optimizer.zero_grad()
         for i in range(next_batch, len(batches)):
@@ -239,105 +292,216 @@ def _fit(root, release, output, config, context, train, validation, manifest, ru
             targets = torch.tensor([train[j]["importance"] for j in ids], device=device)
             prediction = model([texts["train"][j] for j in ids])
             loss = F.mse_loss(prediction, targets)
-            if not torch.isfinite(loss): raise ValueError("Non-finite importance loss.")
+            if not torch.isfinite(loss):
+                raise ValueError("Non-finite importance loss.")
             group_start = (i // config.gradient_accumulation) * config.gradient_accumulation
-            group_rows = sum(len(b) for b in batches[group_start:group_start+config.gradient_accumulation])
+            group_rows = sum(
+                len(b) for b in batches[group_start : group_start + config.gradient_accumulation]
+            )
             (loss * len(ids) / group_rows).backward()
             loss_sum += float(loss.detach()) * len(ids)
             loss_count += len(ids)
             boundary = (i + 1) % config.gradient_accumulation == 0 or i + 1 == len(batches)
             if boundary:
                 torch.nn.utils.clip_grad_norm_(model.parameters(), config.max_grad_norm)
-                optimizer.step(); schedule.step(); optimizer.zero_grad()
+                optimizer.step()
+                schedule.step()
+                optimizer.zero_grad()
                 completed_updates += 1
             measured = completed_updates - resumed_updates
             run.progress(
-                phase="training", epoch=epoch+1, epochs=config.epochs, batch=i+1, batches=len(batches),
-                loss=float(loss.detach()), optimizer_updates=completed_updates,
+                phase="training",
+                epoch=epoch + 1,
+                epochs=config.epochs,
+                batch=i + 1,
+                batches=len(batches),
+                loss=float(loss.detach()),
+                optimizer_updates=completed_updates,
                 total_optimizer_updates=updates,
-                eta_seconds=(time.perf_counter()-started)/measured*(updates-completed_updates) if measured else None,
+                eta_seconds=(time.perf_counter() - started)
+                / measured
+                * (updates - completed_updates)
+                if measured
+                else None,
             )
             if boundary and (run.should_pause or completed_updates % run.interval == 0):
-                checkpoint(epoch, i+1, order)
-                if run.should_pause: return paused()
-        predicted = _predict(model, texts["validation"], config.batch_size, run.progress, "validation")
-        mse = float(np.mean((np.asarray(predicted)-[r["importance"] for r in validation])**2))
-        if not math.isfinite(mse): raise ValueError("Non-finite validation importance loss.")
-        history.append({"epoch":epoch+1,"train_mse":loss_sum/loss_count,"validation_mse":mse})
-        if mse < best-config.min_delta:
-            best, stale = mse, 0
-            best_state = {k:v.detach().cpu().clone().contiguous() for k,v in model.state_dict().items()}
-        else: stale += 1
-        run.progress(phase="epoch completed", epoch=epoch+1, epochs=config.epochs, loss=loss_sum/loss_count, validation_mse=mse)
+                checkpoint(epoch, i + 1, order)
+                if run.should_pause:
+                    return paused()
+        predicted = _predict(
+            model, texts["validation"], config.batch_size, run.progress, "validation"
+        )
+        mse = float(np.mean((np.asarray(predicted) - [r["importance"] for r in validation]) ** 2))
+        if not math.isfinite(mse):
+            raise ValueError("Non-finite validation importance loss.")
+        history.append(
+            {"epoch": epoch + 1, "train_mse": loss_sum / loss_count, "validation_mse": mse}
+        )
+        significant_improvement = mse < best - config.min_delta
+        if mse < best:
+            best = mse
+            best_state = {
+                k: v.detach().cpu().clone().contiguous() for k, v in model.state_dict().items()
+            }
+        stale = 0 if significant_improvement else stale + 1
+        run.progress(
+            phase="epoch completed",
+            epoch=epoch + 1,
+            epochs=config.epochs,
+            loss=loss_sum / loss_count,
+            validation_mse=mse,
+        )
         order, next_batch, loss_sum, loss_count = None, 0, 0.0, 0
-        checkpoint(epoch+1, 0, None)
-        if run.should_pause: return paused()
-        if stale >= config.patience: break
+        checkpoint(epoch + 1, 0, None)
+        if run.should_pause:
+            return paused()
+        if stale >= config.patience:
+            break
 
     model.load_state_dict(best_state)
     training_mean = float(np.mean([r["importance"] for r in train]))
     reports = {}
-    for split, rows in (("train",train),("validation",validation)):
-        predictions = _predict(model, texts[split], config.batch_size, run.progress, f"{split} fit diagnostics")
-        reports[split] = {**metric_report(rows,predictions,training_mean), "predictions":[
-            {"criterion_id":r["criterion_id"],"trial_id":r["trial_id"],"reviewed_importance":r["importance"],"predicted_importance":v}
-            for r,v in zip(rows,predictions,strict=True)
-        ]}
-    fit = {"target":"criterion_importance_continuous", "synthetic":synthetic,
-        "selection":"minimum_validation_mse", "test_labels_opened":False,
-        "clinical_validation_claimed":False, "training_mean":training_mean, **reports}
+    for split, rows in (("train", train), ("validation", validation)):
+        predictions = _predict(
+            model, texts[split], config.batch_size, run.progress, f"{split} fit diagnostics"
+        )
+        reports[split] = {
+            **metric_report(rows, predictions, training_mean),
+            "predictions": [
+                {
+                    "criterion_id": r["criterion_id"],
+                    "trial_id": r["trial_id"],
+                    "reviewed_importance": r["importance"],
+                    "predicted_importance": v,
+                }
+                for r, v in zip(rows, predictions, strict=True)
+            ],
+        }
+    fit = {
+        "target": "criterion_importance_continuous",
+        "synthetic": synthetic,
+        "selection": "minimum_validation_mse",
+        "test_labels_opened": False,
+        "clinical_validation_claimed": False,
+        "label_provenance": manifest.get("label_provenance", "human_reviewed"),
+        "input_handling": input_handling,
+        "truncated_inputs": truncation,
+        "training_mean": training_mean,
+        **reports,
+    }
     run.progress(phase="exporting selected importance model and fit report")
-    output.parent.mkdir(parents=True,exist_ok=True)
+    output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=output.parent) as temporary:
-        staged=Path(temporary)/"model"; staged.mkdir()
+        staged = Path(temporary) / "model"
+        staged.mkdir()
         if synthetic:
-            save_file({k:v.cpu().contiguous() for k,v in model.state_dict().items()},str(staged/"model.safetensors"))
+            save_file(
+                {k: v.cpu().contiguous() for k, v in model.state_dict().items()},
+                str(staged / "model.safetensors"),
+            )
         else:
-            model.encoder.save_pretrained(str(staged/"encoder"),safe_serialization=True,create_model_card=False)
-            save_file({k:v.cpu().contiguous() for k,v in model.head.state_dict().items()},str(staged/"head.safetensors"))
-        atomic_json(staged/"fit.json",fit)
-        metadata = {"schema_version":SCHEMA,"serializer":SERIALIZER,"synthetic":synthetic,
-            "target":"criterion_importance_continuous","label_provenance":"human_reviewed",
-            "training_config":config.model_dump(),"base_revision":None if synthetic else BASELINES[config.base_model][1],
-            "release_sha256":sha(release/"manifest.json"),"inputs":manifest["inputs"],
-            "history":history,"selection":"minimum_validation_mse","best_validation_mse":best,
-            "training_mean":training_mean,"truncated_inputs":truncation,
-            "test_labels_opened":False,"clinical_validation_claimed":False,"calibrated":False,
-            "effective_device":device,"runtime_seconds":run.elapsed,"packages":packages,
-            "code":source_hashes,"files":{str(p.relative_to(staged)):sha(p) for p in staged.rglob('*') if p.is_file()}}
-        atomic_json(staged/"manifest.json",metadata)
+            model.encoder.save_pretrained(
+                str(staged / "encoder"), safe_serialization=True, create_model_card=False
+            )
+            save_file(
+                {k: v.cpu().contiguous() for k, v in model.head.state_dict().items()},
+                str(staged / "head.safetensors"),
+            )
+        atomic_json(staged / "fit.json", fit)
+        metadata = {
+            "schema_version": SCHEMA,
+            "serializer": SERIALIZER,
+            "synthetic": synthetic,
+            "target": "criterion_importance_continuous",
+            "label_provenance": "constructed_execution_check"
+            if synthetic
+            else manifest.get("label_provenance", "human_reviewed"),
+            "testing_only": manifest.get("label_provenance") == "ai_draft_experiment",
+            "training_config": config.model_dump(),
+            "base_revision": None if synthetic else BASELINES[config.base_model][1],
+            "release_sha256": sha(release / "manifest.json"),
+            "inputs": manifest["inputs"],
+            "history": history,
+            "selection": "minimum_validation_mse",
+            "best_validation_mse": best,
+            "training_mean": training_mean,
+            "truncated_inputs": truncation,
+            "input_handling": input_handling,
+            "test_labels_opened": False,
+            "clinical_validation_claimed": False,
+            "calibrated": False,
+            "effective_device": device,
+            "runtime_seconds": run.elapsed,
+            "packages": packages,
+            "code": source_hashes,
+            "files": {str(p.relative_to(staged)): sha(p) for p in staged.rglob("*") if p.is_file()},
+        }
+        atomic_json(staged / "manifest.json", metadata)
         staged.rename(output)
-    atomic_json(fit_report_path(output),fit)
-    return {"status":"completed",**metadata}
+    atomic_json(fit_report_path(output), fit)
+    return {"status": "completed", **metadata}
 
 
 def lock_importance_evaluation(artifact, release, output):
     read_importance_manifest(artifact)
-    output=Path(output)
-    if output.exists(): raise ValueError("Importance evaluation lock exists; do not overwrite it.")
-    lock={"schema":"importance-evaluation-lock-1","artifact_sha256":sha(Path(artifact)/"manifest.json"),
-        "release_sha256":sha(Path(release)/"manifest.json"),"evaluator_sha256":sha(Path(__file__))}
-    atomic_json(output,lock)
+    output = Path(output)
+    if output.exists():
+        raise ValueError("Importance evaluation lock exists; do not overwrite it.")
+    lock = {
+        "schema": "importance-evaluation-lock-1",
+        "artifact_sha256": sha(Path(artifact) / "manifest.json"),
+        "release_sha256": sha(Path(release) / "manifest.json"),
+        "evaluator_sha256": sha(Path(__file__)),
+    }
+    atomic_json(output, lock)
     return lock
 
 
-def evaluate_importance(root, artifact, release, *, split="validation", test_lock=None, progress=None, allow_synthetic=False):
-    release=data_path(root,release)
-    if split=="test":
-        if not test_lock: raise ValueError("Test importance evaluation requires a frozen --test-lock.")
-        expected={"schema":"importance-evaluation-lock-1","artifact_sha256":sha(Path(artifact)/"manifest.json"),
-            "release_sha256":sha(release/"manifest.json"),"evaluator_sha256":sha(Path(__file__))}
-        if json.loads(Path(test_lock).read_text())!=expected:
+def evaluate_importance(
+    root,
+    artifact,
+    release,
+    *,
+    split="validation",
+    test_lock=None,
+    progress=None,
+    allow_synthetic=False,
+):
+    release = data_path(root, release)
+    if split == "test":
+        if not test_lock:
+            raise ValueError("Test importance evaluation requires a frozen --test-lock.")
+        expected = {
+            "schema": "importance-evaluation-lock-1",
+            "artifact_sha256": sha(Path(artifact) / "manifest.json"),
+            "release_sha256": sha(release / "manifest.json"),
+            "evaluator_sha256": sha(Path(__file__)),
+        }
+        if json.loads(Path(test_lock).read_text()) != expected:
             raise ValueError("Importance test lock does not match the model/release/evaluator.")
-    context=load_context(root)
-    rows,manifest=load_importance_split(root,release,split,context=context)
-    predictor=TrainedImportanceModel(artifact,allow_synthetic=allow_synthetic)
-    if predictor.manifest["inputs"]!=manifest["inputs"]:
-        raise ValueError("Importance model and evaluation source contexts differ.")
-    if not rows: raise ValueError("No reviewed importance labels in the requested partition.")
-    predicted=predictor.predict_texts(_texts(rows,context),progress=progress)
-    return {"split":split,"synthetic":predictor.manifest["synthetic"],
-        "clinical_validation_claimed":False,"calibrated":False,
-        **metric_report(rows,predicted,predictor.manifest["training_mean"]),
-        "predictions":[{"criterion_id":r["criterion_id"],"trial_id":r["trial_id"],
-            "reviewed_importance":r["importance"],"predicted_importance":v} for r,v in zip(rows,predicted,strict=True)]}
+    context = load_context(root)
+    rows, manifest = load_importance_split(root, release, split, context=context)
+    predictor = TrainedImportanceModel(artifact, allow_synthetic=allow_synthetic)
+    if predictor.manifest["inputs"] != manifest["inputs"] or predictor.manifest[
+        "release_sha256"
+    ] != sha(release / "manifest.json"):
+        raise ValueError("Importance model and evaluation source context/label release differ.")
+    if not rows:
+        raise ValueError("No reviewed importance labels in the requested partition.")
+    predicted = predictor.predict_texts(_texts(rows, context), progress=progress)
+    return {
+        "split": split,
+        "synthetic": predictor.manifest["synthetic"],
+        "clinical_validation_claimed": False,
+        "calibrated": False,
+        **metric_report(rows, predicted, predictor.manifest["training_mean"]),
+        "predictions": [
+            {
+                "criterion_id": r["criterion_id"],
+                "trial_id": r["trial_id"],
+                "reviewed_importance": r["importance"],
+                "predicted_importance": v,
+            }
+            for r, v in zip(rows, predicted, strict=True)
+        ],
+    }

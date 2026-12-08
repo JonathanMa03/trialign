@@ -64,7 +64,7 @@ formula nor LLM agreement establishes patient-population overlap.
 requirements and explains a trial-wide similarity score. It does not primarily
 classify which trial is more restrictive. The research question is whether
 criterion-level comparisons agree with clinical review and whether importance
-weighting or LLM assistance improves the result.
+weighting or LLM assistance improves the result. Current runtime weights sum to 1 within each trial, and the two trial-side agreement scores receive equal 50\% contributions (contract 3.0).
 The present deliverable is an explainable comparison system and an evaluation
 framework. Neither a new encoder nor learned importance is a prerequisite for
 testing that question. A negative finding about embedding-only comparison or
@@ -79,15 +79,13 @@ control the contribution of unmatched criteria as well as matched criteria.
 \item Equal weighting remains a selectable baseline. It is not a substitute
 for validating severity scoring. Corpus-wide AI-assisted labeling now separates
 model proposals from final human judgments; a blinded whole-trial subset
-provides independent review. A learned importance predictor is a subsequent
-experiment, not an already trained model.
+provides independent review. A fine-tuned importance predictor has now been evaluated against non-expertly reviewed labels; expert clinical validation remains pending.
 \item The earlier ordered relationship head, eight-class labels and training
 pipeline are historical/auxiliary infrastructure. New default comparisons do
 not run this classifier or require a directional label before scoring agreement.
 Explicit backend legacy experiments remain available for reproducibility.
 \item TF--IDF and BM25 provide lexical ranking; MPNet, BioLORD and BioBERT provide
-dense representations for counterpart ranking. All five are selectable;
-none establishes clinical agreement or severity by retrieval score alone.
+dense representations for counterpart ranking. All five have backend support; the simplified dashboard exposes TF--IDF and BioLORD. None establishes clinical agreement or severity by retrieval score alone.
 TriAlign accepts extracted criteria independently of Modern AutoCrit.
 \item The frozen corpus remains 3,537 reviewed criteria from 100 trials, with
 68 training, 15 validation, 15 test and 2 quarantined trials. This correction
@@ -338,6 +336,46 @@ Rank most important first. Each group is a tie. Include every supplied C-number 
 Assign numerical importance using the supplied ranking and source context. More highly ranked groups must not have lower weights. Tied criteria must share a value. Explain each value briefly and cite an exact source substring. Do not force a top-ranked criterion to 1 merely because it is first in this trial. If requested_ids is supplied, return ONLY those IDs. All criteria remain available as trial context. Preserve the global ranking; previous_values fix earlier values and ties across batches. Keep each rationale under 35 words and quote a short exact source span. Return null rather than inventing unsupported precision.
 \end{Verbatim}
 
+
+\subsubsection{December 2 follow-up of the 300 unresolved drafts}
+A local AI follow-up reviewed all 300 rows lacking a final numerical draft.
+It resolved 63 consent or participation-policy judgments, bringing current
+coverage to 3,300 numerical drafts. The other 237 retain unknown importance
+because of source/representation defects, including reversed roles, missing
+predicates, ambiguous conjunctions, conflicting bounds/units and descriptive
+text extracted as a requirement. Filling these with a number would not repair
+the represented rule. The frozen corpus was not changed. Human decision and
+reviewer cells remain blank; this follow-up supplies no human approvals.
+
+The follow-up makes the provisional consent interpretation explicit: signature,
+voluntary authorization and allocation willingness use 0.35; explicit consent
+comprehension uses 0.40; specified risk comprehension, communication access or
+willingness for a required procedure uses 0.45; compound consent and protocol
+compliance uses 0.50. Explicit self-consent capacity uses 0.65, and the reviewed
+exclusion naming mental illness or dementia that prevents consent uses 0.70.
+These are local research-policy anchors used for the identified rows, not a
+universal clinical lookup table. They do not estimate patient prevalence,
+override binding consent rules or establish that neighboring values are
+clinically distinguishable. Source role, applicable population and parent
+scope still control whether a row can receive a target. The review did not
+infer an independent cognitive disorder from a requirement to sign a form.
+
+The original provider proposals and AI ranks stay intact. Follow-up rationale,
+quotation and date identify each new numerical draft; final dense ranks are
+recomputed from known final draft values within affected trials, with ties.
+The audit is stored in
+\pathcode{docs/logging/importance_review_followup_2026-12-02/review.json}.
+No external API calls or new model training were required for this review.
+Dependent consent components still require grouping validation before treating
+their additive contribution as a clinical effect.
+
+\textbf{Keep evaluation versions separate.} The reported importance pilot uses
+its original 2,451 training and 347 validation targets, before these additions.
+An exact pre-review workbook snapshot is preserved beside the pilot report as
+\code{training_workbook_snapshot.xlsx}. The evaluator checks its SHA-256 when
+the current workbook has changed. The follow-up does not retroactively improve
+those reported results or make the current weights clinically validated.
+
 \subsection{Agent stages, hooks and resumable proposals}
 The offline command \pathcode{importance-propose} uses TriAlign's own
 \pathcode{.env}; it does not depend on Modern AutoCrit. It verifies frozen
@@ -439,11 +477,67 @@ uncorrelated errors. The release audit keeps all rows pending while human
 decision/reviewer fields are blank and rejects a claim of blinded human review
 for exposed rows.
 
+\paragraph{Source re-review, completed November 28.}
+A subsequent row-by-row AI source review checks all 3,537 records against their
+selected concept, source, parent and frozen protocol context. The first 529
+records were reviewed through the configured API before its credits were
+exhausted; the remaining 3,008 were reviewed directly by the Codex session and
+its review agents, without further project API calls. Saved per-row coverage,
+retained judgments, corrections, exact quotations, model usage where available,
+and a pre-edit workbook are under
+\pathcode{data/working/importance_source_audit_v1/}.
+This provenance distinguishes an API-generated critique from direct AI review;
+neither is a human clinical adjudication. Final drafts, rationales, quotations
+and preparation dates are populated, while human decision/reviewer fields
+remain blank. The review does not approve training labels or establish a human
+benchmark. Frozen source records and family assignments are unchanged.
+
+Recoverable quotation-format failures and clearly governed fragments can be
+rescored after examining their meaning; broad pair-comparison fragment/AND
+diagnostics alone are not evidence that importance is unknowable. Actual
+role/source contradictions, malformed units, nonmandatory symptom examples,
+misattributed headings and unresolved joint or conditional scope retain explicit
+uncertainty instead of invented scores. At that review, pure consent paperwork
+justified only by ethical indispensability retained rubric-interpretation uncertainty;
+explicit cognitive or functional requirements relevant to the intervention are
+distinguished from a signature. That review called for a consistent policy and
+human resolution before finalizing an importance benchmark. The December 2
+follow-up clarifies procedural-consent weighting; source defects and independent
+human validation remain open.
+
+\paragraph{Score and rank validation, completed November 29.}
+A second direct AI pass inspected all 3,537 criteria across 100 trials against
+the frozen source, parent, governing context and represented eligibility rule,
+without project API calls. Initial arithmetic checks found no score-range or
+within-trial rank errors. Source-based adjudication revised 122 numerical
+weights, recovered six previously unknown values and withheld 98 scores where
+the represented rule or rubric interpretation did not support the prior
+judgment. That November 29 checkpoint contained 3,237 numerical draft values and 300
+unresolved values; the December 2 follow-up described above supersedes that count.
+Parallel rules were aligned where the source supplied no
+basis for a separate ordering; genuine subgroup and exception differences were
+preserved. Proposed nulls were reconsidered against complete context to avoid
+mistaking categorical absence, explicit permissions, ordinary ellipsis or
+governed fragments for contradictions.
+
+Ranks were recalculated within each trial from descending numerical values,
+using dense ranks with shared positions for ties and no rank for unknown
+values; 803 rank cells changed as a consequence. The pre-edit workbook,
+per-trial inspection coverage, original reviewer proposals, integration
+decisions and final change report are retained locally under
+\pathcode{data/working/importance_score_validation_v2/}.
+Human decision and reviewer fields remain blank. This additional AI check
+improves source and rubric consistency; it does not establish clinical
+calibration, independent human agreement or benchmark gold labels. Frozen
+corpus records, source fingerprints and family partitions are unchanged.
+
 \pathcode{importance-check} validates IDs, source/proposal/rubric provenance,
 human fields, finite values, quote support, review mode, dates and optional
 rank consistency. It reports errors and pending rows without editing them.
 \pathcode{importance-release} requires an explicit research-use flag, rejects
-errors and by default blocks incomplete review. An explicitly partial release
+errors and by default blocks incomplete review. An explicit \emph{Exclude}
+with a reviewer, rationale and date is a completed disposition, not a training
+target or pending review. \emph{Needs context} remains pending. An explicitly partial release
 contains only completed human records. It emits separate training, validation
 and test JSONL plus hashed provenance. Quarantine is excluded from learning.
 Use \code{--allow-partial} for a deliberately reviewed subset rather than
@@ -462,18 +556,694 @@ replacing them. Human corrections are useful supervision but not automatically
 independent gold: report correction rates, disagreements and reviewed coverage,
 and compare model proposals against the blinded subset separately.
 
-\textbf{Learning status.} Implemented now: proposal generation, resumable
-checkpoints, human-review workbook, read-only audit and split-aware target
-release. No new importance model is trained by these commands. The existing
-\pathcode{train} command still trains the auxiliary ordered pair head and
-does not consume importance JSONL. A future importance regressor can learn
-continuous human-approved values from criterion-plus-trial context, with an
-optional ranking objective. Fit on training families only; select on validation
-families and evaluate once on test families. Report absolute error and rank
-agreement alongside equal-weight versus reviewed-weight whole-trial results.
+\textbf{Learning status.} Proposal generation, workbook audit, split-aware
+target release and a continuous importance trainer are implemented. No
+human-reviewed importance model has been fitted yet. The existing
+\pathcode{train} command remains the auxiliary ordered pair trainer; the new
+\pathcode{importance-train} command consumes reviewed criterion importance.
 Do not train on raw AI values and describe them as human-validated targets.
-Application use of a new label release or regressor requires explicit versioned
-integration; spreadsheet edits never silently retrain or alter saved runs.
+Spreadsheet edits never silently retrain a model or alter saved runs.
+
+\subsection{Training the continuous importance predictor}
+\paragraph{Input and architecture.}
+The versioned input serializer \code{importance-context-1} includes the selected
+atomic criterion's structured fields, source and parent text, the trial title,
+and available governing/retrieved local source context. It excludes annotation
+rationales, numerical targets, ranks, reviewer names and trial/criterion IDs.
+This is bounded local context, not an encoding of every criterion in a trial.
+The selected criterion appears first. The configured token limit can truncate
+later context; the input audit records counts separately for training and
+validation, or aborts under \code{truncation\_policy: error}.
+
+A pinned MPNet encoder (or BioLORD) supplies a sentence vector. A trainable
+layer normalization, hidden linear layer, GELU, dropout and final
+linear/sigmoid head predict one continuous value in $[0,1]$.
+The encoder can be frozen or fine-tuned, with separate encoder and head
+learning rates. This model predicts criterion importance regardless of matching
+status. It does not learn pair agreement, directional restrictiveness or the
+whole-trial score from importance labels alone.
+
+\paragraph{Targets, fitting and selection.}
+Only the explicitly human-approved \emph{Final importance} values are numerical
+targets. Original AI columns, unapproved final drafts, excluded and unresolved
+rows supply no supervision. Quarantine supplies no learning or evaluation
+targets. The optional final rank is audited against scores but is not a second
+loss; this first trainer minimizes criterion-level mean squared error:
+\[
+ L(\theta)=\frac{1}{N_{\rm train}}\sum_i
+ \bigl(f_\theta(x_i)-y_i\bigr)^2.
+\]
+AdamW, gradient accumulation, gradient clipping, warmup and a linear learning-rate
+decay are configurable. The best validation MSE selects the exported checkpoint,
+with patience/minimum-improvement early stopping. Both approved training and
+validation records are mandatory. Trial-family assignments and source hashes
+are checked; there is no test or quarantine fallback. Training and its fit
+reports never open the test-label file.
+
+\paragraph{Workbook to immutable run.}
+\pathcode{importance-train --check-only} reports readiness without writing a
+snapshot or loading an encoder. The training command audits the workbook and
+freezes a new reviewed-label snapshot before starting. The command expresses
+research-training intent; it supplies no human decisions on the user's behalf.
+An explicit \code{--allow-partial} permits a deliberately reviewed subset,
+still requiring training and validation targets. \code{Approve} means equality
+to the original visible AI column; a different final value or a hidden/missing
+original requires \code{Correct} in AI-assisted review mode. If a numerical
+correction invalidates the optional rank, revise or clear the rank.
+
+The default run directory is \pathcode{docs/logging/importance_v1/}:
+\code{labels/} retains split files and their manifest; \code{model/} contains
+the selected encoder/head, checksum manifest and fit report;
+\code{model.training/} contains the checkpoint, text/event logs and current
+progress; \code{fit.json} is the directly readable diagnostic report.
+All generated outputs remain ignored by Git. Existing models are never
+overwritten. A revised workbook or configuration requires a new run version.
+\code{--resume} uses the frozen label snapshot, not later spreadsheet edits.
+Checkpoints retain model, optimizer, schedule, current data order, early stopping,
+partial-epoch progress and random states. Resume rejects changed labels,
+configuration, code, device or recorded package versions. Control+C once or
+\pathcode{train-pause} requests a checkpoint at the next optimizer boundary.
+Progress continues through validation, fit diagnostics and final model export.
+
+\paragraph{Diagnostics and test boundary.}
+Report criterion-level MAE and RMSE, trial-macro MAE and mean within-trial
+Spearman rank correlation. Tied/constant or single-record trials with undefined
+correlation are omitted from that average and counted explicitly. Controls are
+uniform importance 1 and the training-label mean, fixed without validation/test
+fitting. Reports retain individual predictions alongside reviewed targets.
+The train report is a fit diagnostic; validation selected the checkpoint, so its
+results are not an untouched final test. These errors do not establish calibrated
+importance, patient impact or whole-trial score quality.
+
+\pathcode{importance-lock-evaluation} freezes model, label-release and evaluator
+hashes before \pathcode{importance-evaluate --split test --test-lock ...} can
+open held-out labels. Freeze model/hyperparameter choices before making that
+lock; it cannot undo earlier human inspection or prove a one-time test in itself.
+Application of learned predictions is a separate explicit integration. The local
+\code{TrainedImportanceModel} loader verifies artifact hashes and supports batch
+inference, but training does not automatically switch the browser's LLM/manual
+importance provider. Synthetic execution-check artifacts cannot be used as real
+importance models.
+
+\paragraph{Experimental importance in the browser, December 2.}
+The isolated ridge-head pilot is now available through the backend-only
+\code{serve --importance-pilot PATH} flag. It enables two explicitly
+experimental Provider settings options: trained TF--IDF importance and trained
+MPNet importance. The runtime reads checksummed JSON coefficients, vocabulary
+and IDF values rather than opening pickle artifacts supplied through a browser.
+MPNet uses the same pinned encoder, 384-token serializer and normalized vectors
+as the pilot experiment. Both methods produce continuous criterion weights and
+derived within-trial ranks. The application records the model hash, prediction
+method, truncation count and local inference time. Human importance reviews take
+precedence over these proposals. A quoted input is not a clinical explanation of
+the model's numerical output. The production human-reviewed training gate is
+unchanged, and the experimental option requires explicit backend activation.
+
+The trained models supply importance only. Counterpart retrieval and exact or
+judge/critic agreement remain separate steps. Local importance makes no API
+calls. The full saved NSCLC demonstration compares \code{NCT00326599} with
+\code{NCT04310007}, containing 67 and 136 criteria. It predicts importance for all
+203 criteria, identifies 12 one-to-one counterparts and obtains 11 supported
+agent agreement proposals. One pregnancy-test source fragment escalates. The
+run used 33 API calls and approximately 136 seconds, including about 0.12 seconds
+for TF--IDF importance. The two contextual assessments are separate source-first
+calls; the critic initially sees no judge proposal. Their common backbone still
+permits correlated errors. These supported proposals are not clinician approvals.
+
+The demonstration's equal-weight estimate is 9.01 and its learned-weight
+estimate is 9.49. Unverified assignment gaps yield a wide evidence range of
+approximately 9--98. Neither the low estimate nor the weighting difference is a
+validated clinical conclusion. Saved comparisons under \pathcode{runs/final_demo/}
+can be opened without rerunning the API. Provider/token costs remain unavailable
+when rates are not configured; a missing estimate must not be described as zero cost.
+
+\paragraph{Extended validation diagnostics.}
+\pathcode{scripts/evaluate_importance_pilot.py} re-runs the browser predictor on
+all 347 validation criteria and verifies agreement with the saved experiment
+within numerical tolerance. Measured inference for these criteria was about
+0.069 seconds for TF--IDF and 41.76 seconds for MPNet, including initial encoder
+loading on CPU. Error stratification finds 17 targets below 0.5, with MAE 0.364
+for TF--IDF and 0.391 for MPNet. Both systematically overestimate this group.
+The other post-hoc groups contain 181 targets from 0.5 to below 0.8 and 149 from
+0.8 to 1. These are descriptive analyses, not newly tuned scoring categories.
+
+A paired bootstrap resamples the 15 validation trials 10,000 times with seed
+20261202, using equal-weight macro trial MAE. The difference versus the constant
+is $-0.0111$ for TF--IDF (95\% descriptive interval $[-0.0203,-0.0033]$) and
+$-0.0080$ for MPNet ($[-0.0160,-0.0002]$). These intervals describe variation across
+this set of AI-labeled validation trials for fixed fitted models. They exclude
+training randomness and clinical label uncertainty. Only 347 of the 379
+validation criteria have numerical drafts; unknown cases are excluded. Family
+partitions do not guarantee novel criterion wording or remove all shared
+boilerplate. AI annotation bias and the lack of independent human targets limit
+the generalization claim. No test or quarantine target enters the experiment.
+
+\paragraph{Initial importance pilot for the December presentation.}
+While human review remains incomplete, the separate script
+\pathcode{scripts/run_importance_pilot.py} requires explicit
+\code{--allow-ai-drafts}. It trains ridge regression heads on lexical TF--IDF
+features and on frozen MPNet embeddings, using only known draft scores from
+training trials. Validation follows the existing family partitions; test and
+quarantine targets are excluded. The encoder is not fine-tuned. Ridge strength
+is fixed before evaluation, predictions are clipped to $[0,1]$, and a training-mean
+constant is included as a control. No proposal rationale, importance or rank is
+included in the input text. The pinned encoder is loaded offline from cache.
+
+This experiment measures agreement with AI annotation patterns on separate
+validation trials. It cannot establish clinical accuracy, patient impact,
+calibration or a human benchmark. It does not weaken the human-approval gates
+of \code{importance-train}, edit the workbook, or enable a model in the UI.
+The isolated output folder under \pathcode{docs/logging/} contains fitted
+regression heads, provenance, progress, metrics, per-criterion predictions,
+plots and a readable HTML report with disagreement examples. Human-reviewed
+evaluation and any explicit application integration remain separate steps.
+
+The December 2 run used 2,451 scored criteria from 68 training trials and
+347 from 15 validation trials. Validation MAE was 0.112 for the training-mean
+constant, 0.101 for TF--IDF with ridge, and 0.106 for frozen MPNet with ridge.
+Mean within-trial Spearman correlation was 0.324 and 0.256 for the two learned
+predictors, respectively. Lower MAE means closer agreement with non-expertly reviewed importance
+labels; these are not human clinical accuracy measurements. Both learned
+predictors modestly improved on the constant, while this experiment did not
+show an embedding advantage. The scatter plot shows predictions concentrated
+near the training average, including overestimation of low-importance rules.
+The 384-token limit truncated 1,992 training and 217 validation inputs, making
+context serialization a concrete development priority. Training/encoding took
+approximately 274 seconds on CPU. The saved report provides searchable
+predictions and model switching for inspecting disagreements without API calls.
+
+
+\paragraph{Task-specific MPNet with complete token coverage, December 2.}
+The new importance configuration defaults to \code{truncation_policy: chunk}
+and \code{freeze_encoder: false}. It fine-tunes MPNet jointly with the nonlinear
+continuous regression head rather than fitting only a ridge head on frozen
+features. This is an importance objective, not a retrieval or pair-agreement
+training objective. The experiment uses mean-squared importance error and
+validation MSE for checkpoint selection. Encoder learning rate, head learning
+rate, overlap, window microbatch size, criterion batch size, accumulation,
+head width, dropout, regularization, epochs and early stopping remain tunable.
+
+MPNet still receives at most 384 tokens per window, including its special
+tokens. The helper \pathcode{src/trialign/models/long_text.py} tokenizes the full
+serialized input and retains all overlapping windows, with 64 content tokens
+of overlap by default. For the installed tokenizer, it retains every
+\href{https://huggingface.co/docs/transformers/en/main_classes/tokenizer}{overflow window}
+and checks that removing the repeated overlap reconstructs the complete
+unwindowed token-ID sequence exactly. There is no decode/re-tokenize round trip.
+A coverage mismatch raises an error. The compatibility path for older
+special-token builders slices the same complete token-ID sequence directly.
+The encoder processes window microbatches within its supported position range.
+Window embeddings use a mean weighted by newly covered token counts, followed
+by L2 normalization; the head returns one importance value per criterion.
+Overlap supplies boundary context and does not create extra supervised rows.
+The same windowing and pooling code runs during training and inference.
+
+Generic non-reentrant PyTorch checkpointing recomputes window activations
+when requested, because the installed MPNet implementation does not expose
+native transformer gradient checkpointing. It preserves parameter gradients
+and reduces retained activations at the cost of additional computation.
+The token audit distinguishes long inputs from dropped tokens. In the new
+experiment, 1,992 of 2,451 training inputs require multiple windows, producing
+6,153 windows for 1,733,395 content tokens. Validation uses 684 windows for
+189,088 content tokens across 347 inputs, 217 of them long. The audit records
+zero discarded tokens in both splits. These are coverage measurements,
+not improved prediction results. Upstream source/context selection may still
+bound which text reaches the serializer.
+
+\pathcode{scripts/fine_tune_importance_pilot.py} explicitly starts a separate
+experiment with non-expertly reviewed importance labels using
+\pathcode{configs/importance_mpnet_finetune.yaml}. It verifies the original
+pilot workbook hash and cohort identities, writes only train/validation draft
+snapshots, and does not weaken the human-reviewed release gate. Its artifact
+records \code{label_provenance: ai_draft_experiment} and
+\code{testing_only: true}; normal model loading requires an explicit draft
+opt-in. The default experiment uses three epochs, criterion batches of two,
+eight-batch gradient accumulation, window microbatches of two, an encoder
+learning rate of $2\times10^{-5}$, head learning rate $5\times10^{-4}$ and a
+128-unit head. The local run is under
+\pathcode{docs/logging/importance_mpnet_finetuned_2026-12-02/}; progress,
+checkpoints, exported model and fit report are separate from the historical
+frozen pilot. Pause and resume use the existing training controls and identical
+code/configuration/source fingerprints. The frozen pilot's reported scores
+must not be attributed to this new model.
+
+After export, \code{serve --importance-pilot PATH} also accepts this checksummed
+encoder/head artifact and labels it as fine-tuned MPNet in Provider settings.
+It exposes MPNet importance only, with the same all-token forward pass; the
+historical artifact retains its two original predictor options and original
+input semantics. Training does not automatically switch a running dashboard
+or alter saved comparisons. A new experiment changes both representation
+training and long-input handling, so a controlled frozen-window ablation is
+needed to attribute any observed improvement to one change independently.
+
+
+\paragraph{Completed fine-tuning and locked internal test evaluation, December 2.}
+The three-epoch run completed and selected epoch three by validation MSE.
+Training took approximately 11,411 seconds on CPU. The original annotation
+snapshot and the existing family-aware partitions were retained, so the four
+predictors are compared on identical criterion IDs and numerical targets.
+The reference is described as \emph{non-expertly reviewed importance labels};
+expert clinical adjudication remains absent. Original proposal provenance and
+experimental loading gates remain explicit in the machine-readable manifests.
+
+After checkpoint selection, model artifacts, input hashes, code hashes, metrics
+and bootstrap settings were locked in
+\pathcode{docs/logging/importance_mpnet_finetuned_2026-12-02/evaluation/test_plan.json}
+before scoring test targets. One internal test evaluation used 405 scored
+criteria from 15 test trials. Forty-six test criteria with missing numerical
+targets and both quarantined trials were excluded. Test targets were not used
+for fitting, checkpoint selection or parameter tuning. Prior corpus annotation
+review means this is model-held-out internal evaluation, not a blind external
+clinical annotation study. The historical pilot paragraphs above describe
+validation-only experiments; this locked evaluation is their subsequent extension.
+
+The primary metric is MAE computed within each trial, then averaged equally
+across trials. Each test trial is its own frozen split group. Secondary metrics
+include pooled MAE, RMSE, proportion within 0.1 and mean within-trial Spearman
+correlation. Descriptive 95\% intervals use 10,000 paired trial-family bootstrap
+resamples with seed 20261202, conditional on fixed models and fixed labels.
+They do not capture annotation uncertainty or variability from retraining.
+All three preplanned contrasts are reported without a multiplicity-adjusted
+significance claim.
+
+\begin{center}\small
+\begin{tabular}{lrrrr}\toprule
+Predictor & Trial MAE & Pooled MAE & RMSE & Mean rank correlation\\\midrule
+Training-mean constant &0.1109&0.1113&0.1420&---\\
+TF--IDF + ridge &0.1023&0.1016&0.1324&0.467\\
+Frozen MPNet + ridge &0.1078&0.1061&0.1382&0.398\\
+Fine-tuned MPNet &0.0957&0.0975&0.1328&0.532\\\bottomrule
+\end{tabular}\end{center}
+Here absolute error means $|\widehat{w}_i-w_i|$, the distance between a criterion's
+predicted importance and its non-expertly reviewed reference importance.
+For example, a reference of 0.60 and prediction of 0.70 give error 0.10,
+or 10 importance points on the presentation's 0--100 scale. The primary
+trial MAE first averages these errors within each trial and then gives each
+test trial equal weight. It does not measure the fraction of criteria
+misclassified or error in the final trial-wide similarity score.
+
+Against TF--IDF, fine-tuned MPNet reduces observed trial MAE from 10.23 to
+9.57 importance points: 0.66 points absolute, or 6.4\% relative to the TF--IDF
+error. The proportion within 10 importance points rises from 57.3\% to
+62.2\% (4.9 percentage points), while mean within-trial Spearman correlation
+rises from 0.467 to 0.532. These derived comparisons use the existing locked
+test predictions without retraining or rescoring. They highlight the observed
+benefit while the paired interval below qualifies its uncertainty.
+
+The fine-tuned trial MAE interval is 0.0803--0.1122. Its paired difference
+against TF--IDF is $-0.0066$ (interval $-0.0171$ to $+0.0054$), so the observed
+advantage over the lexical predictor remains uncertain. Against frozen MPNet,
+the difference is $-0.0120$ (interval $-0.0213$ to $-0.0038$). Fine-tuned MPNet
+places 62.2\% of predictions within 0.1, versus 57.3\% for TF--IDF, but TF--IDF
+retains slightly smaller pooled RMSE. Restricting to 400 exact-source-eligible
+criteria gives pooled MAE 0.0961 for fine-tuned MPNet versus 0.0999 for TF--IDF.
+These results support prediction of the non-expert annotation rubric; they
+establish neither clinically valid importance nor whole-trial similarity accuracy.
+No further model selection should reuse these test outcomes as an untouched test.
+
+A derived dashboard comparison recomputes all 203 importance values for
+NCT00326599 versus NCT04310007 while retaining its 12 original assignments,
+projection, agreement evidence and source traces. Local prediction took 81.2
+seconds with no new API calls. The weighted score is 9.80, compared with
+matched-only agreement 76.86 and equal-weight score 9.01. The 179 unverified
+unmatched criteria retain 87.25\% of importance mass, producing evidence bounds
+9.26--97.59. These are evidence-assumption bounds, not confidence intervals.
+The original comparison is preserved, and the derived record stores its source
+hash, inherited API usage and refresh operation separately. The readable report,
+all test predictions, secondary subset and evaluation code are under the same
+\pathcode{evaluation/} directory. Improved importance cannot repair missed matches
+or prove the genuine absence of an unmatched requirement.
+
+\paragraph{Exact paired bootstrap calculation and the meaning of zero.}
+For test trial $t$ with $n_t$ scored criteria, calculate
+\[
+ e_{m,t}=\frac{1}{n_t}\sum_{i\in t}|\widehat{w}_{m,i}-w_i|,
+ \qquad d_t=e_{\mathrm{MPNet},t}-e_{\mathrm{TFIDF},t}.
+\]
+The observed contrast is $\overline d=15^{-1}\sum_{t=1}^{15}d_t=-0.0065771$,
+or $-0.6577$ importance points after multiplying by 100. Sort trial IDs, then
+use NumPy's default random generator with seed 20261202 to generate a
+$10000\times15$ array of uniformly drawn trial indices with replacement.
+For bootstrap draw $b$, calculate $\overline d_b$ from its 15 selected trial
+differences, retaining multiplicities. Both model errors always travel together
+for the same selected trial. All criteria within that trial remain grouped;
+there is no independent criterion-level resampling and no model refitting.
+Each of the 15 test trials is its own frozen family group in this cohort.
+
+Use NumPy's default linear-interpolation quantiles at 0.025 and 0.975 of
+these 10,000 averages. The interval is $[-0.0171473,+0.0054440]$, or
+$[-1.7147,+0.5444]$ importance points. This procedure reproduces the stored
+locked evaluation interval using only its saved predictions. It is a paired
+percentile cluster-bootstrap interval, not a normal-theory interval or a
+bootstrap probability that one model is better. No extra test inference occurs.
+Zero refers to equal mean error between the models, not zero error in either
+model individually. Negative differences favor MPNet and positive differences
+favor TF--IDF. Because the interval crosses zero, these data do not establish
+a statistical advantage for either model. The separate uncertainty intervals
+for each model's absolute error answer a different question and should not be
+used in place of this paired comparison.
+
+\paragraph{Stable table order and adaptive bar magnification, December 3.}
+The unmatched-criterion table defaults to Trial A followed by Trial B, keeping each trial's source criterion order. Optional minimum/maximum ordering and most-important/least-important rank ordering act within each trial, always keeping Trial A before Trial B. Unranked criteria sort last in either rank direction. Rank labels display the rank and total assessed criteria within the trial, including paired criteria; original saved suggestions retain the proposed label. Selecting one ordering resets the other ordering controls. Importance ranks still refer to all assessed criteria within that trial; paired criteria and filtered rows can therefore leave gaps in the unmatched-only view. Display order does not change ranks, weights or scores. The full contribution view remains $-50$ to $+50$ score points. Magnification uses the largest absolute contribution across the entire comparison, rounded upward to two significant digits (minimum range $0.01$, maximum $50$); table or contribution filters do not rescale it. The current range and comparison-specific magnified range are displayed explicitly. Magnification changes only bar lengths on screen.
+
+\paragraph{Clinical and biostatistical interface language, December 3.}
+Dashboard copy now separates eligibility requirements, criterion matching,
+agreement, importance, within-trial rank and contribution in score points.
+The main score explicitly describes importance-weighted agreement between
+requirements, not the percentage of patients eligible for both trials, a
+probability or trial quality. Importance replaces ambiguous clinical ``severity''
+wording. Values remain continuous on 0--1 with the same research anchors;
+no independent clinical validation is implied by a computer check or filled dot.
+
+Main matching choices now read Shared-word matching (TF--IDF) and Clinical-language
+matching (BioLORD), while the fine-tuned importance option reads Local trained
+importance model (MPNet). Internal model identifiers and method configuration
+are unchanged. Judge and critic controls read Agreement assessor (AI) and
+Second check (AI), with separate-call assessment and shared-model bias explained.
+The Results page Criteria \& paths is labeled Criteria \& differences and
+Run console is labeled Details \& review. These are wording changes to existing
+pages and dialogs, not new routes or architectural changes.
+
+A plain-language score guide is available in Details \& review. It defines
+criterion pairs as related requirements rather than equivalence, distinguishes
+importance from patient risk, explains rank scope and ties, and describes
+sensitivity ranges as assumption-based rather than statistical confidence
+intervals. Source cards distinguish extraction review from agreement assessment.
+Review forms explain the 0--1 scales and keep agreement review separate from
+importance review. Locally generated importance explanations use a readable
+summary while the original model record remains available separately. Verbatim
+source passages, human rationales, stored model outputs and technical audit
+records are not rewritten. Statuses and activity labels are human-readable;
+original technical status text and event identifiers remain in the detail/audit
+views for reproducibility. API keys are called online service keys in the UI,
+and tokens are defined as small text pieces in advanced cost/processing settings.
+
+Primary copy avoids assuming familiarity with embeddings, LLMs, agent hooks,
+checkpoint artifacts or inference pipelines. Raw identifiers remain confined
+to appropriately labeled technical details. The README uses the current page,
+control and dialog names. This wording pass changes no numerical results,
+matching assignments, model training, clinical evidence or scoring equations.
+
+\paragraph{Exposing continuous importance and ranks, December 3.}
+Each criterion now exposes its continuous importance and a current within-trial
+rank in the unmatched table, graph/path previews, contribution labels and
+review inspector. Rank one means the highest assessed importance among the
+scored canonical criteria on that trial side. Distinct unrounded importance
+values receive successive dense ranks; equal values share a rank. Rounded
+three-decimal scores can therefore appear equal while their unrounded values
+produce different ranks. Ranks are relative to one trial's assessed set and
+must not be compared directly across trials as an absolute clinical scale.
+Missing importance and explicit equal-weight fallback rows remain unranked.
+
+The runtime derives \code{current_rank} from the effective importance values,
+including run-local human overrides, and records \code{ranked_criteria} for its
+scope. It recomputes these display fields when the comparison is recalculated.
+Original proposal ranks remain unchanged in \code{rank}, are labeled proposed
+ranks in the inspector/export, and can differ after review. The fine-tuned
+MPNet's rank is derived from its continuous regression predictions; this does
+not introduce a separately trained ranking head or a new inference call.
+LLM first-pass proposal ranks likewise retain their provenance instead of being
+silently rewritten. Excel's Criterion importance and Unmatched impact sheets
+include current within-trial ranks alongside the original proposal ranks.
+The display-only ranking fields do not change weights, score contributions,
+matching, training labels or the reported evaluation results.
+
+\paragraph{Full-score display and unmatched accounting revision, December 3.}
+The contribution chart now defaults to a symmetric $[-50,+50]$ score-point
+range, covering the complete 0--100 score span around the arbitrary 50-point
+reference. An empty range field also uses that full span. Full score span
+restores it; Fit contributions zooms to the largest absolute contribution,
+and custom display ranges remain available. These controls never rescale the
+actual contribution values or alter the calculated score.
+
+Importance and normalized weight-share controls in the unmatched table now
+select Default, Min first or Max first. They order all retained rows instead
+of filtering by numeric intervals. Trial origin and criterion-text filters
+remain. Selecting importance order resets weight-share order, and vice versa,
+so the active ordering is unambiguous. Default order remains descending
+estimated penalty. Missing importance sorts after known importance values.
+The duplicate loss column is removed from the main table; per-criterion loss,
+its bounds and its calculation remain in the review inspector and exports.
+
+Native MathML displays the equations
+\[
+ \text{Importance share (\%)}=100\frac{w_i}{W},\qquad
+ \text{Loss (points)}=\left(100\frac{w_i}{W}\right)(1-q_i).
+\]
+At the default full unmatched penalty $q_i=0$, these two displayed quantities
+have equal numerical values with different units. Multiplying importance by
+normalized weight share would instead introduce $w_i^2/W$ and count importance
+twice; that change is not made. Reviewed intermediate agreement or a changed
+unmatched penalty can still make loss differ from the share.
+
+The unmatched summary now contrasts the score on assigned counterparts only
+with the all-criteria score and explicitly states the matched share of total
+importance. A stacked 100-point accounting bar separates retained agreement,
+estimated assigned-pair differences and the penalty on unassigned criteria.
+Its displayed identity is $100=S+L_{\mathrm{matched}}+L_{\mathrm{unmatched}}$,
+using unrounded values for segment widths and rounding labels for presentation.
+Per-trial cards report unmatched counts and normalized importance shares.
+The matched-only diagnostic uses a different denominator, so the gap between
+the two headline scores is not identified with unmatched penalty points.
+Unverified-counterpart and fallback-importance warnings remain explicit.
+All figures are recomputed from the saved/current run; no example scores are
+hard-coded and no scoring, training or label changes accompany this revision.
+
+\paragraph{Simplified presentation controls and grouped match graph, December 3.}
+The main dashboard retrieval menu now contains only TF--IDF (lexical) and
+BioLORD (clinical embeddings). The inactive legacy TriAlign retrieval option
+is removed from this menu. Other encoders remain available through existing
+backend/CLI workflows, and the fine-tuned MPNet importance predictor retains
+its separate weighting role. Selecting BioLORD applies its pinned 128-token
+retrieval limit; this does not alter the importance predictor's all-token
+windowing. The Setup page replaces redundant provider/import header buttons
+with inline model selectors and one explicit corpus-versus-upload source
+control. Unprepared upload mode clears corpus selection and blocks comparison,
+preventing accidental comparison of unrelated saved inputs.
+
+Judge and critic selectors now use a loopback-only
+\code{GET /api/provider-models} endpoint. It reads the configured provider's
+model catalog through the existing SDK with a 10-second timeout and no retries,
+filters known text-model families, and caches results for 60 seconds per
+configuration. Discovery makes no generation call. API listing does not
+establish structured-output support or inference permission. Missing credentials
+or a failed catalog request leave only explicitly configured names available,
+with a visible fallback status. Configured names absent from a successful
+catalog are identified as unconfirmed rather than misrepresented as available.
+The endpoint returns no credentials or raw provider error bodies.
+
+The main criterion visualization now uses a deterministic two-block node-link
+layout, one group per trial, with edges for assigned counterparts. Unmatched
+nodes remain inside their own trial group; matched nodes face the other group.
+Ordering and packing serve legibility and carry no clinical-distance meaning.
+This is not a fitted stochastic block model. Lines do not imply equivalence;
+clinical agreement remains a separate agent/tool output. All 203 criteria and
+12 assigned links in the saved comparison are retained. The earlier projection
+implementation and saved coordinates remain reproducibility artifacts; the
+previous projection-based interpretation no longer describes the main UI.
+Hover/review, highlighting, zoom and pan remain available.
+
+The score header now names unverified counterpart gaps instead of presenting
+an unexplained numerical range. A dedicated console section reports the
+unchanged lower/upper sensitivity bounds, counts unresolved matched and
+unmatched comparisons, and explains assigning agreement zero versus one to
+unresolved units while holding assessed weights fixed. Missing importance can
+expand conservative bounds to 0--100. These are assumption bounds, not
+statistical confidence intervals, and are not removed or tightened for display.
+
+Weighting feedback now shows Increased (green), Equal (grey), or Decreased
+(red) by the numerical score-point difference from equal weighting, holding
+matches and agreement fixed. Equal uses a half-hundredth-point display tolerance,
+consistent with rounding to two decimals. The contribution list has a bounded
+scrolling viewport. Each bar has a signed number line and a central zero-change
+marker, corresponding to agreement 0.5 around the arbitrary 50-point score
+reference. This is not a validated clinical threshold. A user-specified symmetric
+bar range affects drawing only; clipped bars retain their full numerical value
+and an explicit clipping notice. The full-score display revision above specifies the current default and
+reset/fitting controls. The initial table had numeric range filters and a loss
+column; the revised table retains trial/text filters and uses Min/Max ordering
+for importance and normalized weight share. Row counts remain explicit. Neither
+filtering, ordering nor graph layout changes assignments, importance or scoring.
+
+\paragraph{Three-page dashboard and gesture navigation, December 3.}
+The dashboard now separates Setup (providers, upload/trial selection and live
+progress), Criteria \& paths (the cloud and cumulative criterion paths), and
+Score contributions (equal-versus-weighted totals, signed bars and unmatched
+criteria). A fixed header and left navigation remain visible. Results navigation
+is disabled for queued/running/cancelling jobs and unlocked for terminal jobs
+with score contributions. Cancelled or limited runs retain their explicit
+status rather than appearing fully completed. Preparation uses indeterminate
+progress until candidate counts exist; the pair counter then reports actual
+processed work. Opening a saved terminal comparison enables its results pages
+without regenerating importance or agreement.
+
+A single Run console dialog holds advanced provider controls, upload mapping,
+source and pair evidence, coverage, all saved workflow events, compute/cost
+metadata and criterion review. Primary model selectors remain on Setup.
+This supersedes the earlier separate provider-settings modal. Settings remain
+session-local and validate before comparison submission. Selecting a point or
+bar opens the shared review inspector in the console, while closing the console
+preserves the current results page and edited settings. Page transitions,
+subtle bar/hover effects and dialog entry respect reduced-motion preferences.
+
+Path navigation now uses a separate pointer-anchored SVG viewBox state, with
+wheel/trackpad pinch zoom, drag pan, touch-pinch handling, keyboard controls
+and Reset view, matching the cloud interaction. Visible plus/minus controls
+are removed. View changes never modify coordinates, comparison order, loss
+accounting or the final score. Path dot fill follows the existing computation:
+a hollow dot denotes unresolved agreement/absence or missing importance;
+a filled dot has resolved run inputs and available importance. This is not
+proof of clinical adjudication. Cloud colors still identify trial membership
+and do not encode that path uncertainty convention.
+
+In the earlier pooled contract, unmatched importance share was $100w_i/W$ percent and loss $(100w_i/W)(1-q_i)$ points. Contract 3.0 below supersedes those expressions with $50w_i/W_{\rm own\ trial}$ percent and $50w_i(1-q_i)/W_{\rm own\ trial}$ points. At the default unmatched
+penalty of one, the operational unmatched agreement estimate is zero and the
+numbers coincide. At penalty 0.5, the estimated loss is half the importance
+share. The original table distinguished percent from score points using this
+example. The current full-score display revision removes the duplicate loss
+column but retains its calculation in the inspector; the score formula and
+evidence bounds are unchanged. Browser checks
+use an isolated local profile and temporary run directory, exercise the saved
+203-criterion comparison and a fresh two-criterion CSV upload, and disable
+provider calls for the fresh comparison. No paid inference or training is
+required for this UI change.
+
+\paragraph{Presentation dashboard registration and README, December 3.}
+The server now accepts \code{TRIALIGN_IMPORTANCE_MODEL_PATH} from the repository's
+own environment file, including an explicit \code{TRIALIGN_ENV_FILE} override,
+or the process environment. Process environment takes precedence over file
+values; the explicit \code{serve --importance-pilot PATH} argument takes
+precedence over both. Relative paths resolve against the repository root.
+The local presentation environment points to
+\pathcode{docs/logging/importance_mpnet_finetuned_2026-12-02/model}.
+The public environment example documents the key without enabling a nonexistent
+artifact on a fresh checkout. Exported models and local experiment inputs remain
+untracked; they must be obtained separately or reproduced before registration.
+No credential values are exposed through the capabilities response.
+
+For an available fine-tuned artifact, the health response sets the importance
+default to \code{trained_mpnet}; the page selects that enabled provider on load.
+Retrieval remains an independent setting with its existing TF--IDF default.
+The configured predictor uses the exported encoder/head and all-token windowing;
+new runs retain its artifact hash and local inference time. This does not enable
+the legacy relationship head or turn experimental labels into approved clinical
+labels. Historical frozen artifacts retain their original options and do not
+trigger the fine-tuned default. Invalid registration remains visible as an
+unavailable predictor. Fine-tuned inference can run without an API key; enabling
+contextual agreement still invokes the separately configured judge/critic.
+
+The README now serves as an operational entry point: abstract with the observed
+held-out importance results and uncertainty, links to the frozen corpus and
+pair-review workbook, repository/key setup, experimental training preflight,
+start/pause/resume commands, reviewed-label training, and dashboard comparison
+steps. It explicitly distinguishes ignored local artifacts from tracked data,
+notes the unfinished clinical validation, and directs implementation detail to
+this document. No new training or held-out test run accompanies this integration.
+
+\paragraph{Audience-facing clarifications, December 3.}
+The 46 missing numerical test targets refer to the original frozen evaluation
+snapshot, not a statement about the latest workbook. Row-level rationale review
+identifies source/structured polarity or role conflicts, unresolved parent
+AND/OR scope, absent governing details and unsettled clinical-salience weighting
+for consent/procedural rules. These rows remained in the corpus but were not
+scored. All predictors use the same 405 scored test criteria and original labels.
+Missingness may be related to difficulty, so this complete-case evaluation
+cannot establish performance on deferred records. No new targets are imputed.
+
+Within-10 accuracy is only a descriptive tolerance against the reference
+importance scale, without clinical validation. Mean within-trial Spearman
+correlation summarizes ordering agreement across the 15 trials; a constant
+predictor has undefined rank correlation. The training-mean constant is a
+squared-error baseline, consistent with the fitting objective. Under the same
+observation weighting, a median minimizes absolute error; a comparator aligned
+with the primary equal-trial MAE would use a training median with equal total
+weight per training trial. Neither median control has been evaluated in the
+locked comparison. It remains a possible prespecified control for a fresh
+study, not a retrospective replacement for the reported constant.
+
+The insurance illustration is a selected validation disagreement with the
+non-expert reference, not a proven clinical error or a measured trial-score
+failure. Administrative insurance restrictions can affect access, even when the
+rubric gives them lower clinical salience. A larger unmatched weight would
+increase its penalty under fixed remaining conditions; the slide makes that
+conditional statement without asserting an observed whole-trial effect.
+
+Dashboard diagrams now label projection coordinates and comparison-unit order.
+Projected retrieval distances can distort representation distances and do not
+establish clinical agreement or importance. Path A is $100-L_A$ and path B is
+$100-L_B$, where $L_A,L_B$ are cumulative trial loss contributions using the
+shared full-comparison denominator. The final score is $100-L_A-L_B$, not either
+path endpoint. Changing order changes the path shape but not the final additive
+score. Signed bars sum around the arbitrary 50-point reference, with purple for
+matched pairs and blue/orange for unmatched trial A/B criteria; they are additive
+accounting contributions, not formal Shapley values. Evidence bounds vary
+unresolved agreement/absence assumptions and are distinct from statistical
+bootstrap intervals for predictor error. No model, score formula or UI code
+changes accompany these presentation clarifications.
+
+\paragraph{Current comparison scope and stronger evidence plan.}
+The main presentation now compares fine-tuned MPNet against TF--IDF with ridge
+and the training-mean constant control. Frozen MPNet with ridge is retained
+as a historical representation ablation in this document and in the original
+locked evaluation artifacts, but omitted from the main presentation table
+and its administrative-rule example. This is a presentation simplification
+after inspecting the test results, not a retrospective change to the registered
+four-model evaluation. No baseline outputs, predictions, test-plan hashes or
+paired intervals are deleted or recomputed. The change does not affect MPNet's
+comparison with TF--IDF or strengthen its statistical evidence. It also does
+not remove MPNet, BioLORD or the other candidate-retrieval options from the
+system: the comparison here concerns criterion-importance prediction.
+
+Presentation clarification: the training-mean constant predicts the same
+importance, 0.7374133 (73.74 on a 0--100 scale), for every criterion, using
+only the 2,451 training labels and ignoring criterion text. ``Within 10 points''
+is the pooled proportion of the 405 test predictions whose absolute difference
+from the reviewed reference is at most 0.10, including the boundary. For a
+reference of 0.70, predictions from 0.60 through 0.80 satisfy this tolerance.
+The tolerance is a descriptive reporting choice, not a clinically validated
+acceptance threshold. The main results and paired-bootstrap explanation are
+merged into one presentation slide. Full interval implementation remains above.
+The following case slides now isolate the insurance-rule overestimate and
+contrast the bilirubin exception with missing pregnancy-test context. The
+previously reported lung-cancer unmatchedness sensitivity remains documented
+in this methods record and the saved dashboard comparison rather than mixed
+into the importance-error example. No prediction, test label or metric changes.
+
+
+The observed 6.4\% relative error reduction over TF--IDF remains uncertain:
+the paired 95\% interval for MPNet minus TF--IDF includes zero. Statistical
+significance cannot be guaranteed, and even an interval excluding zero would
+not establish certainty or clinical usefulness. Rerunning the same deterministic
+predictions, increasing bootstrap repetitions, dropping a comparator, changing
+the error metric after observing results, or treating the 405 criteria as
+independent observations would not provide stronger independent evidence.
+Repeated training seeds can characterize optimization variability but do not
+create additional independent clinical trials.
+
+The next confirmatory comparison should retain frozen model artifacts and
+use genuinely new trial families that were not used for fitting, model selection
+or evaluation-driven development. Re-reviewing the existing test labels may
+improve annotation quality, but those trials remain exposed and cannot become
+a new untouched test set. Independent clinical reviewers should apply a locked
+importance rubric, with blinded model predictions and a prespecified procedure
+for resolving disagreements. An evaluation against additional non-expert labels
+would remain a test of that annotation rubric, even if its interval narrowed.
+
+Before collecting the confirmatory outcomes, specify one primary contrast
+(fine-tuned MPNet minus TF--IDF), trial-family-averaged absolute importance error,
+a practically meaningful minimum improvement and a fixed sample size or a
+valid sequential design. Plan sample size using training/development family-level
+variance and sensitivity analyses over plausible effect sizes, rather than
+guaranteeing the current observed improvement. Preserve the family grouping
+and use a prespecified paired cluster analysis with a two-sided 95\% interval.
+Report secondary ranking and within-10-point results regardless of direction.
+For an interval entirely below zero, report evidence of lower error against
+the reviewed labels; for an interval crossing zero, report inconclusive evidence.
+To claim a practically meaningful advantage, require the interval to lie below
+the prespecified minimum-improvement threshold, not merely below zero. Do not
+keep adding trials until an ordinary fixed-sample interval happens to exclude
+zero. If models are tuned further, use training/development data and reserve
+a fresh locked evaluation cohort for the final comparison.
 
 \subsection{Executable workflow}
 \begin{Verbatim}[breaklines=true,fontsize=\small]
@@ -489,196 +1259,91 @@ python scripts/trialign.py importance-release \
   data/current/reviews/criterion_importance_review.xlsx \
   data/current/labels/importance_release_v1 \
   --approve-research-use
+
+# Usual one-command path after completing and saving human review:
+python scripts/trialign.py importance-train --check-only
+python scripts/trialign.py importance-train
+# Deliberately selected reviewed subset (train AND validation required):
+python scripts/trialign.py importance-train --allow-partial
+# Gracefully pause with Control+C once; resume the exact snapshot/config:
+python scripts/trialign.py importance-train --resume
+# Use a new version for revised labels or parameters:
+python scripts/trialign.py importance-train docs/logging/importance_v2/model
+# Watch progress from a second terminal:
+python scripts/trialign.py train-watch docs/logging/importance_v1/model
+# Or train an already frozen importance-release explicitly:
+python scripts/trialign.py importance-train \
+  docs/logging/importance_v3/model \
+  --release data/current/labels/importance_release_v1
+# Once model choices are final, lock before opening test labels:
+python scripts/trialign.py importance-lock-evaluation \
+  docs/logging/importance_v1/model docs/logging/importance_v1/labels \
+  docs/logging/importance_v1/test_lock.json
+python scripts/trialign.py importance-evaluate \
+  docs/logging/importance_v1/model docs/logging/importance_v1/labels \
+  docs/logging/importance_v1/test.json --split test \
+  --test-lock docs/logging/importance_v1/test_lock.json
 \end{Verbatim}
 Use \code{--trial NCT...} or \code{--max-trials 3} for a training-only pilot.
 These switches do not redefine the corpus or partitions. The review workbook
 can contain all criteria even while proposal generation is incomplete, with
 missing/failing work visibly identified rather than filled with invented weights.
 
-\section{Trial scoring contract 2.0}
+\section{Trial scoring contract 3.0: within-trial normalization}
 \label{sec:trialscorecontract}
-\textbf{Identifier: \code{trial-score-2}.} This replaces the first equal-only
-prototype contract. The score concerns eligibility-rule similarity, not a
-percentage of patients eligible for both trials. Its arithmetic is specified;
-the clinical scoring rubric and LLM weights remain provisional.
+\textbf{Identifier: \code{trial-score-3}, December 3, 2026.} Each trial's criterion weights now sum to 1, and each trial contributes exactly half of the comparison. This supersedes version 2's raw pooled denominator. Importance predictions and annotation targets are unchanged. Historical notes reporting 9.80 or raw-pooled share calculations describe the previous contract; the recomputed saved example now gives 11.20. This is a methodological change, not evidence of improved clinical accuracy.
 
-\subsection{Requirement identity, matching and counting}
-\begin{itemize}
-\item Preserve role, clinical concept, source, parent/governing context,
-structured values, units, qualifiers, time, repetition and Boolean scope.
-Exact repeated records with the same concept and these fields share one
-scored requirement, with aliases retained for transparency. Source wording
-alone is not identity: pregnancy and lactation can share a sentence while
-remaining distinct criteria. Synonyms and near-duplicates are not silently
-merged.
-\item New assignment operates on these consolidated requirements. A clinical
-counterpart gate and selected retrieval encoder supply a maximum-weight
-one-to-one assignment with explicit unmatched options. Retrieval similarity
-never supplies agreement or importance. Grouped matches remain future work.
-\item Let $M$ contain assigned pairs and $U$ unassigned requirements on both
-sides. Every requirement contributes once. Historical reused assignments are
-reduced to one-to-one scoring units in descending retrieval-score order with
-ID tie-breaking; omitted reuse does not become extra scored mass. These are
-current-contract views, not retrospective clinical validation.
-\item Preserve original input records and reviews. The score reports raw
-record count, consolidated requirement count and exact-repeat aliases. While
-retrieval is pending, no matching conclusion or score is available. Invalid
-IDs or an empty comparison require repair; a shared atomic source sentence
-does not block an otherwise valid score.
-\end{itemize}
+\subsection{Requirement identity, matching and source evidence}
+Preserve clinical concept, role, source, parent/governing context, structured values, timing, qualifiers and Boolean scope. Exact repeated requirements are consolidated with aliases retained. Distinct concepts sharing prose remain separate. The clinical counterpart gate and selected lexical/dense method supply a one-to-one assignment with unmatched options. Retrieval similarity does not supply agreement or importance. Historical reused assignments are consolidated without counting a criterion twice. Grouped AND/OR scoring remains proposed work.
 
-\subsection{Matched agreement, without directional classification}
-Each matched unit has agreement $q_k\in[0,1]$: 1 means equivalent requirements,
-0 means incompatible requirements, and intermediate values express the
-judged degree of agreement in a supported clinical frame. This is not a
-probability or a five-class model.
-\begin{enumerate}
-\item Check sources, roles, concept correspondence and scope. Exact tools may
-establish logical equivalence or disjointness endpoints. The internal tool's
-set comparison is not presented as an A/B restrictiveness prediction.
-\item Other cases go directly to an agreement judge, a separate source-first
-critic assessment, and a critic review of both scores. The critic's first
-assessment does not see the judge's answer. Exact source quotations and an
-explicit frame are required. Accept a provisional proposal only after critic
-acceptance and an absolute initial-score difference no greater than 0.15;
-this prototype tolerance needs evaluation. Do not average disagreement away.
-\item Without a provider, valid source evidence or sufficient budget, agreement
-remains unresolved and can be reviewed manually. Its displayed estimate uses
-0.5 only as an explicit placeholder, not a clinical conclusion. Source
-uncertainty and operational failure are not automatically clinical differences.
-\item Save human continuous-score reviews separately from legacy relationship
-labels. Historical equivalence/disjointness labels can support endpoints;
-intermediate old classes are not converted automatically into numerical values.
-A later relationship review invalidates an older numerical review for that
-pair until reviewed again. New-flow UI review is numerical, not directional.
-\end{enumerate}
+\subsection{Raw importance and normalized scoring weights}
+Each criterion retains raw importance $w_{Ti}\in[0,1]$ from an AI proposal, local predictor or human override. AI-first labeling ranks requirements within the trial, then assigns source-grounded values using the common importance rubric. Rank does not become an evenly spaced weight. A source-grounded human correction takes precedence and records reviewer, reason and time. Equal-baseline mode uses raw importance 1 for every criterion; it then follows the same within-trial normalization.
 
-\subsection{Two layers for importance and severity}
-Use ``importance'' or ``severity weight'' to mean the strength of a criterion
-in its trial context, rather than illness severity or degree of disagreement.
-Restrictiveness and number of patients affected are different concepts; do
-not invent patient counts from text. The annotation target, human approval and
-offline learning boundary are specified in Section~\ref{sec:importancelearning}.
-\begin{enumerate}
-\item \textbf{Rank.} Before matched comparisons, the LLM receives all consolidated
-criteria for one trial and its title/context. It ranks importance from highest
-to lowest, allowing ties. Every criterion must appear exactly once. Repeat
-for the other trial. Matched/unmatched status does not determine importance.
-\item \textbf{Assign values.} A second request receives the sources and ranking
-and assigns each criterion a continuous $w_i\in[0,1]$, explanation and source
-quotation. Rank position does not become an evenly spaced numerical value.
-Use common research anchors across trials: near 0 for negligible eligibility
-relevance in context, around 0.5 for a meaningful secondary requirement, and
-near 1 for a central disease, treatment-suitability or safety requirement.
-These anchors are starting guidance requiring clinical review, not validated
-categories. A top-ranked criterion is not forced to 1.
-\item \textbf{Check.} Require full ID coverage, grounded quotes and rationales,
-values consistent with ranking, and equal values for declared ties. Sources with explicit quality issues or unspecified roles, or unsupported
-individual weights, remain unknown. Unreviewed but otherwise interpretable
-imported text can receive provisional proposals; this does not certify its
-extraction or clinical accuracy. Reject malformed
-assessments and an all-zero numerical scheme. These mechanical checks do
-not clinically validate the resulting weights.
-\item \textbf{Review.} The UI shows each criterion's rank, importance, reason,
-evidence and whether it was reviewed. Human importance reviews can override
-proposals for matched and unmatched criteria, with a separate immutable
-history. These reviews do not change agreement. In manual mode, humans supply
-weights without LLM requests. Equal-baseline mode fixes every weight to 1.
-\end{enumerate}
-There are two importance requests per trial, four for a complete two-trial
-assessment in the browser's single-value-request path. Structured importance responses allow up to 8,000 output tokens
-per request; pair agreement uses the existing 1,800-token allowance. All
-requests use the configured run/call budget, 35-second request timeout and
-usage/cost ledger. Failed or limited importance work stays visibly unresolved.
-The LLM uses supplied trial evidence only and is not a substitute for clinical
-review. Offline corpus generation uses configurable timeouts and numerical
-batches as described above. No trained severity model or calibration is claimed.
-
-\subsection{Exactly how unmatched severity affects the score}
-For a matched pair $k=(i,j)$ define its combined weight $W_k=w_i+w_j$.
-For an unmatched criterion $u$, let $W_u=w_u$. Thus all criteria, paired or
-unpaired, receive importance and each contributes to exactly one unit.
-
-The optional global unmatched penalty is $\lambda\in[0,1]$, default 1.
-An unassigned requirement has operational agreement $\widehat q_u=1-\lambda$.
-This parameter scales the effect of absence; it does not estimate severity.
-The unmatched criterion's \emph{own} importance $w_u$ determines its influence.
-With default $\lambda=1$, its weighted numerator contribution is 0, while
-its importance remains in the denominator, reducing the similarity score.
-A larger $w_u$ therefore has more influence than a smaller one when the
-other evidence is fixed. A zero weight makes that criterion contribute nothing.
-
-An assignment gap is not proof of true protocol absence: check extraction,
-missed counterparts and Boolean groups before confirming it. Unverified gaps
-retain agreement bounds $[0,1]$. Source-quality issues leave the operational
-agreement unresolved rather than silently applying a definite difference.
-Rematching or repairing the source requires a new run; a review can clarify
-a fixed scoring unit without silently changing the assignment.
-
-\subsection{Formula, unresolved evidence and signed contributions}
-Let $D=\sum_i w_i=\sum_{k\in M\cup U}W_k$. The score estimate is
+For each side $T\in\{A,B\}$, calculate
 \[
- \widehat S=100\frac{\sum_{k\in M\cup U}W_k\widehat q_k}{D}.
+ W_T=\sum_i \widehat w_{Ti},\qquad
+ p_{Ti}=\frac{\widehat w_{Ti}}{W_T},\qquad
+ \sum_i p_{Ti}=1,\qquad \beta_{Ti}=\tfrac12p_{Ti}.
 \]
-Known agreement uses its saved value. Unknown matched agreement uses an
-explicit 0.5 placeholder. Unknown importance uses an explicit weight-1
-fallback for the estimate, with the number of missing weights shown. This is
-not presented as an LLM severity estimate. If all actual weights are zero,
-no weighted average is defined; importance review prevents saving an
-all-zero scheme. Uniform rescaling of all positive weights leaves this
-normalized score unchanged.
+Here $\widehat w$ uses a visibly marked raw-importance-1 fallback when importance is missing. Such missingness retains conservative 0--100 overall bounds. If either trial has zero total importance, the score is unavailable with an explicit explanation; reviews cannot save an all-zero scheme for either trial. The other trial's positive weights cannot rescue a zero-total trial. Original importance values, evidence, ranks and training labels are not overwritten by normalization.
 
-When all importance weights are known, unresolved agreements and unverified
-gaps use $(q_k^-,q_k^+)=(0,1)$, and assessed agreements use $(q_k,q_k)$:
+The API records \code{within_trial_weight} ($p$), \code{comparison_weight} ($\beta$), and \code{comparison_share_percent} ($100\beta$) per criterion; \code{trial_importance_totals}, \code{trial_weight_totals} and equal \code{trial_comparison_shares} make both budgets auditable. All comparison weights sum to 1 and each trial contributes 0.5. Rescaling all raw values in one trial leaves the result invariant. A single importance edit redistributes that trial's internal weights but preserves its 50\% share.
+
+\subsection{Agreement and the final score}
+A matched pair uses a source-supported agreement $q\in[0,1]$. Exact tools can establish supported endpoints. Contextual cases use a judge proposal, a separate source-first critic assessment made without seeing the judge's answer, and a check of both proposals. Acceptance requires the existing source/evidence checks and initial-score tolerance; this is not clinical calibration. Separate requests may share model biases. Human continuous-agreement reviews remain distinct from importance reviews and legacy relationship labels.
+
+Unknown matched agreement uses a visibly provisional 0.5 estimate. An unverified assignment gap uses operational agreement $\widehat q_u=1-\lambda$, with $\lambda=1$ by default, while retaining agreement bounds $[0,1]$. Missing context is not proof of incompatibility. Rematching or source repair requires a new assignment rather than a hidden change in a review.
+
+For a pair $k=(i,j)$ let $b_k=p_{Ai}+p_{Bj}$, and for an unmatched criterion let $b_u=p_u$. The combined normalized unit mass is $D=\sum_kb_k=2$. Then
 \[
- S^- =100\frac{\sum_k W_kq_k^-}{D},\qquad
- S^+ =100\frac{\sum_k W_kq_k^+}{D}.
+ \widehat S=50\sum_k b_k\widehat q_k
+ =\tfrac12 C_A(B)+\tfrac12 C_B(A),\qquad
+ C_T=100\sum_{i\in T}p_{Ti}\widehat q_i.
 \]
-When any importance is unknown, display conservative overall bounds 0--100
-rather than pretend the fallback weights are established. These bounds are
-not confidence intervals and do not cover errors in apparently accepted
-judgments. Per-bar bounds assume the displayed weights; unknown weights
-also affect the denominator, so the overall bound is shown separately.
+The API's \code{weight} field contains $b_k$, while \code{raw_importance_weight} preserves the summed raw importance of the unit. \code{total_weight} is 2, not the raw importance sum; \code{total_raw_importance} records the latter separately. \code{trial_agreement_scores} exposes the two conditional side scores. Neither is a patient-population restriction estimate.
 
-Use a fixed 50-point reference for a Shapley-style diverging display:
+For an unmatched criterion, overall comparison share and deduction are
 \[
- c_k=100\frac{W_k}{D}(\widehat q_k-0.5),\qquad
- \widehat S=50+\sum_k c_k.
+ \mathrm{share}_u=50p_u\ \%,\qquad
+ L_u=50p_u(1-\widehat q_u)=50p_u\lambda.
 \]
-Positive bars increase similarity above the reference; negative bars decrease
-it. An unmatched requirement with default penalty contributes
-$-50w_u/D$, making its severity visible in the bar size. These are exact
-arithmetic contributions for fixed assignments and weights, not formal
-Shapley values, causal effects or evidence of clinical benefit/harm.
+At the default full unmatched penalty, share in percent and loss in score points have the same numerical value. Conditional loss bounds for an unverified gap are $[0,50p_u]$. Matched loss splits by side as $L_{k,T}=50p_{Ti}(1-\widehat q_k)$. Thus $100-\sum_k L_k=\widehat S$ and no trial can contribute more than 50 points of loss.
 
-\textbf{Worked example.} Two matched pairs have weights $0.4+0.4=0.8$ and
-$0.7+0.7=1.4$, with agreements 1 and 0.5. One unmatched criterion has
-importance 0.9. With $D=3.1$ and $\lambda=1$, the score is
-$100(0.8+1.4\cdot0.5)/3.1=48.39$.
-The bars are $+12.90$, $0$, and $-14.52$ points around 50 (rounding applies).
-If the unmatched importance is instead 0.1, keeping everything else fixed,
-$D=2.3$ and the score becomes $100(0.8+0.7)/2.3=65.22$.
-This demonstrates severity-weighted unmatchedness, rather than a uniform
-penalty mislabeled as severity. With the 0.9 gap still unverified, score
-bounds are 48.39--77.42 under the assessed weights.
+The matched-only diagnostic renormalizes the selected unit weights over the matched subset; it is not the full score minus unmatched loss. It is undefined when matched weight is zero. Known agreement fixes its bounds; unresolved agreement or unverified absence varies $q$ from 0 to 1. The resulting sensitivity interval is not a statistical confidence interval and does not account for error in apparently accepted judgments.
 
-\subsection{Saved evidence, reviews and exports}
-New runs save \code{continuous_similarity}, scoring settings, importance
-rankings/values, source evidence, provider metadata, call/token usage and cost.
-The status of a completed run does not imply every judgment was resolved.
-Scores remain provisional until all unit agreements and, for weighted mode,
-all importance weights have human reviews. Human review is not external
-clinical validation. Historical views state their original comparison mode
-and recompute under the current contract without changing frozen labels or
-pretending missing importance was previously assessed.
+\subsection{Explanations, paths and exports}
+Signed contribution bars retain a 50-point accounting reference:
+\[
+ c_k=50b_k(\widehat q_k-0.5),\qquad \widehat S=50+\sum_k c_k.
+\]
+These are arithmetic contributions, not formal Shapley values. Criterion paths start at 100 and subtract the losses attributed to their own trial. With equal trial budgets each side can lose at most 50 points; neither path is a separate similarity score. Their endpoints sum to $100+\widehat S$. Display order, panning and zoom do not change scores.
 
-Separate agreement and importance review endpoints require a stopped run,
-matching revision, valid ID, finite value in $[0,1]$, reviewer and rationale.
-They append histories and recalculate contributions. Excel exports include
-criterion importance, importance-review history, continuous agreements,
-score contributions, score-review history and existing source/API metadata.
-The older classifier training commands do not consume these new targets or
-silently retrain the application.
+The equal-importance ablation sets raw importance to 1, removes importance overrides only in the derived control, and normalizes independently within each trial. It retains matching, agreement, penalties and source uncertainty. Therefore it gives each criterion $1/n_T$ within its own trial and each trial 50\% of total influence; it does not pool all criteria from the two trials equally.
+
+The dashboard displays the normalization next to the score, the overall-share formula $50w_i/W_{\rm own\ trial}$, and normalized values in criterion details. Importance review edits raw values and recomputes all weights within that trial. Excel reports include raw importance, within-trial normalized weight, overall weight/share, side-score metadata, evidence and immutable review history. Current-contract views of older runs recompute the score without changing their saved source judgments; the original JSON remains available as provenance.
+
+\subsection{Recomputed 203-criterion example}
+The saved A/B example retains 67 and 136 criteria, the same 12 assigned pairs, 179 unverified unmatched criteria, and identical fine-tuned importance and agreement evidence. Raw totals remain $W_A=44.4371$ and $W_B=92.3075$, but their normalized budgets are both 1. The side scores are $C_A(B)=15.2005$ and $C_B(A)=7.2027$, giving $\widehat S=11.2016$ rather than the earlier 9.8017. Matched-only similarity is 76.8854; unmatched share/loss is 85.4307; matched-rule loss is 3.3676. The identity is $100-3.3676-85.4307\approx11.2016$. Conditional bounds are 10.5954--97.2386; the wide interval still reflects unresolved source/matching evidence. The equal-importance control is 10.1923, so importance weighting changes the estimate by 1.0093 points under identical evidence. This scoring-only rerun uses no API calls and makes no new clinical validation claim.
 
 \section{Current interface and evaluation plan}
 The primary UI has two linked panels: a criterion point cloud and a signed

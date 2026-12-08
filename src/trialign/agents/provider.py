@@ -33,7 +33,48 @@ def local_configuration(root: Path) -> dict:
         "critic_model": values.get("TRIALIGN_CRITIC_MODEL")
         or values.get("TRIALIGN_JUDGE_MODEL", values.get("OPENAI_MODEL", "gpt-4o-mini")),
         "base_url": values.get("OPENAI_BASE_URL"),
+        "importance_model_path": values.get("TRIALIGN_IMPORTANCE_MODEL_PATH"),
         "origin": origin,
+    }
+
+
+def available_provider_models(configuration: dict) -> dict:
+    """Read the configured provider's model catalog without generating text."""
+    configured = sorted({configuration["model"], configuration["critic_model"]})
+    fallback = {"models": configured, "source": "configured", "api_confirmed": False}
+    if not configuration.get("api_key"):
+        return {**fallback, "message": "No API key: showing configured names only."}
+    from openai import OpenAI
+
+    try:
+        with OpenAI(
+            api_key=configuration["api_key"],
+            base_url=configuration.get("base_url"),
+            timeout=10,
+            max_retries=0,
+        ) as client:
+            ids = {item.id for item in client.models.list().data}
+    except Exception as exc:
+        status = getattr(exc, "status_code", None)
+        reason = f"HTTP {status}" if status else "connection or catalog error"
+        return {**fallback, "message": f"API model listing unavailable ({reason}); "
+                "showing configured names only."}
+    # Discovery is not a guarantee of Responses/structured-output compatibility.
+    prefixes = ("gpt-", "chatgpt-", "o1", "o3", "o4", "claude", "gemini", "llama",
+                "mistral", "qwen", "deepseek")
+    excluded = ("embedding", "audio", "realtime", "transcribe", "tts", "image", "search")
+    choices = sorted(name for name in ids if name.lower().startswith(prefixes)
+                     and not any(part in name.lower() for part in excluded))
+    if not choices:
+        return {**fallback, "message": "The API returned no recognized text-model IDs; "
+                "showing configured names only."}
+    return {
+        "models": choices,
+        "configured_models": configured,
+        "source": "api",
+        "api_confirmed": True,
+        "message": "API-reported text models. Listing does not guarantee structured-output "
+                   "support or inference access for this key.",
     }
 
 

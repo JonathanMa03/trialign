@@ -118,6 +118,7 @@ def importance_check(
             "rows": report["rows"],
             "approved": len(report["approved"]),
             "pending": len(report["pending"]),
+            "excluded": len(report["excluded"]),
             "errors": report["errors"],
             "approved_by_split": report["approved_by_split"],
         }
@@ -150,6 +151,127 @@ def importance_release(
     except (ValueError, OSError) as exc:
         raise typer.BadParameter(str(exc)) from exc
     console.print(report)
+
+
+@app.command("importance-train")
+def importance_train(
+    output: Annotated[Path, typer.Argument()] = Path("docs/logging/importance_v1/model"),
+    workbook: Path = Path("data/current/reviews/criterion_importance_review.xlsx"),
+    directory: Path = Path("data/working/importance_proposals_v1"),
+    release: Path | None = None,
+    training_config: Path = Path("configs/importance_training.yaml"),
+    allow_partial: bool = False,
+    check_only: bool = False,
+    resume: bool = False,
+    checkpoint_every_updates: int = typer.Option(10, min=1, max=10000),
+):
+    """Audit reviewed importance, freeze a label snapshot, then train a continuous regressor."""
+    import yaml
+
+    from trialign.config import ROOT
+    from trialign.data.importance_labels import (
+        load_importance_split,
+        prepare_importance_training,
+        training_readiness,
+    )
+
+    output = data_path(ROOT, output)
+    frozen = (
+        data_path(ROOT, release)
+        if release
+        else output.with_name("labels" if output.name == "model" else output.name + ".labels")
+    )
+    try:
+        if check_only:
+            if release or resume:
+                counts = {
+                    s: len(load_importance_split(ROOT, frozen, s)[0])
+                    for s in ("train", "validation")
+                }
+                ready = {"training_ready": all(counts.values()), "approved_by_split": counts}
+            else:
+                ready = training_readiness(ROOT, directory, workbook, allow_partial=allow_partial)
+            console.print(ready)
+            if not ready["training_ready"]:
+                raise typer.Exit(1)
+            return
+        from trialign.importance_training import train_importance
+        from trialign.models.importance import ImportanceTrainingConfig
+
+        config = ImportanceTrainingConfig.model_validate(
+            yaml.safe_load(training_config.read_text())
+        )
+        if not resume and output.exists():
+            raise ValueError("Importance output exists; use a new experiment version.")
+        if not release and not resume:
+            prepare_importance_training(
+                ROOT, directory, workbook, frozen, allow_partial=allow_partial
+            )
+        result = train_importance(
+            ROOT,
+            frozen,
+            output,
+            config,
+            resume=resume,
+            checkpoint_every_updates=checkpoint_every_updates,
+        )
+    except (OSError, ValueError) as exc:
+        raise typer.BadParameter(str(exc)) from exc
+    except ImportError as exc:
+        raise typer.BadParameter("Install model dependencies: pip install -e '.[models]'") from exc
+    console.print(
+        {"status": result["status"], "output": str(output), "label_snapshot": str(frozen)}
+    )
+
+
+@app.command("importance-lock-evaluation")
+def importance_lock_evaluation(artifact: Path, release: Path, output: Path):
+    """Freeze importance model/release/evaluator hashes before opening test labels."""
+    from trialign.config import ROOT
+    from trialign.importance_training import lock_importance_evaluation
+
+    try:
+        console.print(lock_importance_evaluation(artifact, data_path(ROOT, release), output))
+    except (OSError, ValueError) as exc:
+        raise typer.BadParameter(str(exc)) from exc
+
+
+@app.command("importance-evaluate")
+def importance_evaluate(
+    artifact: Path,
+    release: Path,
+    output: Annotated[Path | None, typer.Argument()] = None,
+    split: str = "validation",
+    test_lock: Path | None = None,
+):
+    """Continuous importance error and within-trial ranking, separate from pair metrics."""
+    from trialign.config import ROOT
+    from trialign.data.importance_review import atomic_json
+    from trialign.importance_training import evaluate_importance
+    from trialign.training_control import ProgressLog
+
+    output = output or artifact.parent / (split + ".importance.json")
+    if output.exists():
+        raise typer.BadParameter("Evaluation output exists; use a new report path.")
+    try:
+        with ProgressLog(output.with_suffix(".evaluation")) as progress:
+            report = evaluate_importance(
+                ROOT,
+                artifact,
+                release,
+                split=split,
+                test_lock=test_lock,
+                progress=progress.progress,
+            )
+            atomic_json(output, report)
+            progress.progress(
+                status="completed", phase="importance evaluation saved", output=str(output)
+            )
+    except (OSError, ValueError) as exc:
+        raise typer.BadParameter(str(exc)) from exc
+    console.print(
+        {"output": str(output), **{k: v for k, v in report.items() if k != "predictions"}}
+    )
 
 
 @app.command("annotations-check")
@@ -1000,14 +1122,27 @@ def serve(
     open_browser: bool = typer.Option(False, "--open-browser"),
     runtime_directory: Path = typer.Option(None, "--runtime-directory"),
     pilot_model: Path | None = typer.Option(None, "--pilot-model"),
+    importance_pilot: Path | None = typer.Option(None, "--importance-pilot"),
 ) -> None:
     """Start the local trial-comparison UI and agent runtime."""
     from trialign.config import ROOT
     from trialign.web.server import run_browser_app
 
+    if importance_pilot is not None:
+        from trialign.models.pilot_importance import importance_runtime_manifest
+
+        try:
+            importance_runtime_manifest(importance_pilot)
+        except (OSError, ValueError, KeyError) as exc:
+            raise typer.BadParameter(f"Importance pilot is unavailable or invalid: {exc}") from exc
+
     if pilot_model is None:
         run_browser_app(
-            ROOT, port=port, open_browser=open_browser, runtime_directory=runtime_directory
+            ROOT,
+            port=port,
+            open_browser=open_browser,
+            runtime_directory=runtime_directory,
+            importance_pilot=importance_pilot,
         )
         return
 
@@ -1034,7 +1169,11 @@ def serve(
             "for this server process only.[/yellow]"
         )
         run_browser_app(
-            ROOT, port=port, open_browser=open_browser, runtime_directory=runtime_directory
+            ROOT,
+            port=port,
+            open_browser=open_browser,
+            runtime_directory=runtime_directory,
+            importance_pilot=importance_pilot,
         )
     finally:
         for key, value in previous.items():

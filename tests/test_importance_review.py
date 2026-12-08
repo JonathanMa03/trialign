@@ -169,6 +169,39 @@ def test_human_scores_keep_partitions_and_quarantine_out_of_training(packet):
         write_workbook(packet.payload, packet.path)
 
 
+def test_exclude_is_a_completed_disposition_not_an_unfinished_review(packet):
+    human_row(packet, 0)
+    human_row(packet, 1, score=None, decision="Exclude")
+    human_row(packet, 2, score=None, decision="Exclude")
+    report = review.inspect_review(packet.root, packet.directory, packet.path)
+    assert report["errors"] == [] and report["pending"] == []
+    assert len(report["excluded"]) == 2
+    manifest = review.release_review(
+        packet.root,
+        packet.directory,
+        packet.path,
+        packet.root / "excluded-release",
+        approve_research_use=True,
+    )
+    assert manifest["excluded"] == 2 and manifest["pending"] == 0
+    assert manifest["counts"] == {"train": 1}
+
+
+def test_importance_training_preparation_never_promotes_drafts_or_test_fallback(packet):
+    from trialign.data.importance_labels import prepare_importance_training, training_readiness
+
+    ready = training_readiness(packet.root, packet.directory, packet.path)
+    assert not ready["training_ready"] and ready["pending"] == 3
+    destination = packet.root / "training-labels"
+    with pytest.raises(ValueError, match="training blocked"):
+        prepare_importance_training(packet.root, packet.directory, packet.path, destination)
+    assert not destination.exists()
+    human_row(packet, 0)
+    ready = training_readiness(packet.root, packet.directory, packet.path, allow_partial=True)
+    assert not ready["training_ready"]
+    assert ready["blockers"] == ["No human-reviewed validation importance targets."]
+
+
 @pytest.mark.parametrize(
     "mutation",
     [

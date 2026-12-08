@@ -31,7 +31,7 @@ from trialign.models.runtime import (
 )
 from trialign.runtime.catalog import Catalog
 from trialign.runtime.metrics import estimate_api_cost, pricing_settings
-from trialign.runtime.scoring import scoring_settings, trial_score
+from trialign.runtime.scoring import scoring_settings, trial_score, weighting_comparison
 from trialign.runtime.storage import (
     atomic_write,
     migrate_legacy_runs,
@@ -127,8 +127,24 @@ def alignment_candidates(a, b, *, encoder=None, min_score=0, projection_out=None
 
 
 class ComparisonService:
-    def __init__(self, root: Path, *, directory: Path | None = None, encoder_factory=None):
+    def __init__(
+        self,
+        root: Path,
+        *,
+        directory: Path | None = None,
+        encoder_factory=None,
+        importance_pilot=None,
+    ):
         self.root = root
+        if importance_pilot is None:
+            configured = local_configuration(root).get("importance_model_path")
+            if configured:
+                importance_pilot = Path(configured).expanduser()
+                if not importance_pilot.is_absolute():
+                    importance_pilot = root / importance_pilot
+        self.importance_pilot = importance_pilot
+        self._importance_predictor = None
+        self._provider_model_catalog = None
         self.encoder_factory = encoder_factory or TfidfEncoder
         self._injected_encoder = encoder_factory is not None
         self.encoder_pool = EncoderPool(root)
@@ -176,6 +192,10 @@ class ComparisonService:
     def capabilities(self):
         config = local_configuration(self.root)
         planner = AgentOrchestrator().planner
+        importance = self.importance_capabilities()
+        defaults = scoring_settings()
+        if importance.get("available") and importance.get("frozen_encoder") is False:
+            defaults["importance"] = "trained_mpnet"
         return {
             "version": VERSION,
             "llm_configured": bool(config["api_key"]),
@@ -189,9 +209,10 @@ class ComparisonService:
             "skill_version": planner.skills.version,
             "tools": list(AgentOrchestrator().tools.names),
             "matching_policy": MATCHING_VERSION,
-            "scoring_defaults": scoring_settings(),
+            "scoring_defaults": defaults,
             "default_comparison_mode": "continuous_similarity",
             "importance_layers": ["rank", "assign_continuous_values"],
+            "importance_predictor": importance,
             "hooks": [
                 "clinical counterpart gate",
                 "input_validation",
@@ -204,6 +225,28 @@ class ComparisonService:
             ],
             "labels": [label.value for label in RelationshipLabel],
         }
+
+    def importance_capabilities(self):
+        if self.importance_pilot is None:
+            return {"available": False, "reason": "Start serve with --importance-pilot PATH"}
+        from trialign.models.pilot_importance import importance_runtime_manifest
+
+        try:
+            return {"available": True, **importance_runtime_manifest(self.importance_pilot)}
+        except (OSError, ValueError, KeyError) as exc:
+            return {"available": False, "reason": str(exc)}
+
+    def provider_models(self):
+        from trialign.agents.provider import available_provider_models
+
+        config = local_configuration(self.root)
+        key = tuple(config.get(k) for k in ("api_key", "base_url", "model", "critic_model"))
+        cached = self._provider_model_catalog
+        if cached and cached[0] == key and time.monotonic() < cached[1]:
+            return cached[2]
+        result = available_provider_models(config)
+        self._provider_model_catalog = (key, time.monotonic() + 60, result)
+        return result
 
     def import_file(self, filename: str, content: bytes):
         with self.lock:
@@ -318,6 +361,16 @@ class ComparisonService:
             }
         pricing = pricing_settings(request.get("pricing"))
         score_config = scoring_settings(request.get("scoring_settings"))
+        importance_artifact = None
+        if score_config["importance"].startswith("trained_"):
+            importance_artifact = self.importance_capabilities()
+            if not importance_artifact["available"]:
+                raise ValueError(importance_artifact["reason"])
+            model_name = score_config["importance"].removeprefix("trained_")
+            if model_name not in importance_artifact.get("models", ["mpnet", "tfidf"]):
+                raise ValueError(
+                    "The registered importance artifact does not support " + model_name
+                )
         requested_pairs = int(request.get("max_pairs", 0))
         max_pairs = requested_pairs
         raw_calls = request.get("max_model_calls", 200)
@@ -423,6 +476,7 @@ class ComparisonService:
                     "pricing": pricing,
                     "scoring_settings": score_config,
                     "comparison_mode": comparison_mode,
+                    "importance_artifact": importance_artifact,
                     "importance_max_output_tokens": 8000,
                     "request_timeout_seconds": 35,
                     "max_output_tokens": 1800,
@@ -566,6 +620,51 @@ class ComparisonService:
                     job["message"] = event["stage"].replace(".", " · ")
                     job["model_calls"] = budget.model_calls
                     self._save(job)
+
+            if job["scoring_settings"]["importance"].startswith("trained_"):
+                from trialign.models.pilot_importance import importance_runtime_predictor
+                from trialign.runtime.criterion_units import canonical_records
+
+                if self._importance_predictor is None:
+                    self._importance_predictor = importance_runtime_predictor(
+                        self.importance_pilot, self.root
+                    )
+                predictor = self._importance_predictor
+                queued = settings["importance_artifact"]["artifact_sha256"]
+                current = self.importance_capabilities()
+                if (
+                    not current["available"]
+                    or current["artifact_sha256"] != queued
+                    or predictor.manifest["artifact_sha256"] != queued
+                ):
+                    raise ValueError("Importance model changed after queuing; restart the server")
+                started_importance = time.perf_counter()
+                for side in ("a", "b"):
+                    budget.check()
+                    canonical, _ = canonical_records(job["criteria_" + side])
+
+                    def importance_progress(done, total, side=side):
+                        budget.check()
+                        event_hook(
+                            {
+                                "stage": "importance.local_prediction",
+                                "data": {"side": side, "done": done, "total": total},
+                                "time": now(),
+                                "run_id": run_id,
+                            }
+                        )
+
+                    assessment = predictor.predict(
+                        [CriterionRecord.model_validate(r) for r in canonical],
+                        job["title_" + side],
+                        model=job["scoring_settings"]["importance"].removeprefix("trained_"),
+                        progress=importance_progress,
+                    )
+                    with self.lock:
+                        job["importance_assessments"][side] = assessment
+                        job["criterion_importance"].update(assessment["weights"])
+                        self._save(job)
+                job["metrics"]["importance_seconds"] = time.perf_counter() - started_importance
 
             if (
                 job["scoring_settings"]["importance"] == "llm_two_layer"
@@ -827,6 +926,7 @@ class ComparisonService:
                         else "One-to-one counterpart examined; see its decision and review status."
                     )
         job["trial_score"] = trial_score(job)
+        job["weighting_comparison"] = weighting_comparison(job)
         return job
 
     def list_runs(self):
@@ -932,7 +1032,7 @@ class ComparisonService:
                     "reviewer_id": reviewer,
                     "rationale": rationale,
                     "created_at": now(),
-                    "contract": "trial-score-2",
+                    "contract": "trial-score-3",
                     "relationship_review_count": units[unit_id].get("relationship_review_count", 0),
                 }
             )
@@ -976,11 +1076,11 @@ class ComparisonService:
                     "reviewer_id": reviewer,
                     "rationale": rationale,
                     "created_at": now(),
-                    "contract": "trial-score-2",
+                    "contract": "trial-score-3",
                 }
             )
             if trial_score(job)["estimate"] is None:
-                raise ValueError("At least one criterion must retain a positive importance weight.")
+                raise ValueError("Each trial must retain at least one positive importance value.")
             job["revision"] += 1
             self._save(job)
         return self.get(run_id)

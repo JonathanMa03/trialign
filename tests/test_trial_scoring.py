@@ -11,7 +11,7 @@ from trialign.agents.contracts import Critique, Evidence
 from trialign.agents.hooks import RuntimeBudget
 from trialign.agents.scoring import Agreement, propose_agreement
 from trialign.runtime.report import comparison_workbook
-from trialign.runtime.scoring import scoring_settings, trial_score
+from trialign.runtime.scoring import scoring_settings, trial_score, weighting_comparison
 from trialign.runtime.service import ComparisonService
 
 
@@ -50,19 +50,41 @@ def example():
 
 def test_worked_formula_and_exact_contribution_reconciliation():
     score = trial_score(example())
-    assert score["estimate"] == 60
-    assert (score["lower"], score["upper"]) == (60, 80)
-    assert [u["contribution"] for u in score["contributions"]] == [20, 0, -10]
+    assert score["estimate"] == 62.5
+    assert (score["lower"], score["upper"]) == pytest.approx((62.5, 475 / 6))
+    assert [u["contribution"] for u in score["contributions"]] == pytest.approx([125 / 6, 0, -25 / 3])
     assert 50 + sum(u["contribution"] for u in score["contributions"]) == score["estimate"]
     assert sum(u["mass"] for u in score["contributions"]) == 5
+
+
+def test_weighting_comparison_holds_evidence_fixed_and_never_changes_saved_review():
+    job = example()
+    job["scoring_settings"] = {"importance": "manual"}
+    job["criterion_importance"] = {
+        row["criterion_id"]: {"importance": 0.2, "rationale": "Draft"}
+        for row in job["criteria_a"] + job["criteria_b"]
+    }
+    job["importance_reviews"] = {
+        "a3": [{"importance": 0.9, "rationale": "Important unmatched requirement"}]
+    }
+    before = deepcopy(job)
+    comparison = weighting_comparison(job)
+    assert comparison["equal"]["estimate"] == 62.5
+    assert comparison["configured"]["estimate"] == pytest.approx(50 * (0.3 / 1.3 + 0.3 / 0.4))
+    assert comparison["difference_points"] < 0
+    assert job == before
+    job["importance_reviews"]["a3"][-1]["importance"] = 0.3
+    revised = weighting_comparison(job)
+    assert revised["equal"] == comparison["equal"]
+    assert revised["configured"]["estimate"] > comparison["configured"]["estimate"]
 
 
 def test_unknown_is_not_automatic_mismatch_or_inferred_partial_score():
     job = example()
     del job["results"][1]["agreement_score"]
     score = trial_score(job)
-    assert score["estimate"] == 60
-    assert (score["lower"], score["upper"]) == (40, 100)
+    assert score["estimate"] == 62.5
+    assert (score["lower"], score["upper"]) == pytest.approx((125 / 3, 100))
     assert score["contributions"][1]["agreement"] is None
     assert score["contributions"][1]["uncertain"]
     job["results"][0]["should_escalate"] = True
@@ -74,7 +96,7 @@ def test_configurable_unmatched_penalty_changes_only_estimate_not_gap_uncertaint
     job["scoring_settings"] = {"unmatched_penalty": 0.25, "importance": "equal"}
     score = trial_score(job)
     assert score["estimate"] == 75
-    assert (score["lower"], score["upper"]) == (60, 80)
+    assert (score["lower"], score["upper"]) == pytest.approx((62.5, 475 / 6))
     assert score["contributions"][-1]["mass"] == 1
     for invalid in (-1, 2, float("nan"), float("inf"), True):
         with pytest.raises(ValueError):
@@ -92,7 +114,7 @@ def test_human_precedence_and_unknown_human_relationship_invalidates_llm_score()
     }
     assert trial_score(job)["contributions"][1]["agreement"] == 0.8
     before = deepcopy(job)
-    assert trial_score(job)["estimate"] == 72
+    assert trial_score(job)["estimate"] == 75
     assert job == before  # deriving a score does not mutate historical evidence
 
 
@@ -299,7 +321,7 @@ def test_primary_flow_ranks_then_weights_and_scores_without_directional_judgment
     assert job["status"] == "completed"
     assert job["results"][0]["label"] is None  # no A/B restrictiveness output
     assert job["trial_score"]["unassessed_importance"] == 0
-    assert job["trial_score"]["estimate"] == pytest.approx(100 * 0.8 * 0.8 / 1.7)
+    assert job["trial_score"]["estimate"] == pytest.approx(50 * (0.4 / 1.3 + 1) * 0.8)
     assert provider.roles == [
         "criterion_importance_ranking",
         "criterion_importance_values",
@@ -312,7 +334,7 @@ def test_primary_flow_ranks_then_weights_and_scores_without_directional_judgment
     assert "ranking" in provider.payloads[1]
     assert set(provider.payloads[5]) == {"A", "B"}  # agreement critic remains blind
     unit = next(u for u in job["trial_score"]["contributions"] if u["kind"] == "unmatched")
-    assert unit["weight"] == 0.9 and unit["contribution"] < 0
+    assert unit["weight"] == pytest.approx(0.9 / 1.3) and unit["contribution"] < 0
     updated = service.review_importance(
         job["run_id"],
         {
@@ -323,10 +345,18 @@ def test_primary_flow_ranks_then_weights_and_scores_without_directional_judgment
             "rationale": "Reviewed lower clinical importance",
         },
     )
-    assert updated["trial_score"]["estimate"] == pytest.approx(100 * 0.8 * 0.8 / 0.9)
+    assert updated["trial_score"]["estimate"] == pytest.approx(50 * (0.4 / 0.5 + 1) * 0.8)
     reloaded = ComparisonService(tmp_path).get(job["run_id"])
     assert reloaded["trial_score"] == updated["trial_score"]
     wb = load_workbook(BytesIO(comparison_workbook(reloaded)))
+    assert "Current within-trial rank" in next(wb["Criterion importance"].values)
+    assert "Proposed rank" in next(wb["Criterion importance"].values)
+    assert "Current within-trial rank" in next(wb["Unmatched impact"].values)
+    impacts = list(wb["Unmatched impact"].values)
+    assert len(impacts) == 2
+    assert impacts[1][2] == "platelets"
+    assert impacts[1][5] == 0.1
+    assert impacts[1][9] == pytest.approx(50 * 0.1 / 0.5)
     assert wb["Importance review history"]["C2"].value == 0.1
 
 
@@ -483,3 +513,224 @@ def test_unmatched_and_matched_severities_identify_their_trial():
     matched = next(u for u in score["contributions"] if u["kind"] == "matched")
     assert matched["side"] == "BOTH" and matched["trial_ids"] == ["TRIAL-A", "TRIAL-B"]
     assert [i["side"] for i in matched["importance_values"]] == ["A", "B"]
+
+
+def test_trained_importance_is_explicit_and_runs_without_llm_calls(tmp_path):
+    import json
+
+    from trialign.data.partitions import sha
+    from trialign.models.pilot_importance import SCHEMA, pilot_manifest
+    from trialign.models.runtime import BASELINES
+
+    artifact = tmp_path / "importance-artifact"
+    artifact.mkdir()
+    weights = {
+        "mpnet": {"coef": [0.0] * 768, "intercept": 0.7},
+        "tfidf": {"coef": [0.2], "intercept": 0.3, "vocabulary": {"renal": 0}, "idf": [1.0]},
+    }
+    (artifact / "weights.json").write_text(json.dumps(weights))
+    (artifact / "manifest.json").write_text(
+        json.dumps(
+            {
+                "schema": SCHEMA,
+                "testing_only": True,
+                "serializer": "importance-context-1",
+                "base_model": BASELINES["mpnet"][0],
+                "revision": BASELINES["mpnet"][1],
+                "token_limit": 384,
+                "files": {"weights.json": sha(artifact / "weights.json")},
+            }
+        )
+    )
+    request = {
+        "trial_a": "HARNESS-A",
+        "trial_b": "HARNESS-B",
+        "use_llm": False,
+        "scoring_settings": {"importance": "trained_tfidf"},
+    }
+    disabled = ComparisonService(tmp_path / "disabled")
+    disabled.catalog.add([age("A"), age("B")], origin="test")
+    with pytest.raises(ValueError, match="importance-pilot"):
+        disabled.create(request, synchronous=True)
+    service = ComparisonService(tmp_path / "enabled", importance_pilot=artifact)
+    service.catalog.add([age("A"), age("B")], origin="test")
+    job = service.create(request, synchronous=True)
+    assert job["status"] == "completed", job["message"]
+    assert job["model_calls"] == 0
+    assert len(job["criterion_importance"]) == 2
+    assert job["trial_score"]["unassessed_importance"] == 0
+    assert {r["method"] for r in job["trial_score"]["importance"]} == {"trained_importance_tfidf"}
+    assert job["provider_settings"]["importance_artifact"]["testing_only"]
+    reviewed = service.review_importance(
+        job["run_id"],
+        {
+            "expected_revision": job["revision"],
+            "criterion_id": age("A").criterion_id,
+            "importance": 0.9,
+            "reviewer_id": "Test reviewer",
+            "rationale": "Reviewed example",
+        },
+    )
+    assert any(
+        r["method"] == "human_importance" and r["importance"] == 0.9
+        for r in reviewed["trial_score"]["importance"]
+    )
+    (artifact / "weights.json").write_text("{}")
+    with pytest.raises(ValueError, match="checksum"):
+        pilot_manifest(artifact)
+
+
+def test_configured_importance_defaults_and_explicit_override(tmp_path, monkeypatch):
+    from trialign.models import pilot_importance
+
+    monkeypatch.delenv("TRIALIGN_ENV_FILE", raising=False)
+    monkeypatch.delenv("TRIALIGN_IMPORTANCE_MODEL_PATH", raising=False)
+    (tmp_path / ".env").write_text("TRIALIGN_IMPORTANCE_MODEL_PATH=models/importance\n")
+    monkeypatch.setattr(
+        pilot_importance,
+        "importance_runtime_manifest",
+        lambda path: {"models": ["mpnet"], "frozen_encoder": False},
+    )
+    service = ComparisonService(tmp_path)
+    assert service.importance_pilot == tmp_path / "models/importance"
+    assert service.capabilities()["scoring_defaults"]["importance"] == "trained_mpnet"
+    monkeypatch.setenv("TRIALIGN_IMPORTANCE_MODEL_PATH", "models/override")
+    assert ComparisonService(tmp_path).importance_pilot == tmp_path / "models/override"
+    explicit = tmp_path / "explicit"
+    assert ComparisonService(tmp_path, importance_pilot=explicit).importance_pilot == explicit
+
+
+def test_each_unmatched_severity_has_a_quantified_loss_and_reconciles():
+    job = example()
+    job["criteria_a"] = job["criteria_a"][:2]
+    job["candidates"] = job["candidates"][:1]
+    job["scoring_settings"] = {"importance": "manual", "unmatched_penalty": 1}
+    # Raw importance totals differ: A=1.9, B=1.1. Each trial still contributes half.
+    job["criterion_importance"] = {
+        id: {"importance": value} for id, value in [("a1", 1), ("b1", 1), ("a2", 0.9), ("b2", 0.1)]
+    }
+    score = trial_score(job)
+    unmatched = {
+        u["criterion_ids"][0]: u for u in score["contributions"] if u["kind"] == "unmatched"
+    }
+    assert score["estimate"] == pytest.approx(50 * (1 / 1.9 + 1 / 1.1))
+    assert unmatched["a2"]["similarity_loss_points"] == pytest.approx(50 * 0.9 / 1.9)
+    assert unmatched["a2"]["loss_by_trial"] == {"A": pytest.approx(50 * 0.9 / 1.9), "B": 0}
+    assert unmatched["b2"]["loss_by_trial"] == {"A": 0, "B": pytest.approx(50 * 0.1 / 1.1)}
+    assert unmatched["b2"]["similarity_loss_points"] == pytest.approx(50 * 0.1 / 1.1)
+    assert unmatched["a2"]["similarity_loss_points"] == pytest.approx(
+        (0.9 / 1.9) / (0.1 / 1.1) * unmatched["b2"]["similarity_loss_points"]
+    )
+    lower = deepcopy(job)
+    lower["criterion_importance"]["a2"]["importance"] = 0.1
+    assert trial_score(lower)["estimate"] > score["estimate"]
+    summary = score["unmatched_summary"]
+    assert summary["score_ignoring_unmatched"] == 100
+    assert summary["estimated_loss_points"] == pytest.approx(50 * (0.9 / 1.9 + 0.1 / 1.1))
+    assert summary["trials"]["A"]["estimated_loss_points"] == pytest.approx(50 * 0.9 / 1.9)
+    assert summary["unverified_count"] == 2
+    assert unmatched["a2"]["minimum_loss_points"] == 0
+    assert unmatched["a2"]["maximum_loss_points"] == pytest.approx(50 * 0.9 / 1.9)
+    assert 100 - summary["matched_loss_points"] - summary["estimated_loss_points"] == pytest.approx(
+        score["estimate"]
+    )
+    # A recorded agreement judgment resolves absence uncertainty, not importance.
+    job["score_reviews"] = {"unmatched:a2": [{"agreement": 0, "rationale": "Absent in source"}]}
+    confirmed = trial_score(job)
+    reviewed = next(u for u in confirmed["contributions"] if u["unit_id"] == "unmatched:a2")
+    assert reviewed["minimum_loss_points"] == reviewed["maximum_loss_points"] == pytest.approx(50 * 0.9 / 1.9)
+    assert reviewed["weight"] == pytest.approx(0.9 / 1.9)
+
+
+def test_unmatched_loss_is_distinct_from_reference_bars_and_renormalized_score():
+    score = trial_score(example())
+    unit = next(u for u in score["contributions"] if u["kind"] == "unmatched")
+    assert unit["contribution"] == pytest.approx(-25 / 3)  # Half of the full-agreement loss.
+    assert unit["similarity_loss_points"] == pytest.approx(50 / 3)  # A owns half the comparison.
+    assert score["unmatched_summary"]["score_ignoring_unmatched"] == 75
+    assert score["unmatched_summary"]["change_from_including_unmatched"] == -12.5
+    for unit in score["contributions"]:
+        assert sum(unit["loss_by_trial"].values()) == pytest.approx(unit["similarity_loss_points"])
+        if unit["kind"] == "matched":
+            assert unit["loss_by_trial"]["A"] == pytest.approx(2 / 3 * unit["loss_by_trial"]["B"])
+    duplicated = example()
+    duplicated["criteria_a"].append({**duplicated["criteria_a"][-1], "criterion_id": "copy"})
+    assert trial_score(duplicated)["unmatched_summary"] == score["unmatched_summary"]
+    job = example()
+    job["scoring_settings"] = {"importance": "equal", "unmatched_penalty": 0.25}
+    assert trial_score(job)["unmatched_summary"]["estimated_loss_points"] == pytest.approx(25 / 6)
+    job["scoring_settings"] = {"importance": "manual"}
+    missing = trial_score(job)
+    assert missing["unmatched_summary"]["unassessed_severity_count"] == 1
+    assert missing["lower"] == 0 and missing["upper"] == 100
+
+
+def test_current_importance_ranks_are_within_trial_tied_and_review_aware():
+    job = example()
+    job['scoring_settings'] = {'importance': 'manual'}
+    values = {'a1': .2, 'a2': .7, 'a3': .7, 'b1': .9, 'b2': .4}
+    job['criterion_importance'] = {
+        key: {'importance': value, 'rank': 99, 'rationale': 'Proposal'}
+        for key, value in values.items()
+    }
+    score = trial_score(job)
+    rows = {r['criterion_id']: r for r in score['importance']}
+    assert {key: r['current_rank'] for key, r in rows.items()} == {
+        'a1': 2, 'a2': 1, 'a3': 1, 'b1': 1, 'b2': 2,
+    }
+    assert rows['a1']['ranked_criteria'] == 3 and rows['b1']['ranked_criteria'] == 2
+    job['importance_reviews'] = {
+        'a1': [{'importance': .95, 'rationale': 'Reviewed higher importance'}]
+    }
+    updated = {r['criterion_id']: r for r in trial_score(job)['importance']}
+    assert updated['a1']['current_rank'] == 1 and updated['a2']['current_rank'] == 2
+    assert updated['a1']['rank'] == 99  # Original proposal is retained, not rewritten.
+
+
+def test_fallback_and_equal_weights_do_not_create_importance_ranks():
+    job = example()
+    assert all(r['current_rank'] is None for r in trial_score(job)['importance'])
+    job['scoring_settings'] = {'importance': 'manual'}
+    job['criterion_importance'] = {'a1': {'importance': .6, 'rationale': 'Assessed'}}
+    rows = {r['criterion_id']: r for r in trial_score(job)['importance']}
+    assert rows['a1']['current_rank'] == 1 and rows['a1']['ranked_criteria'] == 1
+    assert rows['a2']['current_rank'] is None
+
+
+def test_per_trial_normalization_and_independent_side_scaling():
+    job = example()
+    job["scoring_settings"] = {"importance": "manual"}
+    values = {"a1": .2, "a2": .4, "a3": .6, "b1": .9, "b2": .3}
+    job["criterion_importance"] = {key: {"importance": value} for key, value in values.items()}
+    before = deepcopy(job)
+    score = trial_score(job)
+    assert job == before
+    assert score["version"] == "trial-score-3"
+    assert score["trial_weight_totals"] == pytest.approx({"A": 1, "B": 1})
+    assert score["trial_comparison_shares"] == {"A": .5, "B": .5}
+    for side in ("A", "B"):
+        rows = [r for r in score["importance"] if r["side"] == side]
+        assert sum(r["within_trial_weight"] for r in rows) == pytest.approx(1)
+        assert sum(r["comparison_weight"] for r in rows) == pytest.approx(.5)
+        assert all(r["importance"] == values[r["criterion_id"]] for r in rows)
+    assert score["estimate"] == pytest.approx(sum(score["trial_agreement_scores"].values()) / 2)
+    scaled = deepcopy(job)
+    for key in ("a1", "a2", "a3"):
+        scaled["criterion_importance"][key]["importance"] *= .5
+    assert trial_score(scaled)["estimate"] == pytest.approx(score["estimate"])
+    assert sum(u["importance_share_percent"] for u in score["contributions"]) == pytest.approx(100)
+    assert 50 + sum(u["contribution"] for u in score["contributions"]) == pytest.approx(score["estimate"])
+    assert 100 - sum(u["similarity_loss_points"] for u in score["contributions"]) == pytest.approx(score["estimate"])
+
+
+def test_zero_importance_trial_cannot_borrow_the_other_trials_budget():
+    job = example()
+    job["scoring_settings"] = {"importance": "manual"}
+    job["criterion_importance"] = {
+        row["criterion_id"]: {"importance": 0 if row["criterion_id"].startswith("a") else .8}
+        for row in job["criteria_a"] + job["criteria_b"]
+    }
+    score = trial_score(job)
+    assert score["estimate"] is None
+    assert "Trial A" in score["message"]
+    assert "Each trial" in score["message"]

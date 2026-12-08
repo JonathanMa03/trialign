@@ -1,0 +1,24 @@
+# Experimental importance fine-tuning. AI drafts are not human benchmark labels.
+base_model: mpnet
+device: cpu
+local_files_only: true
+max_seq_length: 384
+truncation_policy: chunk
+chunk_overlap_tokens: 64
+chunk_batch_size: 2
+gradient_checkpointing: true
+freeze_encoder: false
+epochs: 3
+batch_size: 2
+gradient_accumulation: 8
+encoder_learning_rate: 0.00002
+head_learning_rate: 0.0005
+hidden_size: 128
+dropout: 0.1
+weight_decay: 0.01
+warmup_fraction: 0.1
+max_grad_norm: 1.0
+patience: 2
+min_delta: 0.00005
+seed: 20261202
+deterministic: true

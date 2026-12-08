@@ -23,7 +23,10 @@ class ImportanceTrainingConfig(BaseModel):
     base_model: Literal["mpnet", "biolord"] = "mpnet"
     device: Literal["cpu", "auto", "cuda", "mps"] = "cpu"
     max_seq_length: int = Field(default=384, ge=16, le=8192)
-    truncation_policy: Literal["error", "allow_recorded"] = "allow_recorded"
+    truncation_policy: Literal["chunk", "error", "allow_recorded"] = "chunk"
+    chunk_overlap_tokens: int = Field(default=64, ge=0, le=8192)
+    chunk_batch_size: int = Field(default=4, ge=1, le=128)
+    gradient_checkpointing: bool = False
     local_files_only: bool = False
     freeze_encoder: bool = False
     epochs: int = Field(default=10, ge=1, le=1000)
@@ -47,6 +50,10 @@ class ImportanceTrainingConfig(BaseModel):
             self.max_seq_length = 128
         if self.max_seq_length > BASELINE_TOKEN_LIMITS[self.base_model]:
             raise ValueError("Sequence length exceeds the pinned base model's limit.")
+        if "chunk_overlap_tokens" not in self.model_fields_set:
+            self.chunk_overlap_tokens = min(64, self.max_seq_length // 6)
+        if self.chunk_overlap_tokens >= self.max_seq_length - 4:
+            raise ValueError("Chunk overlap must leave space for content and special tokens.")
         return self
 
 
@@ -83,7 +90,14 @@ class ImportanceModel(nn.Module):
             if config.max_seq_length > encoder.max_seq_length:
                 raise ValueError("Configured sequence length exceeds the base encoder limit.")
             encoder.max_seq_length = config.max_seq_length
-        dimension = encoder.dimensions if synthetic else encoder.get_embedding_dimension()
+        if synthetic:
+            dimension = encoder.dimensions
+        else:
+            dimension = (
+                encoder.get_embedding_dimension()
+                if hasattr(encoder, "get_embedding_dimension")
+                else encoder.get_sentence_embedding_dimension()
+            )
         self.head = nn.Sequential(
             nn.LayerNorm(dimension),
             nn.Linear(dimension, config.hidden_size),
@@ -101,7 +115,25 @@ class ImportanceModel(nn.Module):
             self.encoder.eval()
         if self.synthetic:
             vectors = self.encoder.encode_train(texts, device)
+        elif self.config.truncation_policy == "chunk":
+            from trialign.models.long_text import encode_all_windows
+
+            vectors = encode_all_windows(
+                self.encoder,
+                texts,
+                max_length=self.config.max_seq_length,
+                overlap=self.config.chunk_overlap_tokens,
+                batch_size=self.config.chunk_batch_size,
+                device=device,
+                checkpoint_windows=self.config.gradient_checkpointing and self.training,
+            )
         else:
+            if self.config.truncation_policy == "error" and any(
+                len(self.encoder.tokenizer(t, truncation=False, verbose=False)["input_ids"])
+                > self.config.max_seq_length
+                for t in texts
+            ):
+                raise ValueError("Importance input exceeds token limit; use chunk policy.")
             inputs = {
                 k: v.to(device) if isinstance(v, torch.Tensor) else v
                 for k, v in self.encoder.tokenize(texts).items()
@@ -121,20 +153,28 @@ def read_importance_manifest(directory):
         raise ValueError("Unsupported importance model artifact or serializer.")
     for name, expected in manifest["files"].items():
         path = (directory / name).resolve()
-        if not path.is_relative_to(directory.resolve()) or not path.is_file() or sha(path) != expected:
+        if (
+            not path.is_relative_to(directory.resolve())
+            or not path.is_file()
+            or sha(path) != expected
+        ):
             raise ValueError("Importance model artifact checksum/path mismatch: " + name)
     return manifest
 
 
 class TrainedImportanceModel:
-    def __init__(self, directory, *, device="cpu", allow_synthetic=False):
+    def __init__(self, directory, *, device="cpu", allow_synthetic=False, allow_draft=False):
         from safetensors.torch import load_file
 
         self.directory = Path(directory)
         self.manifest = read_importance_manifest(directory)
+        if self.manifest.get("label_provenance") == "ai_draft_experiment" and not allow_draft:
+            raise ValueError("AI-draft importance models require explicit experimental opt-in.")
         synthetic = self.manifest["synthetic"]
         if synthetic and not allow_synthetic:
-            raise ValueError("Synthetic importance models are execution checks, not usable weights.")
+            raise ValueError(
+                "Synthetic importance models are execution checks, not usable weights."
+            )
         config = ImportanceTrainingConfig.model_validate(self.manifest["training_config"])
         encoder = None
         if not synthetic:

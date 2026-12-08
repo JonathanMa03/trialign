@@ -1,583 +1,143 @@
-# Trialign: Beyond Textual Similarity in Clinical Trial Eligibility Matching
+# TriAlign: Beyond Textual Similarity in Clinical Trial Eligibility Matching
 
-### Evaluating and Improving Clinical Meaning Distances in Trial Eligibility Embeddings
+**Jonathan Ma and Jiatong Gao**
 
-**Author:** [Jonathan Ma](https://jonathanma03.github.io), [Jiatong Gao](https://www.linkedin.com/in/jiatonggao/)
+## Abstract and preliminary results
 
-TriAlign is a downstream project to [Modern AutoCrit](https://github.com/JonathanMa03/modern-autocrit/tree/main). Modern AutoCrit converts clinical-trial eligibility prose into reviewed, atomic criteria with structured clinical fields and source provenance. TriAlign begins from those outputs and asks a different question: when are two eligibility criteria actually similar in clinical meaning rather than merely similar in wording?
+TriAlign compares two clinical trials' extracted eligibility criteria and explains how individual requirements affect an overall similarity score. It identifies candidate counterparts, assesses agreement using exact tools and an AI agreement assessment with a separate evidence check, and combines matched and unmatched criteria using importance weights. Unmatched criteria retain their own weights rather than disappearing from the comparison. Raw importance is normalized separately within each trial so its criterion weights sum to 1; Trial A and Trial B each contribute 50% to the comparison. The local dashboard provides a grouped criterion-match graph, contribution bars, criterion paths, evidence inspection and run-local human review. TriAlign accepts extracted criteria independently; [Modern AutoCrit](https://github.com/JonathanMa03/modern-autocrit) is one upstream source.
 
-The current direction is an explainable trial-wide eligibility-rule similarity score, built from matched and unmatched criterion comparisons. New comparisons directly score matched agreement and use two-layer criterion importance (ranking, then continuous numerical weights) to aggregate matched and unmatched contributions. Manual importance review and an equal-weight baseline are selectable. Lexical/dense retrieval and the existing judge/critic evidence pipeline support the comparison. Clinical validation and training a continuous scoring model remain future work. LLM importance weights are provisional proposals.
+The frozen corpus contains **3,537 reviewed criteria across 100 trials**. A fine-tuned MPNet importance predictor was evaluated against **non-expertly reviewed importance labels** on 405 scored criteria from 15 held-out trials. Its average trial-level absolute importance error was **9.57 points out of 100**, compared with **10.23 for TF–IDF + ridge**: a **6.4% observed relative reduction**. Within-trial rank correlation was 0.532 versus 0.467, and 62.2% versus 57.3% of predictions were within 10 importance points of their labels. The paired 95% interval for MPNet minus TF–IDF error was **[−1.71, +0.54] points**; a statistical advantage remains unestablished. Forty-six test criteria lacked resolved numerical labels and were excluded. These results evaluate importance prediction against the annotation rubric; clinical importance, pair agreement and whole-trial similarity still need independent clinical validation.
 
-## Motivation
+For architecture, scoring equations, annotation provenance, evaluation methods and implementation details, see the **[technical document](docs/notes/trialign_technical.pdf)** ([LaTeX source](docs/notes/trialign_technical.tex)).
 
-Conventional text embeddings can assign high similarity to criteria that share nearly all their words but define different populations. For example, `age >= 18 years` and `age < 18 years` are textually close but operationally disjoint. Negation, thresholds, units, timing, repetition, exceptions, prior treatment, and Boolean scope can all change clinical meaning without substantially changing the surrounding language.
+## Datasets
 
-TriAlign is intended to support practical cross-protocol work such as protocol design, feasibility assessment, competitive-trial review, amendment comparison, evidence synthesis, and retrieval of clinically comparable eligibility rules. It is not intended to make individual patient eligibility decisions.
+| Dataset | Files | Status |
+| --- | --- | --- |
+| 100-trial eligibility corpus | [Reviewed Excel](data/current/corpus/trial100_v1.xlsx), [frozen Parquet](data/current/corpus/trial100_v1.parquet), [manifest](data/current/corpus/trial100_v1.parquet.manifest.json) | Frozen extraction corpus; 3,537 criteria, 100 trials. |
+| Criterion pairs | [Pair relationship review workbook](data/current/reviews/pair_relationship_review.xlsx) | Earlier pair-labeling dataset, retained for review and research. It is separate from criterion-importance labels and is not a clinically validated held-out benchmark. |
 
-## Research questions
+Use `data/current/` for current inputs. `data/working/` contains local proposals/checkpoints; `data/archive/` retains historical material. The criterion-importance review workbook is local at `data/current/reviews/criterion_importance_review.xlsx`. Training artifacts, logs and saved comparisons are local and untracked; they are not supplied by a fresh clone.
 
-1. Can criterion-level comparisons produce an explainable trial-wide score that agrees with clinical review?
-2. Where do lexical and embedding methods miss clinically meaningful differences?
-3. Do importance weighting or LLM assistance improve the equal-weight baseline?
+## 1. Initial setup and keys
 
-## Data layout
-
-Use `data/current/` for day-to-day work:
-
-```text
-data/
-  current/
-    corpus/       Reviewed source Excel, frozen Parquet, and its manifest
-    reviews/      criterion_importance_review.xlsx and pair_relationship_review.xlsx
-    support/      Frozen family evidence and partition metadata used by the code
-  working/
-    importance_proposals_v1/   Resumable AI proposals, attempts, and progress logs
-  archive/
-    extractions/  Older unreviewed extraction
-    pair_pilot_v1/  Historical pair packets, drafts, and development release
-    training/     Old draft-training snapshot, including its copied workbook.xlsx
-```
-
-**Current labeling workbook:**
-[criterion importance review](data/current/reviews/criterion_importance_review.xlsx).
-The [pair relationship review](data/current/reviews/pair_relationship_review.xlsx)
-retains the earlier pair-labeling work; it is a separate annotation task.
-Keep checkpoint JSON under `working/`; it is not another spreadsheet to label.
-Archived files remain available for reproduction, rather than as current inputs.
-
-The commands use the new locations by default. Historical paths recorded in
-frozen manifests are resolved by `src/trialign/data/paths.py` without rewriting
-the manifests or changing their hashes. No symlink copies are needed.
-
-## Data sources
-
-### Primary source: Modern AutoCrit cohort
-
-The primary project data come from the 100-trial oncology and cardiovascular cohort generated by [Modern AutoCrit](https://github.com/JonathanMa03/modern-autocrit/tree/main). The current export is stored at:
-
-```text
-data/current/corpus/trial100_v1.xlsx
-```
-
-This is the authoritative reviewed extraction, frozen as `data/current/corpus/trial100_v1.parquet`: 3,537 criteria from 100 trials. It preserves structured fields, original evidence, parent statements, trial identifiers and provenance. Corpus review and pair-relationship validation are separate steps. The older unreviewed export is archived under `data/archive/extractions/`.
-
-Historical development pair-review exports are retained under `data/archive/pair_pilot_v1/release_v1/`. These are not a held-out clinical benchmark or an approved supervised training set. The [technical document](docs/notes/trialign_technical.tex) records the comparison scopes, remaining actions and family exclusions.
-
-The reorganization preserves the existing versioned corpus, pair-review workbook
-and frozen historical evidence at their new paths. Newly generated AI proposals,
-draft JSONL, training snapshots and the unfinished importance review workbook
-remain local and ignored. Finalized new label releases require a deliberate
-version-control decision.
-Annotation import can use the tracked labeling workbook as its pair registry on
-a clean checkout; archived construction packets supply additional provenance when
-available. Historical audit regeneration requires the corresponding archived
-evidence files. In `full_data_pilot_v1/`, `workbook.xlsx` is the unchanged frozen
-copy of the labeling workbook used to reproduce that pilot, not a second corpus
-or another sheet to label. It is ignored along with the rest of that local pilot.
-
-### Alternate source: Chia
-
-[Chia](https://www.nature.com/articles/s41597-020-00620-0) is an expert-annotated corpus of clinical-trial eligibility criteria. It may supplement TriAlign with terminology examples, semantic phenomena, and external evaluation cases. Chia does not replace the Modern AutoCrit cohort and does not provide the project-specific pairwise relationship labels required for TriAlign.
-
-Any Chia-derived records will retain their original provenance, license information, and dataset split. Results from Modern AutoCrit and Chia will be reported separately where their annotation schemes or sampling processes differ.
-
-## Supporting clinical relationship labels
-
-The existing evidence pipeline retains these auxiliary relationship labels. They explain comparisons; intermediate labels are not automatically converted to numeric agreement:
-
-- equivalent;
-- criterion A is more restrictive;
-- criterion B is more restrictive;
-- partially overlapping or compatible;
-- contradictory or effectively disjoint;
-- related, but not directly comparable;
-- unrelated; or
-- ambiguous or supported by insufficient information.
-
-Embedding distance is symmetric, while restrictiveness is directional. TriAlign will therefore treat retrieval and explicit relationship prediction as related but separate tasks.
-
-## Current methodology and output
-
-Use the frozen corpus and family-aware partitions. Prepare reviewed examples of thresholds, negation, timing, paraphrases, and unmatched criteria, plus whole-trial comparisons. Use one-to-one alignment, assess importance for all criteria, and compare the weighted score with an equal-importance baseline. Compare scoring judgments with clinical review before testing learned weighting or additional training. Current retrieval choices are TF-IDF, BM25, MPNet, BioLORD, BioBERT, and a registered auxiliary trained encoder. These alternatives do not replace the LLM agreement and severity stages.
-
-The local app displays an estimated similarity score, unresolved-score bounds, and source-linked positive/negative contributions around a 50-point reference. These are arithmetic contributions, not formal Shapley values. Reviewers can save continuous agreement and criterion importance independently. New runs do not classify A/B restrictiveness; older relationship outputs remain historical evidence. Neither these reviews nor the scoring pivot silently retrains a model or changes frozen releases. The exact versioned formula and limitations are in the [technical document](docs/notes/trialign_technical.tex).
-
-TriAlign supports protocol comparison; it does not determine individual patient eligibility or estimate population overlap from text alone. The existing classifier training commands remain available for the earlier relationship task, not a newly trained continuous scorer.
-
-## BM25 and BioBERT baselines
-
-Both are selectable under **Provider settings → Candidate retrieval**. TF-IDF remains the default. BM25 exposes `k1` and `b` parameters; its raw ranking scores are not cosine similarities. BioBERT uses a pinned checkpoint, mean pooling excluding padding/special tokens, and L2 normalization. It is an experimental raw-encoder baseline, not a sentence-similarity fine-tuned replacement for BioLORD.
-
-Run the added methods on the frozen 100-trial corpus:
+Use **Python 3.11–3.13**; the current development environment uses Python 3.12. From the repository root:
 
 ```bash
-python scripts/trialign.py baseline-bm25 --top-k 5
-python scripts/trialign.py baseline-biobert --top-k 5 --device cpu
-```
-
-Results are under `artifacts/baselines/bm25/` and `artifacts/baselines/biobert/`, including the shared `neighbors.parquet` format and `run.json`. Both completed full-corpus implementation checks (3,537 queries; 17,685 rows each); clinical quality remains unevaluated. BioBERT weights are cached locally; add `--local-files-only` for offline CLI use. Its pooling and revision are recorded in output metadata. Models dependencies now require PyTorch 2.6 or newer.
-
-For two-trial alignment, BM25 averages both query directions. Its point cloud uses normalized BM25-weighted lexical features, while BioBERT uses its pooled embeddings. The LLM severity and agreement workflow is unchanged. The original three-baseline relevance release remains frozen; new candidate judgments require a versioned extension rather than treating unjudged outputs as negatives.
-
-## Development setup
-
-Python 3.11 or 3.12 is recommended for the broadest PyTorch and FAISS compatibility.
-
-```bash
-python -m venv .venv
+python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
-python -m pip install -e ".[models,app,plots,dev]"
+python -m pip install -e '.[models,app,plots,dev]'
+cp -n .env.example .env
 ```
 
-The root `requirements.txt` provides the corresponding single-file environment for teammates who prefer:
+Edit `.env` without committing it:
+
+```dotenv
+OPENAI_API_KEY=your-own-key
+OPENAI_MODEL=gpt-4o-mini
+# Optional separate judge/critic model overrides:
+# TRIALIGN_JUDGE_MODEL=gpt-4o-mini
+# TRIALIGN_CRITIC_MODEL=gpt-4o-mini
+
+# Set only when this local artifact exists:
+TRIALIGN_IMPORTANCE_MODEL_PATH=docs/logging/importance_mpnet_finetuned_2026-12-02/model
+```
+
+The model path enables the completed **fine-tuned MPNet importance predictor**; its final project name is still undecided. Obtain the complete exported artifact from the local experiment or train one below. A new clone does not contain the ignored `docs/logging/` artifacts. Paths in `.env` are relative to the repository. `--importance-pilot PATH` can override this setting for one dashboard process. This importance artifact is separate from the legacy encoder/relationship artifact configured by `TRIALIGN_MODEL_PATH`.
+
+Local importance prediction and training require no paid API calls. Contextual judge/critic comparisons send criterion text to the configured provider and incur API charges. Without a key, tools-only comparisons remain available, with contextual agreement unresolved. Modern AutoCrit does not need to be installed.
+
+For first-time training, cache the pinned public base model while connected to the internet:
 
 ```bash
-python -m pip install -r requirements.txt
+python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('sentence-transformers/all-mpnet-base-v2', revision='e8c3b32edf5434bc2275fc9bab85f82640a19130')"
 ```
 
-Before human review is complete, validate the current Modern AutoCrit workbook without modifying it:
+The experimental training config uses the local cache afterward. The exported importance model includes its own encoder for local inference.
 
-```bash
-trialign inspect
-# Or directly from a source checkout:
-python scripts/trialign.py inspect
-```
+## 2. Train, pause and resume the fine-tuned importance predictor
 
-Verify the committed corpus, workbook, decisions, source snapshots, family reservations and frozen pair-review exports with:
+### Reproduce the current experimental training workflow
 
-```bash
-python scripts/freeze_pair_pilot.py --verify
-```
+This workflow requires the preserved local experiment at `docs/logging/importance_ai_pilot_2026-12-02/`, including its original workbook snapshot, fit metadata and validation identities. It uses non-expertly reviewed importance labels: 2,451 training criteria and 347 validation criteria. It does not use test or quarantine targets. The checksummed original proposal provenance remains in the artifacts.
 
-The command is read-only and fails on stale hashes, workbook/log disagreements, missing evidence, invalid labels or changed release dispositions. Generated data remain ignored by default; the selected corpus, pilot and family-audit release files are explicitly tracked. Family-aware partitions are frozen separately in `data/current/support/partitions_v1/`: 68 training trials, 15 validation, 15 test and 2 quarantined trials. Pilot, demo and inspected-example exposures remain in training or quarantine. `trialign split` exports the locked map, and `trialign pairs` generates training-only controls with strict assignment checks.
-
-## Local working demo
-
-TriAlign runs independently: no Modern AutoCrit checkout, server, environment
-file or Python package is required. Its bundled frozen corpus contains the
-reviewed extraction outputs. You can also import compatible criterion records
-from other sources. A combined extraction/comparison interface remains future work.
-
-From the repository root, create and activate a Python 3.11 or 3.12 environment
-and install the application dependencies (first-time setup):
-
-```bash
-python -m venv .venv
-source .venv/bin/activate
-python -m pip install -e ".[app,dev]"
-```
-
-To start the webapp, activate the environment and run:
+Use a **new output directory**; preserve the completed presentation model:
 
 ```bash
 source .venv/bin/activate
-python scripts/trialign.py serve --open-browser
+
+# Validate configuration, source hashes and cohort identities without fitting.
+python scripts/fine_tune_importance_pilot.py \
+  docs/logging/importance_experiment_v2/model \
+  --training-config configs/importance_mpnet_finetune.yaml \
+  --check-only
+
+# Start training.
+python scripts/fine_tune_importance_pilot.py \
+  docs/logging/importance_experiment_v2/model \
+  --training-config configs/importance_mpnet_finetune.yaml
 ```
 
-Keep that terminal open while using the app. Open http://127.0.0.1:8766 if the
-browser does not open automatically. Press **Control + C** in the running
-terminal to stop the server; closing the browser tab does not stop it. To
-restart, run the same start commands. Restart after editing `.env` so the new
-configuration is loaded. Saved comparisons and reviews persist across restarts.
+The encoder and continuous importance head are fine-tuned together. All serialized input tokens pass through overlapping windows. Configuration is in [importance_mpnet_finetune.yaml](configs/importance_mpnet_finetune.yaml); implementation and tunable parameters are explained in the technical document. The completed three-epoch CPU run took about 3 hours 10 minutes; duration depends on hardware.
 
-If port 8766 is already in use, stop the existing instance or choose another port:
+Progress prints in the training terminal. In a second terminal, inspect it or request a pause:
 
 ```bash
-python scripts/trialign.py serve --port 8767 --open-browser
+source .venv/bin/activate
+python scripts/trialign.py train-watch docs/logging/importance_experiment_v2/model
+python scripts/trialign.py train-pause docs/logging/importance_experiment_v2/model
 ```
 
-Click **Import criteria**, then choose either a combined workbook/files or
-separate uploads for Trial A and Trial B. Click **Use uploaded criteria** to
-see the input counts and source preview. A two-trial upload selects both trials
-automatically and limits the selectors to those uploaded inputs. Comparisons
-use exactly those uploaded rows, including subsets of trials already in the
-saved corpus. Use **Use saved corpus instead** to return to the bundled data.
+`train-watch` follows progress until completion or pause; run the pause command from another terminal or exit the watcher first. Alternatively, press **Control+C once in the training terminal**. Wait for **paused / checkpoint saved** before closing it. This stops the worker while preserving a resumable checkpoint.
 
-XLSX, CSV, Parquet, JSON and JSONL are supported. A workbook may put the trials
-on separate sheets, or use a trial-ID column in one sheet. Common criterion-text
-headers such as `Criteria`, `Criterion` and `Text` are recognized; optional column
-mapping accepts other headers. Files without trial IDs use their sheet or file
-names, or their explicitly assigned A/B side. Missing clinical fields remain
-unreviewed. Missing inclusion/exclusion roles are marked `unspecified` and need
-source review; importing text does not certify extraction or atomicity.
-
-The default scoring mode ranks all criteria in each trial, then assigns source-grounded continuous importance weights. Matched-pair weight is the sum of both criterion weights; unmatched weight is that criterion's importance. Score = `100 × sum(unit weight × agreement) / total criterion importance`. The unmatched penalty defaults to 1, giving unmatched agreement 0; its effect depends on the criterion's importance. It is not a uniform severity estimate. Manual importance mode and an equal-weight baseline are available in Provider settings.
-
-The score follows `trial-score-2`. Exact repeated records are consolidated using concept, context and structured fields. Distinct atomic concepts sharing one sentence (such as pregnancy and lactation) remain separate and do not block scoring. A missing counterpart is provisional, not proof of protocol absence. Unknown agreement uses an explicit 0.5 estimate placeholder. Missing importance uses an explicit equal-weight fallback, with conservative overall bounds 0–100. Both missing types are shown in the UI.
-
-The dashboard has two linked panels: a point cloud of both trials' criteria and signed contribution bars. Trial A is blue and Trial B orange; matched-pair bars are purple. The separate unmatched table shows the originating trial, source criterion, severity (or “Not assessed”), and score effect for every unmatched requirement. Hovering over or focusing a point opens its source preview and a **Review / edit criterion** button. Clicking the button opens the source explanations and human review. All points use their trial color; lines connect matched pairs only. Scroll/pinch to zoom, drag to pan, or use the zoom/reset controls. **Focus matches** fits the matched points; **Highlight matches** dims other points. Near-overlapping matches are spaced on screen and drawn on top so both trial points remain selectable. Saved coordinates and scores do not change. Bars and rows also open the linked review panel.
-
-The point cloud projects the actual retrieval vectors into a shared 2-D space. TF-IDF maps are labeled lexical; dense choices use their embeddings. Positions are approximate and do not determine clinical agreement or severity. New runs save their maps. For older runs, **Build criterion map from saved inputs** adds a map without making LLM calls or repeating comparisons. Failed severity assessments are shown per trial; the map does not invent missing severity values.
-
-Select a contribution to inspect sources, review agreement, and review each criterion's importance separately. Positive/negative bars reconcile to the score around a fixed 50-point reference; these are arithmetic contributions, not formal Shapley values. Saved histories and Excel exports include both kinds of review. Existing relationship-model training commands remain legacy infrastructure and do not train the new continuous scorer.
-
-Click **Compare trials** to run. The default processes all retrieved candidate
-pairs (up to 5,000), rather than stopping at 16. Criterion counts and candidate-pair
-counts differ: retrieval proposes likely counterparts rather than every possible
-cross-trial combination. Explicit pair/time limits are reported as limited runs;
-Provider settings controls session-configurable budgets: **15 minutes and 200 calls
-per comparison by default**, with a time setting of 1–60 minutes and an
-**Unlimited calls** option to disable the call cap. There
-is no separate 24-call ceiling. The time limit and Stop control still apply.
-An exhausted call budget can leave contextual cases unresolved. **Stop comparison** keeps
-completed results and starts no further comparisons. An in-flight model request
-may take up to 35 seconds to return.
-
-Startup and refresh open a blank comparison form. Choose trials, upload files,
-or explicitly select an entry from **Saved comparisons**. The app does not
-automatically reopen the last run or upload. Provider settings reset to defaults
-on page load; model names, budgets and optional USD token rates can be changed
-for the current session. Saved runs retain their own settings independently.
-
-Saved runs, uploaded input snapshots and review histories live under the
-Git-ignored repository directory `runs/` and survive restarts. Existing history
-from `artifacts/demo/` is copied there once without overwriting newer saved
-files or deleting the originals. **Export Excel report** downloads a readable
-workbook; JSON remains available through the export endpoint with `?format=json`.
-Deleting a completed `run*.json` file removes that comparison from the list
-after refresh; deleted history is not imported again from the legacy folder.
-Stop an active comparison before deleting its file, since it continues saving
-while running. These files do not modify the frozen corpus or annotation release.
-
-New runs and Excel exports record effective provider/model settings, budgets,
-retrieval and execution wall time, local worker CPU time, API request latency,
-input/output/cached tokens, and per-request usage. Cost estimation uses the USD
-input, cached-input and output rates entered in Provider settings. Missing
-rates or usage are reported as unavailable/partial, not as zero. Estimates
-cover API model tokens only and exclude local compute and other fees.
-Historical runs keep their original metadata; unrecorded fields are not invented.
-
-Run filenames use New York time, trial identifiers, execution status, and a short
-unique suffix, for example:
-
-```text
-run_2026-11-08_15-30-45_EST_NCT01841736_NCT04310007_completed_a1b2c3d4.json
-```
-
-Existing filenames are upgraded on server startup while retaining internal run
-IDs and reviews. The filename updates when execution status changes. Saved
-comparison labels show a compact date/time, the two trial identifiers, status,
-and an optional note instead of full protocol titles. For uploaded inputs,
-original trial identifiers are used when available.
-
-To annotate a saved run, edit its existing `note` field (for example,
-`"Presentation example"`) and optionally `display_status` (for example,
-`"Reviewed"`), then refresh the page. Keep the other fields, especially `run_id`
-and the execution `status`, unchanged. `display_status` changes the list label
-without changing execution state. Manual notes survive later saves and are
-included in Excel reports. Filenames and list timestamps use America/New_York;
-other recorded metadata timestamps remain UTC.
-
-
-The working workflow uses planner skills, allowlisted tools, source/quote hooks,
-a contextual LLM judge, a source-first blind critic, one bounded revision and explicit escalation.
-The critic first makes its own assessment without receiving the judge output,
-then reviews the proposal against that fixed assessment. Contextual pairs use
-three calls initially, with up to two more for one revision.
-The temporary retrieval encoder is TF–IDF; no fine-tuned model or trained
-relationship head is being simulated. Disable contextual judge/critic for
-local tools-only operation; contextual cases then remain unresolved.
-
-For contextual reasoning, configure `OPENAI_API_KEY` and optionally
-`TRIALIGN_JUDGE_MODEL` (default `gpt-4o-mini`). Set `TRIALIGN_CRITIC_MODEL`
-to configure a different critic model; otherwise it uses the judge model.
-The initial source assessments use separate stateless contexts. Shared model
-errors can remain correlated; this is not independent clinical validation. Configuration precedence is the
-process environment over an explicitly selected `TRIALIGN_ENV_FILE`, otherwise
-the repository `.env`. Copy `.env.example` to `.env` on a fresh checkout and
-supply your key. TriAlign does not read Modern AutoCrit configuration. Credentials are read
-locally and excluded from run exports. External model calls require connectivity
-and incur API usage costs. The UI exposes pair, call and time limits and cancellation.
+Resume the same run with the same config and sources:
 
 ```bash
-python scripts/trialign.py harness
-python -m pytest
-python scripts/freeze_pair_pilot.py --verify
+python scripts/fine_tune_importance_pilot.py \
+  docs/logging/importance_experiment_v2/model \
+  --training-config configs/importance_mpnet_finetune.yaml \
+  --resume
 ```
 
-The harness checks constructed routing and constraint cases; passing these and
-integration checks does not establish clinical accuracy. See the technical guide
-for architecture, provenance, limitations and the remaining evaluation work.
+Outputs are in `docs/logging/importance_experiment_v2/`: exported `model/`, checkpoints/progress in `model.training/`, and `fit.json`. A completed run needs no resume. New labels or configuration require a new experiment directory. Retraining does not change the dashboard model automatically: update `TRIALIGN_IMPORTANCE_MODEL_PATH` and restart the server. Do not tune against the already inspected test set; a new confirmatory comparison needs a fresh locked evaluation cohort.
 
-## Repository structure
+### Train after completing human approval
 
-```text
-trialign/
-├── configs/
-│   └── default.yaml                    # Default data, split, pair, model, and agent settings
-├── data/
-│   ├── trial100_v1.xlsx                # Authoritative reviewed 100-trial extraction
-│   └── processed/                      # Generated reviewed corpus, splits, and pairs
-├── src/trialign/
-│   ├── data/                           # Workbook adapters, validation, and split logic
-│   ├── pairing/                        # Reproducible candidate-pair generation
-│   ├── tools/                          # Exact structured comparison tools
-│   ├── models/                         # Baseline and embedding interfaces
-│   ├── agents/                         # Orchestration and auditable tool contracts
-│   ├── evaluation/                     # Shared evaluation metrics
-│   ├── schemas/                        # Versioned Pydantic records
-│   └── cli.py                         # Command-line workflows
-├── app/
-│   └── review_app.py                   # Local browser UI launcher
-├── scripts/
-│   └── trialign.py                     # Source-checkout CLI launcher
-├── tests/                                  # Unit and pipeline smoke tests
-├── artifacts/                              # Local model and experiment outputs
-├── docs/
-│   ├── proposal.tex                    # Full methodology and project scope
-│   ├── proposal.pdf                    # Compiled proposal
-│   ├── proposal_presentation.tex       # Proposal presentation source
-│   ├── proposal_presentation.pdf       # Compiled proposal presentation
-│   ├── Python_git.md                    # Python/Git collaboration notes
-│   ├── R_git.md                         # R/Git collaboration notes
-│   ├── trialign_technical.tex           # Canonical technical notes, contracts, audits and change history
-│   ├── trialign_technical.pdf           # Compiled technical document
-│   ├── notes/
-│   │   └── main.tex                     # Working notes
-│   └── references/
-│       └── .gitkeep                     # Placeholder for references
-├── .github/
-│   └── CODEOWNERS
-├── .gitignore
-├── LICENSE
-├── pyproject.toml                       # Installable package and tool configuration
-├── requirements.txt                    # Complete development environment
-└── README.md
-```
-
-## Documentation
-
-Detailed project notes, labeling contracts, family audits, demonstration plans
-and substantive change history live in [the technical document](docs/notes/trialign_technical.tex)
-and its [compiled PDF](docs/notes/trialign_technical.pdf). Update that document for
-future work instead of creating separate Markdown notes or changelogs.
-The main README and Python/R Git guides remain standalone Markdown files.
-Machine-readable data, annotation workbooks and source code remain separate artifacts.
-
-## References
-
-- [Modern AutoCrit](https://github.com/JonathanMa03/modern-autocrit/tree/main)
-- [Chia: an annotated corpus of clinical trial eligibility criteria](https://www.nature.com/articles/s41597-020-00620-0)
-
-
-## Family-aware evaluation and manual review
-
-The baselines used the frozen `data/current/corpus/trial100_v1.parquet` corpus (3,537
-criteria, 100 trials). Their whole-corpus top-five rankings are exploration
-artifacts. For held-out evaluation, fit TF-IDF on training only and rerank each
-query against other trials in its own partition; do not filter the old global
-top-five lists as a substitute. Pinned dense embeddings can be reused when the
-input rendering is identical.
+The normal reviewed-label path enforces the review fields in `criterion_importance_review.xlsx`:
 
 ```bash
-python scripts/freeze_partitions.py --verify
+python scripts/trialign.py importance-train --check-only
+python scripts/trialign.py importance-train
+# Pause with Control+C once; then:
+python scripts/trialign.py importance-train --resume
 ```
 
-The relevance contract distinguishes direct counterparts (2), related topics
-(1), unrelated criteria (0), and uncertain evidence (unscored), independently of
-clinical relationship labels. The working workbook at
-`data/current/reviews/pair_relationship_review.xlsx` now preserves the
-75 pilot decisions and adds 300 training pairs: 210 clinical-question
-searches, 60 baseline suggestions and 30 random controls. Start with pair
-numbers 76–125; the Guide sheet explains both tasks. A separate sheet contains
-60 separate second-pass reviews. The November 9 assistant draft round fills
-both tasks and both review sheets, with source quotes, rationale and unresolved
-issues. Filter `Review check` for draft disagreements and evidence review first.
-These proposals still require final human review; the assistant second pass
-does not satisfy the independent human double-review requirement. Validation and test packets are not yet
-created. Definitions, reuse caps,
-blinding, metrics, duplicate handling and release gates are in the
-[technical document](docs/notes/trialign_technical.tex#sec:reviewsampling).
+This path uses [importance_training.yaml](configs/importance_training.yaml) and writes `docs/logging/importance_v1/`. It refuses incomplete approvals; prefilled scores do not count as human approval. The current presentation flag accepts the experimental exported artifact described above; registering other reviewed artifacts follows the technical document's deployment workflow.
 
-The expanded workbook passes reconciliation of all 75 historical decisions
-but supersedes the historical Excel artifact, so the old release checksum will
-not match it. Original JSON annotations and the old manifest remain unchanged.
-Five historical pairs touch quarantined trials and are excluded from training.
-Neither the partition freeze nor packet preparation approves training labels.
+## 3. Start the dashboard and run a comparison
 
-## Model selection, annotations and training
-
-For the **unvalidated full-data pilot**, the saved snapshot is
-`data/archive/training/full_data_pilot_v1/`. It includes the unchanged
-workbook, partitioned JSONL targets, audit and SHA-256 manifest. There are
-370 eligible pairs, all in the frozen training partition, plus five excluded
-quarantined pairs. Source issues and draft-review disagreements mask targets:
-257 relevance targets and 248 relationship targets remain enabled. The original
-workbook remains editable; later changes do not update this snapshot.
-
-Run from the repository with the environment activated:
+With `TRIALIGN_IMPORTANCE_MODEL_PATH` configured in `.env`:
 
 ```bash
-python scripts/trialign.py train data/archive/training/full_data_pilot_v1 docs/logging/full_data_pilot_v1/model --training-config configs/training_pilot.yaml --allow-draft-labels
-python scripts/trialign.py evaluate-model docs/logging/full_data_pilot_v1/model data/archive/training/full_data_pilot_v1 docs/logging/full_data_pilot_v1/fit.json --split train --allow-draft-labels
+source .venv/bin/activate
+python scripts/trialign.py serve --port 8766
 ```
 
-Training prints live batch progress, epoch, loss, optimizer-update counts,
-elapsed time and an estimated remaining duration. Its working directory is
-`docs/logging/full_data_pilot_v1/model.training/`: `training.log` is readable text,
-`events.jsonl` retains detailed progress, `progress.json` holds the latest status,
-and `checkpoint.pt` holds resumable state. These generated files and model
-weights are Git-ignored. Omitting the training output argument defaults to
-`docs/logging/<label-release-name>/model`; omitting the fit-report argument
-defaults to `docs/logging/<run-name>/fit.json` for `--split train`.
-
-To watch a background training job with automatic exit on completion or pause:
+Open **http://127.0.0.1:8766**. The dashboard uses clinical-facing labels; **Details & review → How to read the scores and comparison terms** explains agreement, importance, within-trial ranks, score contributions and sensitivity ranges. To select the model explicitly instead:
 
 ```bash
-python scripts/trialign.py train-watch docs/logging/full_data_pilot_v1/model
+python scripts/trialign.py serve --port 8766 \
+  --importance-pilot docs/logging/importance_mpnet_finetuned_2026-12-02/model
 ```
 
-Training itself exits after model export. A plain `tail -f` viewer keeps waiting
-for future lines after training finishes; Control+C stops that viewer and leaves
-the saved model intact. Control+C in `train-watch` also stops only the viewer.
-Evaluation is a separate command: it logs input checks, model loading, each batch
-of original/reversed comparisons, metric computation and final report saving.
-For `fit.json`, its readable log is `fit.evaluation/evaluation.log` beside the
-report, with matching `events.jsonl` and `progress.json`. Evaluation reports
-`completed` only after the report is atomically saved, then exits; interruption
-records `cancelled` and preserves an existing report.
+1. Under **Choose input criteria → Source**, select **Saved 100-trial corpus**, then choose two different trials. For the presentation example, use `NCT00326599` and `NCT04310007`. Alternatively, set **Choose input criteria → Source** to **Upload extracted criteria**, then prepare a combined workbook or separate files for the two trials.
+2. On **Set up comparison**, confirm **Local trained importance model (MPNet)** under **Criterion importance**. A configured fine-tuned artifact selects this by default. The same page contains matching, AI assessment and input selection. Agreement-assessor and second-check dropdowns load the configured API’s model list; if discovery fails, configured names remain available with an explicit status.
+3. Choose **candidate retrieval** separately: **TF–IDF** is the lexical default and **BioLORD** is the clinical embedding option. Other baselines remain available through the CLI, not this simplified selector. The fine-tuned importance predictor weights criteria; it does not replace candidate retrieval or the contextual agreement agents.
+4. Check the agreement-assessor and second-check model names. Open **Details & review** on the left for advanced provider settings, total time/call budgets and upload column mapping. Enable contextual LLM reasoning for agreement proposals; tools-only mode leaves unsupported contextual cases unresolved. Settings apply to new comparisons in this session.
+5. Start the comparison and watch the loading bar on Setup. **Stop comparison** preserves completed work. Once the run finishes, the left navigation unlocks **Criteria & differences** (two trial groups linked by assigned counterparts, plus paths) and **Score contributions** (weighting, contribution bars and unmatched table). Limited/cancelled runs with scored data can also be inspected, with their status retained. Scroll/pinch to zoom either plot and drag to pan. The graph groups nodes by trial; spacing has no clinical-distance interpretation. Filled path dots have resolved run inputs; hollow dots retain provisional agreement, absence or importance. Select a criterion to open evidence and review in **Details & review**, which also holds logs and saved run settings.
+6. On **Score contributions**, weighting feedback shows increased/equal/decreased score points relative to equal weights. Bars default to the full 0–100 score span (−50 to +50 contribution points around the 50-point reference). Adjust the view or fit contributions without changing the score. The unmatched section shows formulas and a 100-point accounting breakdown; its table omits the duplicate loss column. Filter by trial/text and order importance or weight share using Default / Min first / Max first. The table, plot previews and review window expose both continuous importance and current within-trial rank (1 = highest; ties share rank). Ranks update after review; Excel preserves both current and original proposed ranks. **What still needs review?** opens the explicit unresolved-input sensitivity bounds in Details & review; these are not statistical confidence intervals. Export the readable results workbook. Saved comparisons read from untracked `runs/`; deleting a saved run removes it from history. Review edits in a saved comparison do not approve training-workbook rows. Refresh clears the comparison form and restores provider defaults.
 
-Press **Control+C once** in the training terminal to request a graceful pause,
-or run this from another terminal:
+For a saved presentation comparison without new API calls, select the note **“Fine-tuned MPNet importance; prior agreement evidence reused”** when the local saved run is available. It uses new importance predictions with the original matching and agreement evidence; it is not a fresh judge/critic run.
 
-```bash
-python scripts/trialign.py train-pause docs/logging/full_data_pilot_v1/model
-```
-
-Wait for the `paused` status before closing the terminal. Training finishes the
-current gradient-accumulation group, saves at an optimizer-update boundary and
-exits. A pause during validation waits for that epoch's validation to finish.
-Resume with the same labels, configuration and output directory:
-
-```bash
-python scripts/trialign.py train data/archive/training/full_data_pilot_v1 docs/logging/full_data_pilot_v1/model --training-config configs/training_pilot.yaml --allow-draft-labels --resume
-```
-
-Checkpoints include current and best weights, optimizer, learning-rate schedule,
-epoch/batch position, batch order, losses and random states. Resume verifies
-label/configuration/code/device and recorded library fingerprints. Changing these
-requires a new run. Periodic checkpoints default to every ten optimizer updates,
-configurable with `--checkpoint-every-updates`; pauses and epoch boundaries also
-save. After an unclean interruption, resume replays work since the last saved
-checkpoint. The completed model directory is created only after successful
-export. Jobs started with older code cannot gain checkpoints retroactively.
-
-This fine-tunes pinned MPNet and the relationship head for three full epochs
-on CPU, with batch size four and four-step gradient accumulation. Parameters
-are configurable in `configs/training_pilot.yaml`. Long inputs explicitly allow
-recorded truncation at 384 tokens for this pilot. There is no validation set,
-early stopping or best-checkpoint selection: the final epoch is saved. The fit
-report measures **in-sample agreement with unvalidated draft labels**, not
-clinical accuracy or generalization. Draft test evaluation and automatic clinical
-runtime registration are disabled. Use a fresh artifact directory for each run.
-
-After training finishes, temporarily make the pilot selectable with this
-**backend-only launch option**:
-
-```bash
-python scripts/trialign.py serve --pilot-model docs/logging/full_data_pilot_v1/model --open-browser
-```
-
-Stop the existing server first, or add `--port 8767` for a separate instance.
-In Provider settings, select **TriAlign trained encoder — draft pilot (testing)**
-for candidate retrieval. Also enable **Use registered TriAlign relationship
-model** to exercise the trained relationship head. The model remains a proposal
-source; exact tools, judge/critic checks and review requirements still apply.
-The override lasts only for this server process and does not edit `.env` or
-change label approval. Stop it with Control+C and launch normally to disable
-the draft model again. The model selector, settings and saved run metadata
-identify its draft/testing status. Synthetic smoke artifacts remain disabled.
-
-To freeze a later workbook state without overwriting this pilot:
-
-```bash
-python scripts/trialign.py annotations-pilot data/current/reviews/pair_relationship_review.xlsx data/working/pair_training/full_data_pilot_v2
-```
-
-Restart the local server after updating the code. Provider settings now offers
-TF-IDF, MPNet and BioLORD, plus a registered trained artifact when available.
-Encoding batch size, device, token limit, minimum candidate score and TF-IDF
-settings are configurable for new runs. The pinned defaults are 384 tokens for
-MPNet and 128 for BioLORD. Dense models load on first use and cache embeddings;
-candidate preparation runs in the background so Stop remains available.
-An in-flight encoding batch must finish before cancellation takes effect.
-
-The runtime keeps the clinical counterpart gate and one-to-one assignment for
-all backends. This is a different use condition from raw baseline ranking.
-Run metadata and workbook reports record model revision, settings and cache use.
-
-Audit the labeling workbook without releasing or modifying it:
-
-```bash
-python scripts/trialign.py annotations-check data/current/reviews/pair_relationship_review.xlsx --output artifacts/labels/readiness.json
-```
-
-After actual human review, freeze a new version with explicit research approval:
-
-```bash
-python scripts/trialign.py annotations-release data/current/reviews/pair_relationship_review.xlsx artifacts/labels/reviewed_v1 --approve-research-use
-```
-
-The importer verifies source text, IDs, orientation, exact quotes, review fields,
-family partitions and independent human second reviews. Draft reviewer names
-cannot approve labels. At least 20% of the **released training pairs** and all
-held-out judgments need independent human double review. The 60 second-review
-slots cover the 300 new pairs; including the historical pilot in a training
-release can require additional second reviews. `--allow-partial` explicitly
-releases only eligible rows while recording pending rows; it does not relax
-these checks. Future validation/test construction packets can be supplied with
-repeatable `--packet path/to/packet.jsonl` options. No validation packet is
-created automatically, and quarantined pairs remain excluded.
-
-The resulting directory contains `train.jsonl`, `validation.jsonl`, `test.jsonl`
-and a checksum manifest. Unknown/source-blocked targets are masked rather than
-turned into negatives. Real training requires reviewed training **and validation**
-data; the current assistant-prefilled workbook does not meet that requirement.
-
-Install the optional `models` dependencies before training. Edit
-[`configs/training.yaml`](configs/training.yaml) for encoder/head learning rates,
-encoder freezing, batch size, gradient accumulation, epochs, dropout, head width,
-loss weights and margins, swap augmentation, early stopping, seed and device.
-For BioLORD, set `base_model: biolord` and `max_seq_length: 128`.
-Input truncation fails by default; `allow_recorded` is an explicit experiment
-setting, and truncation is recorded. A truncated runtime input cannot produce an
-accepted learned-model proposal.
-
-```bash
-# Constructed pipeline check only; uses a tiny encoder and no reviewed corpus labels.
-python scripts/trialign.py train-smoke docs/logging/learning_smoke_v1
-
-# After an approved release includes validation labels:
-python scripts/trialign.py train artifacts/labels/reviewed_v1 docs/logging/reviewed_v1/model --training-config configs/training.yaml
-python scripts/trialign.py evaluate-model docs/logging/reviewed_v1/model artifacts/labels/reviewed_v1 docs/logging/reviewed_v1/validation.json
-```
-
-The shared encoder learns pair identification from relevance supervision; its
-ordered head learns clinical relationships. Artifacts contain the encoder,
-head, label map, input format, configuration, input/code hashes, dependency
-versions and training history. Existing release/model directories cannot be
-overwritten. The smoke check is synthetic and cannot be registered in the app
-as a clinical model. Test labels are not opened during training.
-
-Before a final model-only test evaluation, lock its configuration:
-
-```bash
-python scripts/trialign.py lock-model-evaluation docs/logging/reviewed_v1/model artifacts/labels/reviewed_v1 docs/logging/reviewed_v1/model_lock.json
-python scripts/trialign.py evaluate-model docs/logging/reviewed_v1/model artifacts/labels/reviewed_v1 docs/logging/reviewed_v1/test.json --split test --test-lock docs/logging/reviewed_v1/model_lock.json
-```
-
-Model evaluation reports relationship accuracy/F1, swap consistency and
-reviewed-pair relevance discrimination separately. These are not full-corpus
-retrieval metrics. `evaluate-retrieval --help` describes validation-only pooled
-P@5, bounds, nDCG and paired family-group bootstrap intervals; it requires
-preselected query IDs and partition-correct ranking lists. Unknown judgments
-remain unknown. Full-system test evaluation requires its own locked experiment.
-
-To register a real trained artifact, set `TRIALIGN_MODEL_PATH` in TriAlign's
-`.env` or shell environment, then restart the server. Provider settings can use
-its encoder, its relationship head, or both. Head outputs are uncalibrated tool
-proposals; source checks and the independent judge/critic workflow still apply.
-The source-scope harness is available with `python scripts/trialign.py harness`.
-Implementation details and limitations are maintained in the
-[technical document](docs/notes/trialign_technical.tex).
+Stop the server with **Control+C in its terminal**. Closing a browser tab does not stop it. If the port is already in use, reopen the existing server or launch with `--port 8767`. Restart after changing `.env`, model registration or Python code.
