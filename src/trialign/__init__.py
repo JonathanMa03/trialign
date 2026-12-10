@@ -1,4 +1,1 @@
-"""TriAlign: clinically meaningful eligibility-criterion comparison."""
-
-__version__ = "0.1.0"
-
+"""Eligibility preparation and trial embeddings."""
