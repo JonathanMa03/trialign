@@ -27,7 +27,7 @@
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[L]{\small\textcolor{ink}{TriAlign technical design}}
-\fancyhead[R]{\small November 2026}
+\fancyhead[R]{\small December 2026}
 \fancyfoot[C]{\thepage}
 \setlength{\headheight}{14pt}
 \setcounter{tocdepth}{2}
@@ -35,7 +35,7 @@
   \large An Agent for Clinically Meaningful Comparison of Eligibility Criteria\\
   \normalsize Architecture, Dataset, Pair Semantics, Interface Concepts, and Research Notes}
 \author{Jonathan Ma \and Jiatong Gao}
-\date{Revised November 23, 2026}
+\date{Revised December 16, 2026}
 
 \begin{document}
 \maketitle
@@ -60,6 +60,34 @@ formula nor LLM agreement establishes patient-population overlap.
 
 \section{Current direction and implementation status}
 \label{sec:finalizedworkflow}
+\subsection*{Final reference approval and submission, December 16, 2026}
+The project owner confirms human approval of both the pair-label workbook and
+importance fitting snapshot. \pathcode{configs/annotation_approval.json} records
+that confirmation and the SHA-256 of each exact workbook. Populated reference
+values are approved; missing numerical targets remain deferred. The importance
+experiment still evaluates 405 criteria from 15 test trials and 347 criteria
+from 15 validation trials; its predictions, numerical results and partitions
+are unchanged. The 375 pair records retain their development/quarantine roles.
+Human approval does not create a held-out pair benchmark.
+
+Approval was confirmed after the reported evaluation. Original proposal columns,
+row-level history and model metadata retain their historical state; references
+to pending approval in dated development notes describe that earlier state.
+Current references are human-approved and non-expertly reviewed. No independent
+expert clinical adjudication, blinded external evaluation or inter-rater
+reliability is claimed. The artifact's experimental loading gate remains in
+place to preserve training provenance.
+
+The submission includes the source corpus, reviewed reference inputs/evidence,
+model weights, agent code and report. \code{python3 submission.py setup} detects
+an installed Python 3.11--3.13 when the default interpreter is incompatible
+(e.g. Python 3.14); an explicit \code{--python} path is also accepted. If none is
+installed, setup explains how to rerun with Python 3.12. \code{verify} checks
+file and approval hashes; \code{test} reproduces saved held-out metrics and
+score accounting; \code{evaluate --mode inference} regenerates predictions.
+These evaluation commands use no API calls. Fresh contextual agent judgments
+require the recipient's own API key.
+
 \textbf{Governing direction, November 23, 2026.} TriAlign compares eligibility
 requirements and explains a trial-wide similarity score. It does not primarily
 classify which trial is more restrictive. The research question is whether
@@ -78,8 +106,8 @@ trial's criteria by importance and assign continuous numerical weights, which
 control the contribution of unmatched criteria as well as matched criteria.
 \item Equal weighting remains a selectable baseline. It is not a substitute
 for validating severity scoring. Corpus-wide AI-assisted labeling now separates
-model proposals from final human judgments; a blinded whole-trial subset
-provides independent review. A fine-tuned importance predictor has now been evaluated against non-expertly reviewed labels; expert clinical validation remains pending.
+model proposals from final human judgments; the workflow supports a blinded whole-trial subset
+for independent review, but the approval confirmation does not establish blinded review. A fine-tuned importance predictor has now been evaluated against non-expertly reviewed labels; expert clinical validation remains pending.
 \item The earlier ordered relationship head, eight-class labels and training
 pipeline are historical/auxiliary infrastructure. New default comparisons do
 not run this classifier or require a directional label before scoring agreement.
@@ -345,7 +373,7 @@ because of source/representation defects, including reversed roles, missing
 predicates, ambiguous conjunctions, conflicting bounds/units and descriptive
 text extracted as a requirement. Filling these with a number would not repair
 the represented rule. The frozen corpus was not changed. Human decision and
-reviewer cells remain blank; this follow-up supplies no human approvals.
+reviewer cells remained blank at that stage; the December 16 owner-confirmed approval now supersedes that approval status.
 
 The follow-up makes the provisional consent interpretation explicit: signature,
 voluntary authorization and allocation willingness use 0.35; explicit consent
@@ -802,8 +830,9 @@ The three-epoch run completed and selected epoch three by validation MSE.
 Training took approximately 11,411 seconds on CPU. The original annotation
 snapshot and the existing family-aware partitions were retained, so the four
 predictors are compared on identical criterion IDs and numerical targets.
-The reference is described as \emph{non-expertly reviewed importance labels};
-expert clinical adjudication remains absent. Original proposal provenance and
+The reference is now described as \emph{human-approved, non-expert importance labels};
+the owner confirmed approval on December 16, after this experiment.
+Expert clinical adjudication remains absent. Original proposal provenance and
 experimental loading gates remain explicit in the machine-readable manifests.
 
 After checkpoint selection, model artifacts, input hashes, code hashes, metrics

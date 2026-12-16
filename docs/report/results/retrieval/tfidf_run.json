@@ -1,0 +1,21 @@
+{
+  "corpus": "/Users/jonathanma/Desktop/Projects/trialign/data/processed/trial100_v1.parquet",
+  "criteria": 3537,
+  "development_only": null,
+  "embedding_dtype": "float32",
+  "embedding_format": "csr",
+  "embedding_shape": [
+    3537,
+    15996
+  ],
+  "human_review_complete": null,
+  "model": "tfidf",
+  "model_revision": null,
+  "neighbors": 17685,
+  "runtime_seconds": 5.001007250044495,
+  "seed": 20261011,
+  "source_sha256": "88dcf453843bd7ecaf6d922ae81137c14a22acea35d49dd4658791929113b0f3",
+  "text_field": "comparison_text",
+  "top_k": 5,
+  "trials": 100
+}

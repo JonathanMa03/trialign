@@ -1,0 +1,505 @@
+{
+  "test": {
+    "evaluated_at": "2026-12-03T01:12:01.984175+00:00",
+    "test_plan_sha256": "372344020ce9fc9de152de4647d8a57aa6f56281d7dfaffc5a9927a52fd9c377",
+    "label_description": "Human-approved non-expert importance labels; no independent expert clinical adjudication",
+    "test_trials": 15,
+    "scored_rows": 405,
+    "missing_targets_excluded": 46,
+    "quarantine_targets_used": false,
+    "model_held_out_verified": true,
+    "metrics": {
+      "Constant": {
+        "rows": 405,
+        "trials": 15,
+        "mae": 0.11125465544423793,
+        "rmse": 0.14204314684254743,
+        "macro_trial_mae": 0.1109348186827889,
+        "macro_within_trial_spearman": null,
+        "trials_with_defined_spearman": 0,
+        "baselines": {
+          "equal_importance_1": {
+            "mae": 0.24827160493827163,
+            "rmse": 0.28567485618582206
+          },
+          "training_mean": {
+            "mae": 0.11125465544423793,
+            "rmse": 0.14204314684254743
+          }
+        },
+        "within_0.1": 0.5160493827160494,
+        "median_absolute_error": 0.0925866993064055
+      },
+      "TF-IDF + ridge": {
+        "rows": 405,
+        "trials": 15,
+        "mae": 0.10161463002398434,
+        "rmse": 0.1323954362600157,
+        "macro_trial_mae": 0.10229913318470703,
+        "macro_within_trial_spearman": 0.4673317149450391,
+        "trials_with_defined_spearman": 15,
+        "baselines": {
+          "equal_importance_1": {
+            "mae": 0.24827160493827163,
+            "rmse": 0.28567485618582206
+          },
+          "training_mean": {
+            "mae": 0.11125465544423793,
+            "rmse": 0.14204314684254743
+          }
+        },
+        "within_0.1": 0.5728395061728395,
+        "median_absolute_error": 0.0846092294375762
+      },
+      "Frozen MPNet + ridge": {
+        "rows": 405,
+        "trials": 15,
+        "mae": 0.10607633012139951,
+        "rmse": 0.13818632843940065,
+        "macro_trial_mae": 0.10775931299882345,
+        "macro_within_trial_spearman": 0.3984923429980415,
+        "trials_with_defined_spearman": 15,
+        "baselines": {
+          "equal_importance_1": {
+            "mae": 0.24827160493827163,
+            "rmse": 0.28567485618582206
+          },
+          "training_mean": {
+            "mae": 0.11125465544423793,
+            "rmse": 0.14204314684254743
+          }
+        },
+        "within_0.1": 0.5604938271604938,
+        "median_absolute_error": 0.08866385396923115
+      },
+      "Fine-tuned MPNet": {
+        "rows": 405,
+        "trials": 15,
+        "mae": 0.0974839595011723,
+        "rmse": 0.13282723536807622,
+        "macro_trial_mae": 0.0957220012472331,
+        "macro_within_trial_spearman": 0.5320110864602715,
+        "trials_with_defined_spearman": 15,
+        "baselines": {
+          "equal_importance_1": {
+            "mae": 0.24827160493827163,
+            "rmse": 0.28567485618582206
+          },
+          "training_mean": {
+            "mae": 0.11125465544423793,
+            "rmse": 0.14204314684254743
+          }
+        },
+        "within_0.1": 0.6222222222222222,
+        "median_absolute_error": 0.06584555625915522
+      }
+    },
+    "macro_trial_mae_intervals": {
+      "Constant": [
+        0.1026086748997968,
+        0.1197687734732798
+      ],
+      "TF-IDF + ridge": [
+        0.0923247784517645,
+        0.11377338753140398
+      ],
+      "Frozen MPNet + ridge": [
+        0.09464590284431332,
+        0.12070875653786452
+      ],
+      "Fine-tuned MPNet": [
+        0.08033725726057686,
+        0.11217926265241306
+      ]
+    },
+    "paired_comparisons": {
+      "Constant": {
+        "macro_trial_mae_difference": -0.015212817435555772,
+        "paired_cluster_bootstrap_95_interval": [
+          -0.027744059110611237,
+          -0.0006414059647410215
+        ]
+      },
+      "TF-IDF + ridge": {
+        "macro_trial_mae_difference": -0.006577131937473942,
+        "paired_cluster_bootstrap_95_interval": [
+          -0.017147328744280956,
+          0.00544397570583023
+        ]
+      },
+      "Frozen MPNet + ridge": {
+        "macro_trial_mae_difference": -0.012037311751590347,
+        "paired_cluster_bootstrap_95_interval": [
+          -0.021287750787392,
+          -0.0037839197958941828
+        ]
+      }
+    },
+    "bootstrap": "10000 resamples of trial-family groups (one corpus trial per group), seed 20261202; descriptive intervals for fixed models and reviewed labels, not clinical calibration.",
+    "inference_seconds_including_first_load": {
+      "Constant": 0.00012287499703234062,
+      "TF-IDF + ridge": 0.09457341700181132,
+      "Frozen MPNet + ridge": 43.211355874998844,
+      "Fine-tuned MPNet": 103.06151454200153
+    },
+    "secondary_exact_source_eligible": {
+      "rows": 400,
+      "metrics": {
+        "Constant": {
+          "rows": 400,
+          "trials": 15,
+          "mae": 0.10985180538555692,
+          "rmse": 0.13856194004682537,
+          "macro_trial_mae": 0.10961618550230406,
+          "macro_within_trial_spearman": null,
+          "trials_with_defined_spearman": 0,
+          "baselines": {
+            "equal_importance_1": {
+              "mae": 0.246475,
+              "rmse": 0.28229373000475944
+            },
+            "training_mean": {
+              "mae": 0.10985180538555692,
+              "rmse": 0.13856194004682537
+            }
+          },
+          "within_0.1": 0.5175,
+          "median_absolute_error": 0.0925866993064055
+        },
+        "TF-IDF + ridge": {
+          "rows": 400,
+          "trials": 15,
+          "mae": 0.09990358777773074,
+          "rmse": 0.1280606940990113,
+          "macro_trial_mae": 0.10066271207295258,
+          "macro_within_trial_spearman": 0.4675667165224723,
+          "trials_with_defined_spearman": 15,
+          "baselines": {
+            "equal_importance_1": {
+              "mae": 0.246475,
+              "rmse": 0.28229373000475944
+            },
+            "training_mean": {
+              "mae": 0.10985180538555692,
+              "rmse": 0.13856194004682537
+            }
+          },
+          "within_0.1": 0.5775,
+          "median_absolute_error": 0.08436737954575074
+        },
+        "Frozen MPNet + ridge": {
+          "rows": 400,
+          "trials": 15,
+          "mae": 0.1044935643204975,
+          "rmse": 0.13356402123937725,
+          "macro_trial_mae": 0.10618020073586866,
+          "macro_within_trial_spearman": 0.4124175200715744,
+          "trials_with_defined_spearman": 15,
+          "baselines": {
+            "equal_importance_1": {
+              "mae": 0.246475,
+              "rmse": 0.28229373000475944
+            },
+            "training_mean": {
+              "mae": 0.10985180538555692,
+              "rmse": 0.13856194004682537
+            }
+          },
+          "within_0.1": 0.5625,
+          "median_absolute_error": 0.08861977907992763
+        },
+        "Fine-tuned MPNet": {
+          "rows": 400,
+          "trials": 15,
+          "mae": 0.09608289109170436,
+          "rmse": 0.12750916847818966,
+          "macro_trial_mae": 0.09443591648058201,
+          "macro_within_trial_spearman": 0.5403603599225749,
+          "trials_with_defined_spearman": 15,
+          "baselines": {
+            "equal_importance_1": {
+              "mae": 0.246475,
+              "rmse": 0.28229373000475944
+            },
+            "training_mean": {
+              "mae": 0.10985180538555692,
+              "rmse": 0.13856194004682537
+            }
+          },
+          "within_0.1": 0.6225,
+          "median_absolute_error": 0.06545763731002807
+        }
+      },
+      "macro_trial_mae_intervals": {
+        "Constant": [
+          0.1016971879328403,
+          0.11835447295486787
+        ],
+        "TF-IDF + ridge": [
+          0.09093887526774427,
+          0.11225542019468555
+        ],
+        "Frozen MPNet + ridge": [
+          0.09375455749008306,
+          0.11868866565161765
+        ],
+        "Fine-tuned MPNet": [
+          0.08040652206787595,
+          0.10918868709063853
+        ]
+      },
+      "paired_comparisons": {
+        "Constant": {
+          "macro_trial_mae_difference": -0.015180269021722035,
+          "paired_cluster_bootstrap_95_interval": [
+            -0.027192827344281835,
+            -0.0011014744865254903
+          ]
+        },
+        "TF-IDF + ridge": {
+          "macro_trial_mae_difference": -0.00622679559237052,
+          "paired_cluster_bootstrap_95_interval": [
+            -0.016592410585830192,
+            0.005543918274725117
+          ]
+        },
+        "Frozen MPNet + ridge": {
+          "macro_trial_mae_difference": -0.011744284255286615,
+          "paired_cluster_bootstrap_95_interval": [
+            -0.02091436095224003,
+            -0.0037710049128393108
+          ]
+        }
+      },
+      "bootstrap": "10000 resamples of trial-family groups (one corpus trial per group), seed 20261202; descriptive intervals for fixed models and reviewed labels, not clinical calibration."
+    },
+    "approval_record": "configs/annotation_approval.json",
+    "approval_confirmation_date": "2026-12-16"
+  },
+  "validation": {
+    "partition": "validation",
+    "label_description": "Human-approved non-expert importance labels; no independent expert clinical adjudication",
+    "same_cohort_verified": true,
+    "metrics": {
+      "Constant": {
+        "rows": 347,
+        "trials": 15,
+        "mae": 0.11188273444821087,
+        "rmse": 0.14527351041278191,
+        "macro_trial_mae": 0.11382285088624843,
+        "macro_within_trial_spearman": null,
+        "trials_with_defined_spearman": 0,
+        "baselines": {
+          "equal_importance_1": {
+            "mae": 0.24250720461095102,
+            "rmse": 0.2819768625413183
+          },
+          "training_mean": {
+            "mae": 0.11188273444821087,
+            "rmse": 0.14527351041278191
+          }
+        },
+        "within_0.1": 0.5561959654178674,
+        "median_absolute_error": 0.08741330069359443
+      },
+      "TF-IDF + ridge": {
+        "rows": 347,
+        "trials": 15,
+        "mae": 0.10110121113904665,
+        "rmse": 0.13285551293229445,
+        "macro_trial_mae": 0.10270834594753983,
+        "macro_within_trial_spearman": 0.3240298676920351,
+        "trials_with_defined_spearman": 15,
+        "baselines": {
+          "equal_importance_1": {
+            "mae": 0.24250720461095102,
+            "rmse": 0.2819768625413183
+          },
+          "training_mean": {
+            "mae": 0.11188273444821087,
+            "rmse": 0.14527351041278191
+          }
+        },
+        "within_0.1": 0.5821325648414986,
+        "median_absolute_error": 0.08509687870051219
+      },
+      "Frozen MPNet + ridge": {
+        "rows": 347,
+        "trials": 15,
+        "mae": 0.1061346844706137,
+        "rmse": 0.14070510591184804,
+        "macro_trial_mae": 0.10581222719551046,
+        "macro_within_trial_spearman": 0.2559671714575332,
+        "trials_with_defined_spearman": 15,
+        "baselines": {
+          "equal_importance_1": {
+            "mae": 0.24250720461095102,
+            "rmse": 0.2819768625413183
+          },
+          "training_mean": {
+            "mae": 0.11188273444821087,
+            "rmse": 0.14527351041278191
+          }
+        },
+        "within_0.1": 0.5648414985590778,
+        "median_absolute_error": 0.08380795240402217
+      },
+      "Fine-tuned MPNet": {
+        "rows": 347,
+        "trials": 15,
+        "mae": 0.09560786163772561,
+        "rmse": 0.12728899061773188,
+        "macro_trial_mae": 0.09487231844450306,
+        "macro_within_trial_spearman": 0.44174772158495046,
+        "trials_with_defined_spearman": 15,
+        "baselines": {
+          "equal_importance_1": {
+            "mae": 0.24250720461095102,
+            "rmse": 0.2819768625413183
+          },
+          "training_mean": {
+            "mae": 0.11188273444821087,
+            "rmse": 0.14527351041278191
+          }
+        },
+        "within_0.1": 0.6080691642651297,
+        "median_absolute_error": 0.08029781103134159
+      }
+    },
+    "macro_trial_mae_intervals": {
+      "Constant": [
+        0.09796677287171544,
+        0.13482381809877486
+      ],
+      "TF-IDF + ridge": [
+        0.08973601914904325,
+        0.11792191324194297
+      ],
+      "Frozen MPNet + ridge": [
+        0.09138998729401343,
+        0.1242098613075451
+      ],
+      "Fine-tuned MPNet": [
+        0.08145070243980553,
+        0.10959585592114084
+      ]
+    },
+    "paired_comparisons": {
+      "Constant": {
+        "macro_trial_mae_difference": -0.018950532441745372,
+        "paired_cluster_bootstrap_95_interval": [
+          -0.03817226708061954,
+          -0.0006332150207520296
+        ]
+      },
+      "TF-IDF + ridge": {
+        "macro_trial_mae_difference": -0.007836027503036806,
+        "paired_cluster_bootstrap_95_interval": [
+          -0.022991331028106163,
+          0.006541469668553953
+        ]
+      },
+      "Frozen MPNet + ridge": {
+        "macro_trial_mae_difference": -0.010939908751007421,
+        "paired_cluster_bootstrap_95_interval": [
+          -0.0255950228924398,
+          0.0044644074189436455
+        ]
+      }
+    },
+    "bootstrap": "10000 resamples of trial-family groups (one corpus trial per group), seed 20261202; descriptive intervals for fixed models and reviewed labels, not clinical calibration.",
+    "approval_record": "configs/annotation_approval.json",
+    "approval_confirmation_date": "2026-12-16"
+  },
+  "train": {
+    "rows": 2451,
+    "trials": 68,
+    "mae": 0.05981287035089471,
+    "rmse": 0.08033491176117075,
+    "macro_trial_mae": 0.05600773072061185,
+    "macro_within_trial_spearman": 0.7856463486989542,
+    "trials_with_defined_spearman": 68,
+    "baselines": {
+      "equal_importance_1": {
+        "mae": 0.26258669930640555,
+        "rmse": 0.29899914648052633
+      },
+      "training_mean": {
+        "mae": 0.11050054424534003,
+        "rmse": 0.1429990032953048
+      }
+    }
+  },
+  "fit_configuration": {
+    "base_model": "mpnet",
+    "device": "cpu",
+    "max_seq_length": 384,
+    "truncation_policy": "chunk",
+    "chunk_overlap_tokens": 64,
+    "chunk_batch_size": 2,
+    "gradient_checkpointing": true,
+    "local_files_only": true,
+    "freeze_encoder": false,
+    "epochs": 3,
+    "batch_size": 2,
+    "gradient_accumulation": 8,
+    "encoder_learning_rate": 2e-05,
+    "head_learning_rate": 0.0005,
+    "hidden_size": 128,
+    "dropout": 0.1,
+    "weight_decay": 0.01,
+    "warmup_fraction": 0.1,
+    "max_grad_norm": 1.0,
+    "patience": 2,
+    "min_delta": 5e-05,
+    "seed": 20261202,
+    "deterministic": true
+  },
+  "training_mean": 0.7374133006935945,
+  "input_handling": {
+    "train": {
+      "strategy": "all-token-windows-1",
+      "inputs": 2451,
+      "long_inputs": 1992,
+      "content_tokens": 1733395,
+      "windows": 6153,
+      "max_windows_per_input": 6,
+      "discarded_tokens": 0,
+      "max_window_tokens": 384,
+      "overlap_tokens": 64,
+      "pooling": "new-token-weighted window mean, then L2 normalization"
+    },
+    "validation": {
+      "strategy": "all-token-windows-1",
+      "inputs": 347,
+      "long_inputs": 217,
+      "content_tokens": 189088,
+      "windows": 684,
+      "max_windows_per_input": 5,
+      "discarded_tokens": 0,
+      "max_window_tokens": 384,
+      "overlap_tokens": 64,
+      "pooling": "new-token-weighted window mean, then L2 normalization"
+    }
+  },
+  "training_progress": {
+    "time_utc": "2026-12-03T00:53:13.549160+00:00",
+    "status": "completed",
+    "phase": "experimental model and fit report saved",
+    "elapsed_seconds": 11411.4,
+    "output": "docs/logging/importance_mpnet_finetuned_2026-12-02/model"
+  },
+  "case_counts": {
+    "test": 405,
+    "test_deferred": 46,
+    "validation": 347,
+    "train": 2451,
+    "demo_assigned": 12,
+    "demo_unmatched": 179
+  },
+  "software_tests": {
+    "passed": 165,
+    "failed": 0,
+    "skipped": 0
+  }
+}

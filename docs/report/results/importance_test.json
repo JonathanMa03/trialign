@@ -1,0 +1,5139 @@
+{
+  "evaluated_at": "2026-12-03T01:12:01.984175+00:00",
+  "test_plan_sha256": "372344020ce9fc9de152de4647d8a57aa6f56281d7dfaffc5a9927a52fd9c377",
+  "label_description": "Human-approved non-expert importance labels; no independent expert clinical adjudication",
+  "test_trials": 15,
+  "scored_rows": 405,
+  "missing_targets_excluded": 46,
+  "quarantine_targets_used": false,
+  "model_held_out_verified": true,
+  "metrics": {
+    "Constant": {
+      "rows": 405,
+      "trials": 15,
+      "mae": 0.11125465544423793,
+      "rmse": 0.14204314684254743,
+      "macro_trial_mae": 0.1109348186827889,
+      "macro_within_trial_spearman": null,
+      "trials_with_defined_spearman": 0,
+      "baselines": {
+        "equal_importance_1": {
+          "mae": 0.24827160493827163,
+          "rmse": 0.28567485618582206
+        },
+        "training_mean": {
+          "mae": 0.11125465544423793,
+          "rmse": 0.14204314684254743
+        }
+      },
+      "within_0.1": 0.5160493827160494,
+      "median_absolute_error": 0.0925866993064055
+    },
+    "TF-IDF + ridge": {
+      "rows": 405,
+      "trials": 15,
+      "mae": 0.10161463002398434,
+      "rmse": 0.1323954362600157,
+      "macro_trial_mae": 0.10229913318470703,
+      "macro_within_trial_spearman": 0.4673317149450391,
+      "trials_with_defined_spearman": 15,
+      "baselines": {
+        "equal_importance_1": {
+          "mae": 0.24827160493827163,
+          "rmse": 0.28567485618582206
+        },
+        "training_mean": {
+          "mae": 0.11125465544423793,
+          "rmse": 0.14204314684254743
+        }
+      },
+      "within_0.1": 0.5728395061728395,
+      "median_absolute_error": 0.0846092294375762
+    },
+    "Frozen MPNet + ridge": {
+      "rows": 405,
+      "trials": 15,
+      "mae": 0.10607633012139951,
+      "rmse": 0.13818632843940065,
+      "macro_trial_mae": 0.10775931299882345,
+      "macro_within_trial_spearman": 0.3984923429980415,
+      "trials_with_defined_spearman": 15,
+      "baselines": {
+        "equal_importance_1": {
+          "mae": 0.24827160493827163,
+          "rmse": 0.28567485618582206
+        },
+        "training_mean": {
+          "mae": 0.11125465544423793,
+          "rmse": 0.14204314684254743
+        }
+      },
+      "within_0.1": 0.5604938271604938,
+      "median_absolute_error": 0.08866385396923115
+    },
+    "Fine-tuned MPNet": {
+      "rows": 405,
+      "trials": 15,
+      "mae": 0.0974839595011723,
+      "rmse": 0.13282723536807622,
+      "macro_trial_mae": 0.0957220012472331,
+      "macro_within_trial_spearman": 0.5320110864602715,
+      "trials_with_defined_spearman": 15,
+      "baselines": {
+        "equal_importance_1": {
+          "mae": 0.24827160493827163,
+          "rmse": 0.28567485618582206
+        },
+        "training_mean": {
+          "mae": 0.11125465544423793,
+          "rmse": 0.14204314684254743
+        }
+      },
+      "within_0.1": 0.6222222222222222,
+      "median_absolute_error": 0.06584555625915522
+    }
+  },
+  "macro_trial_mae_intervals": {
+    "Constant": [
+      0.1026086748997968,
+      0.1197687734732798
+    ],
+    "TF-IDF + ridge": [
+      0.0923247784517645,
+      0.11377338753140398
+    ],
+    "Frozen MPNet + ridge": [
+      0.09464590284431332,
+      0.12070875653786452
+    ],
+    "Fine-tuned MPNet": [
+      0.08033725726057686,
+      0.11217926265241306
+    ]
+  },
+  "paired_comparisons": {
+    "Constant": {
+      "macro_trial_mae_difference": -0.015212817435555772,
+      "paired_cluster_bootstrap_95_interval": [
+        -0.027744059110611237,
+        -0.0006414059647410215
+      ]
+    },
+    "TF-IDF + ridge": {
+      "macro_trial_mae_difference": -0.006577131937473942,
+      "paired_cluster_bootstrap_95_interval": [
+        -0.017147328744280956,
+        0.00544397570583023
+      ]
+    },
+    "Frozen MPNet + ridge": {
+      "macro_trial_mae_difference": -0.012037311751590347,
+      "paired_cluster_bootstrap_95_interval": [
+        -0.021287750787392,
+        -0.0037839197958941828
+      ]
+    }
+  },
+  "bootstrap": "10000 resamples of trial-family groups (one corpus trial per group), seed 20261202; descriptive intervals for fixed models and reviewed labels, not clinical calibration.",
+  "inference_seconds_including_first_load": {
+    "Constant": 0.00012287499703234062,
+    "TF-IDF + ridge": 0.09457341700181132,
+    "Frozen MPNet + ridge": 43.211355874998844,
+    "Fine-tuned MPNet": 103.06151454200153
+  },
+  "secondary_exact_source_eligible": {
+    "rows": 400,
+    "metrics": {
+      "Constant": {
+        "rows": 400,
+        "trials": 15,
+        "mae": 0.10985180538555692,
+        "rmse": 0.13856194004682537,
+        "macro_trial_mae": 0.10961618550230406,
+        "macro_within_trial_spearman": null,
+        "trials_with_defined_spearman": 0,
+        "baselines": {
+          "equal_importance_1": {
+            "mae": 0.246475,
+            "rmse": 0.28229373000475944
+          },
+          "training_mean": {
+            "mae": 0.10985180538555692,
+            "rmse": 0.13856194004682537
+          }
+        },
+        "within_0.1": 0.5175,
+        "median_absolute_error": 0.0925866993064055
+      },
+      "TF-IDF + ridge": {
+        "rows": 400,
+        "trials": 15,
+        "mae": 0.09990358777773074,
+        "rmse": 0.1280606940990113,
+        "macro_trial_mae": 0.10066271207295258,
+        "macro_within_trial_spearman": 0.4675667165224723,
+        "trials_with_defined_spearman": 15,
+        "baselines": {
+          "equal_importance_1": {
+            "mae": 0.246475,
+            "rmse": 0.28229373000475944
+          },
+          "training_mean": {
+            "mae": 0.10985180538555692,
+            "rmse": 0.13856194004682537
+          }
+        },
+        "within_0.1": 0.5775,
+        "median_absolute_error": 0.08436737954575074
+      },
+      "Frozen MPNet + ridge": {
+        "rows": 400,
+        "trials": 15,
+        "mae": 0.1044935643204975,
+        "rmse": 0.13356402123937725,
+        "macro_trial_mae": 0.10618020073586866,
+        "macro_within_trial_spearman": 0.4124175200715744,
+        "trials_with_defined_spearman": 15,
+        "baselines": {
+          "equal_importance_1": {
+            "mae": 0.246475,
+            "rmse": 0.28229373000475944
+          },
+          "training_mean": {
+            "mae": 0.10985180538555692,
+            "rmse": 0.13856194004682537
+          }
+        },
+        "within_0.1": 0.5625,
+        "median_absolute_error": 0.08861977907992763
+      },
+      "Fine-tuned MPNet": {
+        "rows": 400,
+        "trials": 15,
+        "mae": 0.09608289109170436,
+        "rmse": 0.12750916847818966,
+        "macro_trial_mae": 0.09443591648058201,
+        "macro_within_trial_spearman": 0.5403603599225749,
+        "trials_with_defined_spearman": 15,
+        "baselines": {
+          "equal_importance_1": {
+            "mae": 0.246475,
+            "rmse": 0.28229373000475944
+          },
+          "training_mean": {
+            "mae": 0.10985180538555692,
+            "rmse": 0.13856194004682537
+          }
+        },
+        "within_0.1": 0.6225,
+        "median_absolute_error": 0.06545763731002807
+      }
+    },
+    "macro_trial_mae_intervals": {
+      "Constant": [
+        0.1016971879328403,
+        0.11835447295486787
+      ],
+      "TF-IDF + ridge": [
+        0.09093887526774427,
+        0.11225542019468555
+      ],
+      "Frozen MPNet + ridge": [
+        0.09375455749008306,
+        0.11868866565161765
+      ],
+      "Fine-tuned MPNet": [
+        0.08040652206787595,
+        0.10918868709063853
+      ]
+    },
+    "paired_comparisons": {
+      "Constant": {
+        "macro_trial_mae_difference": -0.015180269021722035,
+        "paired_cluster_bootstrap_95_interval": [
+          -0.027192827344281835,
+          -0.0011014744865254903
+        ]
+      },
+      "TF-IDF + ridge": {
+        "macro_trial_mae_difference": -0.00622679559237052,
+        "paired_cluster_bootstrap_95_interval": [
+          -0.016592410585830192,
+          0.005543918274725117
+        ]
+      },
+      "Frozen MPNet + ridge": {
+        "macro_trial_mae_difference": -0.011744284255286615,
+        "paired_cluster_bootstrap_95_interval": [
+          -0.02091436095224003,
+          -0.0037710049128393108
+        ]
+      }
+    },
+    "bootstrap": "10000 resamples of trial-family groups (one corpus trial per group), seed 20261202; descriptive intervals for fixed models and reviewed labels, not clinical calibration."
+  },
+  "predictions": [
+    {
+      "criterion_id": "criterion-0a470617f0b7ab7722f0",
+      "trial_id": "NCT00060528",
+      "importance": 0.86,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.6703126508208107,
+        "Frozen MPNet + ridge": 0.6329275357324625,
+        "Fine-tuned MPNet": 0.6485802531242371
+      }
+    },
+    {
+      "criterion_id": "criterion-0d411960d5a205499d47",
+      "trial_id": "NCT00060528",
+      "importance": 0.68,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7066550952037531,
+        "Frozen MPNet + ridge": 0.7431009477628324,
+        "Fine-tuned MPNet": 0.7431760430335999
+      }
+    },
+    {
+      "criterion_id": "criterion-15d00347f81b6a3dd44c",
+      "trial_id": "NCT00060528",
+      "importance": 0.7,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7163071134887601,
+        "Frozen MPNet + ridge": 0.5878038530646137,
+        "Fine-tuned MPNet": 0.5079436302185059
+      }
+    },
+    {
+      "criterion_id": "criterion-184d4bf78fc19dbb",
+      "trial_id": "NCT00060528",
+      "importance": 0.65,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.6755420411058057,
+        "Frozen MPNet + ridge": 0.6000619638479029,
+        "Fine-tuned MPNet": 0.5438365936279297
+      }
+    },
+    {
+      "criterion_id": "criterion-1cc54de53b89933cfe86",
+      "trial_id": "NCT00060528",
+      "importance": 0.81,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7173279353276631,
+        "Frozen MPNet + ridge": 0.678307014373382,
+        "Fine-tuned MPNet": 0.775276780128479
+      }
+    },
+    {
+      "criterion_id": "criterion-21341e80edc523d76f0d",
+      "trial_id": "NCT00060528",
+      "importance": 0.91,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.6981515418549491,
+        "Frozen MPNet + ridge": 0.6174218167680419,
+        "Fine-tuned MPNet": 0.6295124888420105
+      }
+    },
+    {
+      "criterion_id": "criterion-222300c3f7ee3ca9",
+      "trial_id": "NCT00060528",
+      "importance": 0.68,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7158620015798565,
+        "Frozen MPNet + ridge": 0.7405007512659758,
+        "Fine-tuned MPNet": 0.7458455562591553
+      }
+    },
+    {
+      "criterion_id": "criterion-251c9dac4f12eb62",
+      "trial_id": "NCT00060528",
+      "importance": 0.97,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7350410991040031,
+        "Frozen MPNet + ridge": 0.7060022921343749,
+        "Fine-tuned MPNet": 0.6548761129379272
+      }
+    },
+    {
+      "criterion_id": "criterion-281e12788286102d30e2",
+      "trial_id": "NCT00060528",
+      "importance": 0.84,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.6684734808549172,
+        "Frozen MPNet + ridge": 0.6839758999731823,
+        "Fine-tuned MPNet": 0.6008633375167847
+      }
+    },
+    {
+      "criterion_id": "criterion-2eb5f4f77eca911b77d0",
+      "trial_id": "NCT00060528",
+      "importance": 0.82,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7096734660798852,
+        "Frozen MPNet + ridge": 0.6503915253103919,
+        "Fine-tuned MPNet": 0.6839892268180847
+      }
+    },
+    {
+      "criterion_id": "criterion-3092651695988d7d",
+      "trial_id": "NCT00060528",
+      "importance": 0.86,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7582286447788006,
+        "Frozen MPNet + ridge": 0.6860048167599508,
+        "Fine-tuned MPNet": 0.7166130542755127
+      }
+    },
+    {
+      "criterion_id": "criterion-3812570417770591d880",
+      "trial_id": "NCT00060528",
+      "importance": 0.92,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.6553414858387112,
+        "Frozen MPNet + ridge": 0.6538078442698719,
+        "Fine-tuned MPNet": 0.6298671364784241
+      }
+    },
+    {
+      "criterion_id": "criterion-3868c540f366d01163bb",
+      "trial_id": "NCT00060528",
+      "importance": 0.84,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7384305541070422,
+        "Frozen MPNet + ridge": 0.6565669549858819,
+        "Fine-tuned MPNet": 0.6258410215377808
+      }
+    },
+    {
+      "criterion_id": "criterion-3f25c14293ceb60b8453",
+      "trial_id": "NCT00060528",
+      "importance": 0.8,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7099003974928506,
+        "Frozen MPNet + ridge": 0.5921543089515678,
+        "Fine-tuned MPNet": 0.6563022136688232
+      }
+    },
+    {
+      "criterion_id": "criterion-48bd2af1749f2b383cb5",
+      "trial_id": "NCT00060528",
+      "importance": 0.82,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7008012173800042,
+        "Frozen MPNet + ridge": 0.6462943182618085,
+        "Fine-tuned MPNet": 0.5881422162055969
+      }
+    },
+    {
+      "criterion_id": "criterion-4c23aab76d1e43abf523",
+      "trial_id": "NCT00060528",
+      "importance": 0.95,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7016795910968103,
+        "Frozen MPNet + ridge": 0.6109377558332856,
+        "Fine-tuned MPNet": 0.6408039331436157
+      }
+    },
+    {
+      "criterion_id": "criterion-4f5b23b501ba14bb5dac",
+      "trial_id": "NCT00060528",
+      "importance": 0.68,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.6955045479975419,
+        "Frozen MPNet + ridge": 0.7422176362314226,
+        "Fine-tuned MPNet": 0.7352924942970276
+      }
+    },
+    {
+      "criterion_id": "criterion-5a06ec3b5023e0387274",
+      "trial_id": "NCT00060528",
+      "importance": 0.74,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7123365611433342,
+        "Frozen MPNet + ridge": 0.6985507488806643,
+        "Fine-tuned MPNet": 0.7095344066619873
+      }
+    },
+    {
+      "criterion_id": "criterion-62aa16dfc918efb0",
+      "trial_id": "NCT00060528",
+      "importance": 0.65,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.716372593793978,
+        "Frozen MPNet + ridge": 0.7147872959386673,
+        "Fine-tuned MPNet": 0.66612708568573
+      }
+    },
+    {
+      "criterion_id": "criterion-67fd9198fde5acc74e21",
+      "trial_id": "NCT00060528",
+      "importance": 0.62,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7041607445328917,
+        "Frozen MPNet + ridge": 0.7414731562164896,
+        "Fine-tuned MPNet": 0.7354634404182434
+      }
+    },
+    {
+      "criterion_id": "criterion-707ff4d9674e37082e93",
+      "trial_id": "NCT00060528",
+      "importance": 0.62,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7040033139548505,
+        "Frozen MPNet + ridge": 0.7468706094011148,
+        "Fine-tuned MPNet": 0.7715660929679871
+      }
+    },
+    {
+      "criterion_id": "criterion-75ba1df699441396847f",
+      "trial_id": "NCT00060528",
+      "importance": 0.78,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.6499926837873242,
+        "Frozen MPNet + ridge": 0.6860333226506747,
+        "Fine-tuned MPNet": 0.6352698802947998
+      }
+    },
+    {
+      "criterion_id": "criterion-7946b819e9305388a0ea",
+      "trial_id": "NCT00060528",
+      "importance": 0.78,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.658688872808779,
+        "Frozen MPNet + ridge": 0.6536976354119155,
+        "Fine-tuned MPNet": 0.6610273122787476
+      }
+    },
+    {
+      "criterion_id": "criterion-7d849b00338ce4b5",
+      "trial_id": "NCT00060528",
+      "importance": 0.9,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.70168390488323,
+        "Frozen MPNet + ridge": 0.6265832338952407,
+        "Fine-tuned MPNet": 0.6834002733230591
+      }
+    },
+    {
+      "criterion_id": "criterion-9163af9280e3d3523d22",
+      "trial_id": "NCT00060528",
+      "importance": 0.94,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.6598871992788782,
+        "Frozen MPNet + ridge": 0.7525242072979857,
+        "Fine-tuned MPNet": 0.6519191265106201
+      }
+    },
+    {
+      "criterion_id": "criterion-942281f9292ea14d7b7d",
+      "trial_id": "NCT00060528",
+      "importance": 0.76,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7331902300208456,
+        "Frozen MPNet + ridge": 0.6384788814163674,
+        "Fine-tuned MPNet": 0.6109635233879089
+      }
+    },
+    {
+      "criterion_id": "criterion-9d9bedec2afeb8b47485",
+      "trial_id": "NCT00060528",
+      "importance": 0.78,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.6499926837873242,
+        "Frozen MPNet + ridge": 0.6728093202026464,
+        "Fine-tuned MPNet": 0.6321335434913635
+      }
+    },
+    {
+      "criterion_id": "criterion-a01ccd40fcc59107",
+      "trial_id": "NCT00060528",
+      "importance": 0.74,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7201958284862264,
+        "Frozen MPNet + ridge": 0.6382209579529372,
+        "Fine-tuned MPNet": 0.6546107530593872
+      }
+    },
+    {
+      "criterion_id": "criterion-a4da7f84ff05581e",
+      "trial_id": "NCT00060528",
+      "importance": 0.5,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7011699431099826,
+        "Frozen MPNet + ridge": 0.7073572653467,
+        "Fine-tuned MPNet": 0.7062878608703613
+      }
+    },
+    {
+      "criterion_id": "criterion-a8fe87565a1cfab5c14c",
+      "trial_id": "NCT00060528",
+      "importance": 0.84,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7075119593991321,
+        "Frozen MPNet + ridge": 0.6351176391083686,
+        "Fine-tuned MPNet": 0.6230608820915222
+      }
+    },
+    {
+      "criterion_id": "criterion-ad92e051fcf0fff18875",
+      "trial_id": "NCT00060528",
+      "importance": 0.91,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.712099933494917,
+        "Frozen MPNet + ridge": 0.6552843470071676,
+        "Fine-tuned MPNet": 0.7412534356117249
+      }
+    },
+    {
+      "criterion_id": "criterion-adb8d494e2f41852",
+      "trial_id": "NCT00060528",
+      "importance": 0.7,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7270496066414154,
+        "Frozen MPNet + ridge": 0.695077633472894,
+        "Fine-tuned MPNet": 0.6504466533660889
+      }
+    },
+    {
+      "criterion_id": "criterion-b51c1dc092a0a8968c03",
+      "trial_id": "NCT00060528",
+      "importance": 0.87,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.6603550049809566,
+        "Frozen MPNet + ridge": 0.7071717090858586,
+        "Fine-tuned MPNet": 0.6829417943954468
+      }
+    },
+    {
+      "criterion_id": "criterion-b7cad6eba52a289ca043",
+      "trial_id": "NCT00060528",
+      "importance": 0.7,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.6440281347915542,
+        "Frozen MPNet + ridge": 0.6407349269864372,
+        "Fine-tuned MPNet": 0.603962779045105
+      }
+    },
+    {
+      "criterion_id": "criterion-b92d984c6281d86091b1",
+      "trial_id": "NCT00060528",
+      "importance": 0.72,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.6874408416642084,
+        "Frozen MPNet + ridge": 0.7217205624399807,
+        "Fine-tuned MPNet": 0.753291666507721
+      }
+    },
+    {
+      "criterion_id": "criterion-ba2dc065bf821f0e-a",
+      "trial_id": "NCT00060528",
+      "importance": 0.8,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7233839261008591,
+        "Frozen MPNet + ridge": 0.6730506831935985,
+        "Fine-tuned MPNet": 0.753452718257904
+      }
+    },
+    {
+      "criterion_id": "criterion-ba2dc065bf821f0e-b",
+      "trial_id": "NCT00060528",
+      "importance": 0.76,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7177350121861663,
+        "Frozen MPNet + ridge": 0.7105928170748026,
+        "Fine-tuned MPNet": 0.7404788732528687
+      }
+    },
+    {
+      "criterion_id": "criterion-bfbed16d1ae0abe31252",
+      "trial_id": "NCT00060528",
+      "importance": 0.62,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.6188600118276506,
+        "Frozen MPNet + ridge": 0.6289961172233409,
+        "Fine-tuned MPNet": 0.5590358972549438
+      }
+    },
+    {
+      "criterion_id": "criterion-c00e96c20d44152582ca",
+      "trial_id": "NCT00060528",
+      "importance": 0.5,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7103986523415816,
+        "Frozen MPNet + ridge": 0.7353524504060258,
+        "Fine-tuned MPNet": 0.7622982859611511
+      }
+    },
+    {
+      "criterion_id": "criterion-c4f1389ca00d9502-a",
+      "trial_id": "NCT00060528",
+      "importance": 0.68,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.6151715777234363,
+        "Frozen MPNet + ridge": 0.6450846254188111,
+        "Fine-tuned MPNet": 0.642634928226471
+      }
+    },
+    {
+      "criterion_id": "criterion-c4f1389ca00d9502-b",
+      "trial_id": "NCT00060528",
+      "importance": 0.68,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.6148773728726721,
+        "Frozen MPNet + ridge": 0.7040036821603847,
+        "Fine-tuned MPNet": 0.6536381840705872
+      }
+    },
+    {
+      "criterion_id": "criterion-c859f79e783ea9361fdf",
+      "trial_id": "NCT00060528",
+      "importance": 0.5,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7038776803307878,
+        "Frozen MPNet + ridge": 0.7765737414444589,
+        "Fine-tuned MPNet": 0.7556845545768738
+      }
+    },
+    {
+      "criterion_id": "criterion-cb7ad884414730188e93",
+      "trial_id": "NCT00060528",
+      "importance": 0.74,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.6553907705624238,
+        "Frozen MPNet + ridge": 0.6384367462254513,
+        "Fine-tuned MPNet": 0.5662124752998352
+      }
+    },
+    {
+      "criterion_id": "criterion-ce0767c89f59b960e794",
+      "trial_id": "NCT00060528",
+      "importance": 0.78,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7298239809235159,
+        "Frozen MPNet + ridge": 0.6700782203448484,
+        "Fine-tuned MPNet": 0.6892165541648865
+      }
+    },
+    {
+      "criterion_id": "criterion-d5499fac3211fcdc",
+      "trial_id": "NCT00060528",
+      "importance": 0.72,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.6967638945815924,
+        "Frozen MPNet + ridge": 0.7047134559673072,
+        "Fine-tuned MPNet": 0.6592312455177307
+      }
+    },
+    {
+      "criterion_id": "criterion-de52aed53439ba1492d9",
+      "trial_id": "NCT00060528",
+      "importance": 0.7,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.6607665242818495,
+        "Frozen MPNet + ridge": 0.6232246899692765,
+        "Fine-tuned MPNet": 0.5851881504058838
+      }
+    },
+    {
+      "criterion_id": "criterion-de5488ed44a07f5a",
+      "trial_id": "NCT00060528",
+      "importance": 0.82,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7191645222880719,
+        "Frozen MPNet + ridge": 0.6757473719439848,
+        "Fine-tuned MPNet": 0.6853248476982117
+      }
+    },
+    {
+      "criterion_id": "criterion-e17d176d3c4a73b837dc",
+      "trial_id": "NCT00060528",
+      "importance": 0.82,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7016777510961958,
+        "Frozen MPNet + ridge": 0.6403152478060028,
+        "Fine-tuned MPNet": 0.6569890379905701
+      }
+    },
+    {
+      "criterion_id": "criterion-e27dd02a6742beea892c",
+      "trial_id": "NCT00060528",
+      "importance": 0.88,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7256829744841964,
+        "Frozen MPNet + ridge": 0.6408213188822447,
+        "Fine-tuned MPNet": 0.5680267810821533
+      }
+    },
+    {
+      "criterion_id": "criterion-e363389c28161449fe80",
+      "trial_id": "NCT00060528",
+      "importance": 0.91,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.6991171422147872,
+        "Frozen MPNet + ridge": 0.6178508398963896,
+        "Fine-tuned MPNet": 0.6285597085952759
+      }
+    },
+    {
+      "criterion_id": "criterion-ea864148b8a8cb36dd40",
+      "trial_id": "NCT00060528",
+      "importance": 0.82,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7051291312568606,
+        "Frozen MPNet + ridge": 0.633337045877169,
+        "Fine-tuned MPNet": 0.6155744194984436
+      }
+    },
+    {
+      "criterion_id": "criterion-f5ed29ec2be6326055d6",
+      "trial_id": "NCT00060528",
+      "importance": 0.38,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.6509123477513956,
+        "Frozen MPNet + ridge": 0.6413699666642327,
+        "Fine-tuned MPNet": 0.6075196266174316
+      }
+    },
+    {
+      "criterion_id": "criterion-fb8b9bcbcf76ecfa0222",
+      "trial_id": "NCT00060528",
+      "importance": 0.72,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7097941088541674,
+        "Frozen MPNet + ridge": 0.5867204683486178,
+        "Fine-tuned MPNet": 0.6987411975860596
+      }
+    },
+    {
+      "criterion_id": "criterion-035a5ece2a407d33",
+      "trial_id": "NCT01007292",
+      "importance": 0.58,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7613968350360169,
+        "Frozen MPNet + ridge": 0.6427672182148212,
+        "Fine-tuned MPNet": 0.5934379696846008
+      }
+    },
+    {
+      "criterion_id": "criterion-0f51080091e04918e157",
+      "trial_id": "NCT01007292",
+      "importance": 0.9,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.8165634535521742,
+        "Frozen MPNet + ridge": 0.7858077867467747,
+        "Fine-tuned MPNet": 0.9416856169700623
+      }
+    },
+    {
+      "criterion_id": "criterion-1270dfac6a661b67",
+      "trial_id": "NCT01007292",
+      "importance": 0.8,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7777615109067165,
+        "Frozen MPNet + ridge": 0.6898223308526354,
+        "Fine-tuned MPNet": 0.8202344179153442
+      }
+    },
+    {
+      "criterion_id": "criterion-13e6e222c381ced3f6ac",
+      "trial_id": "NCT01007292",
+      "importance": 0.67,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.799530359497266,
+        "Frozen MPNet + ridge": 0.7161536404114419,
+        "Fine-tuned MPNet": 0.7584651112556458
+      }
+    },
+    {
+      "criterion_id": "criterion-192445fef9e5f469e0f3",
+      "trial_id": "NCT01007292",
+      "importance": 0.9,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.8165741691870416,
+        "Frozen MPNet + ridge": 0.7704354122147004,
+        "Fine-tuned MPNet": 0.9418869614601135
+      }
+    },
+    {
+      "criterion_id": "criterion-2f8a8f8aaa0aa59e",
+      "trial_id": "NCT01007292",
+      "importance": 0.67,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7682031489342601,
+        "Frozen MPNet + ridge": 0.6400935558092233,
+        "Fine-tuned MPNet": 0.652755081653595
+      }
+    },
+    {
+      "criterion_id": "criterion-3574b5dc70b00d6c",
+      "trial_id": "NCT01007292",
+      "importance": 0.65,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.76925288349259,
+        "Frozen MPNet + ridge": 0.6706735717690009,
+        "Fine-tuned MPNet": 0.6622243523597717
+      }
+    },
+    {
+      "criterion_id": "criterion-3edf45601a4ad06a",
+      "trial_id": "NCT01007292",
+      "importance": 0.82,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7493891407975075,
+        "Frozen MPNet + ridge": 0.691634461800469,
+        "Fine-tuned MPNet": 0.6982862949371338
+      }
+    },
+    {
+      "criterion_id": "criterion-4565814c7ede1eda",
+      "trial_id": "NCT01007292",
+      "importance": 0.72,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7722250513367271,
+        "Frozen MPNet + ridge": 0.7152848521909563,
+        "Fine-tuned MPNet": 0.809442400932312
+      }
+    },
+    {
+      "criterion_id": "criterion-50c297d2cdb9ea41",
+      "trial_id": "NCT01007292",
+      "importance": 0.91,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7875265838916201,
+        "Frozen MPNet + ridge": 0.7503594969093628,
+        "Fine-tuned MPNet": 0.8908319473266602
+      }
+    },
+    {
+      "criterion_id": "criterion-66a88202685aa29a",
+      "trial_id": "NCT01007292",
+      "importance": 0.7,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.769719039151835,
+        "Frozen MPNet + ridge": 0.6799649484682618,
+        "Fine-tuned MPNet": 0.6694188714027405
+      }
+    },
+    {
+      "criterion_id": "criterion-b4b84e47c35d742279bd",
+      "trial_id": "NCT01007292",
+      "importance": 0.67,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.8012215157027323,
+        "Frozen MPNet + ridge": 0.7293218695424748,
+        "Fine-tuned MPNet": 0.8534509539604187
+      }
+    },
+    {
+      "criterion_id": "criterion-b7bb8d5a2262ff9a",
+      "trial_id": "NCT01007292",
+      "importance": 0.9,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.8145273306170336,
+        "Frozen MPNet + ridge": 0.738149949292628,
+        "Fine-tuned MPNet": 0.9222211837768555
+      }
+    },
+    {
+      "criterion_id": "criterion-d328e9a1139f6ec68c53",
+      "trial_id": "NCT01007292",
+      "importance": 0.84,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7884046624769023,
+        "Frozen MPNet + ridge": 0.7179288751864705,
+        "Fine-tuned MPNet": 0.8628535866737366
+      }
+    },
+    {
+      "criterion_id": "criterion-e10540e3bf675ddf15a1",
+      "trial_id": "NCT01007292",
+      "importance": 0.78,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7753537334398455,
+        "Frozen MPNet + ridge": 0.6950478554754173,
+        "Fine-tuned MPNet": 0.6930899024009705
+      }
+    },
+    {
+      "criterion_id": "criterion-f1d74f7e56e405aa8039",
+      "trial_id": "NCT01007292",
+      "importance": 0.72,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7823745585581685,
+        "Frozen MPNet + ridge": 0.7347176566307445,
+        "Fine-tuned MPNet": 0.8183221220970154
+      }
+    },
+    {
+      "criterion_id": "criterion-01e7362b01bf51c0",
+      "trial_id": "NCT01758614",
+      "importance": 0.75,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7341940099267668,
+        "Frozen MPNet + ridge": 0.7553280703095477,
+        "Fine-tuned MPNet": 0.8257516622543335
+      }
+    },
+    {
+      "criterion_id": "criterion-1272eceec20d08da",
+      "trial_id": "NCT01758614",
+      "importance": 0.72,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7448591784173884,
+        "Frozen MPNet + ridge": 0.7547061706131984,
+        "Fine-tuned MPNet": 0.7705304622650146
+      }
+    },
+    {
+      "criterion_id": "criterion-1cb00d8a08fb41be",
+      "trial_id": "NCT01758614",
+      "importance": 0.85,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7570985220339889,
+        "Frozen MPNet + ridge": 0.775130571026714,
+        "Fine-tuned MPNet": 0.8870254158973694
+      }
+    },
+    {
+      "criterion_id": "criterion-29e8583d4f1f0e69",
+      "trial_id": "NCT01758614",
+      "importance": 0.94,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7276973471929231,
+        "Frozen MPNet + ridge": 0.7877828607810344,
+        "Fine-tuned MPNet": 0.746341347694397
+      }
+    },
+    {
+      "criterion_id": "criterion-2b49d4b3c622f0f0",
+      "trial_id": "NCT01758614",
+      "importance": 0.68,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7032687484155192,
+        "Frozen MPNet + ridge": 0.708772664584104,
+        "Fine-tuned MPNet": 0.7785091400146484
+      }
+    },
+    {
+      "criterion_id": "criterion-2ec970c151f52974",
+      "trial_id": "NCT01758614",
+      "importance": 0.77,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7372153977232527,
+        "Frozen MPNet + ridge": 0.7886370561237617,
+        "Fine-tuned MPNet": 0.8678163886070251
+      }
+    },
+    {
+      "criterion_id": "criterion-2ef58950cadcbb13",
+      "trial_id": "NCT01758614",
+      "importance": 0.79,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7466617282575302,
+        "Frozen MPNet + ridge": 0.7335898150655005,
+        "Fine-tuned MPNet": 0.8069130182266235
+      }
+    },
+    {
+      "criterion_id": "criterion-3069f281fb80589c",
+      "trial_id": "NCT01758614",
+      "importance": 0.79,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7917916757972508,
+        "Frozen MPNet + ridge": 0.798560290409492,
+        "Fine-tuned MPNet": 0.8977852463722229
+      }
+    },
+    {
+      "criterion_id": "criterion-3b5e03574d9a8b71",
+      "trial_id": "NCT01758614",
+      "importance": 0.67,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7457245066679512,
+        "Frozen MPNet + ridge": 0.7744190303822261,
+        "Fine-tuned MPNet": 0.8493251800537109
+      }
+    },
+    {
+      "criterion_id": "criterion-3fd46275daa77b80",
+      "trial_id": "NCT01758614",
+      "importance": 0.75,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7331709658505414,
+        "Frozen MPNet + ridge": 0.7588810800995682,
+        "Fine-tuned MPNet": 0.8308121562004089
+      }
+    },
+    {
+      "criterion_id": "criterion-502c7ae6c28b2c4f",
+      "trial_id": "NCT01758614",
+      "importance": 0.51,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7314507604824938,
+        "Frozen MPNet + ridge": 0.7436149577899662,
+        "Fine-tuned MPNet": 0.5383334159851074
+      }
+    },
+    {
+      "criterion_id": "criterion-50c4ec09dd5ff5b5",
+      "trial_id": "NCT01758614",
+      "importance": 0.65,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7250864860491639,
+        "Frozen MPNet + ridge": 0.7635047499459574,
+        "Fine-tuned MPNet": 0.7968949675559998
+      }
+    },
+    {
+      "criterion_id": "criterion-5addf86cd045d0bb",
+      "trial_id": "NCT01758614",
+      "importance": 0.87,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7546795303739484,
+        "Frozen MPNet + ridge": 0.7955283367432119,
+        "Fine-tuned MPNet": 0.8798187375068665
+      }
+    },
+    {
+      "criterion_id": "criterion-6b46916d2a1027d7c41a",
+      "trial_id": "NCT01758614",
+      "importance": 0.63,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.709160991346905,
+        "Frozen MPNet + ridge": 0.7294026667523202,
+        "Fine-tuned MPNet": 0.7829527854919434
+      }
+    },
+    {
+      "criterion_id": "criterion-6dce68b5ab8db1bf",
+      "trial_id": "NCT01758614",
+      "importance": 0.93,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7299504533556216,
+        "Frozen MPNet + ridge": 0.7313727119613518,
+        "Fine-tuned MPNet": 0.8855214715003967
+      }
+    },
+    {
+      "criterion_id": "criterion-72b0a12f967e47c0",
+      "trial_id": "NCT01758614",
+      "importance": 0.73,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.8157967009390116,
+        "Frozen MPNet + ridge": 0.8050080680945936,
+        "Fine-tuned MPNet": 0.8811466097831726
+      }
+    },
+    {
+      "criterion_id": "criterion-72cf1244dfd201e7d9e5",
+      "trial_id": "NCT01758614",
+      "importance": 0.84,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7406718385355225,
+        "Frozen MPNet + ridge": 0.7602083675481739,
+        "Fine-tuned MPNet": 0.8820977807044983
+      }
+    },
+    {
+      "criterion_id": "criterion-80762f6e22686e0f",
+      "trial_id": "NCT01758614",
+      "importance": 0.72,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7277031710162604,
+        "Frozen MPNet + ridge": 0.724785203156207,
+        "Fine-tuned MPNet": 0.8239795565605164
+      }
+    },
+    {
+      "criterion_id": "criterion-86eec9673490904b",
+      "trial_id": "NCT01758614",
+      "importance": 0.12,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7413267163960301,
+        "Frozen MPNet + ridge": 0.7087526208864257,
+        "Fine-tuned MPNet": 0.5461612939834595
+      }
+    },
+    {
+      "criterion_id": "criterion-87944c56906f51e5",
+      "trial_id": "NCT01758614",
+      "importance": 0.81,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.766081890895198,
+        "Frozen MPNet + ridge": 0.7819866716642729,
+        "Fine-tuned MPNet": 0.9123392105102539
+      }
+    },
+    {
+      "criterion_id": "criterion-8ef40c09d7552a73",
+      "trial_id": "NCT01758614",
+      "importance": 0.81,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7452854054259407,
+        "Frozen MPNet + ridge": 0.7937430089216927,
+        "Fine-tuned MPNet": 0.9160962104797363
+      }
+    },
+    {
+      "criterion_id": "criterion-906def9b9a04f842",
+      "trial_id": "NCT01758614",
+      "importance": 0.75,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.733382599885944,
+        "Frozen MPNet + ridge": 0.7327514764668255,
+        "Fine-tuned MPNet": 0.7858072519302368
+      }
+    },
+    {
+      "criterion_id": "criterion-93309a0ff0bf345c",
+      "trial_id": "NCT01758614",
+      "importance": 0.55,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.699119539735371,
+        "Frozen MPNet + ridge": 0.6750606033528597,
+        "Fine-tuned MPNet": 0.4288637638092041
+      }
+    },
+    {
+      "criterion_id": "criterion-933d2afea4e63af0b5b4",
+      "trial_id": "NCT01758614",
+      "importance": 0.63,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.708614012419096,
+        "Frozen MPNet + ridge": 0.7062083557259414,
+        "Fine-tuned MPNet": 0.766324520111084
+      }
+    },
+    {
+      "criterion_id": "criterion-986081a6e8111c29",
+      "trial_id": "NCT01758614",
+      "importance": 0.72,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.6847133240175213,
+        "Frozen MPNet + ridge": 0.7436542001420645,
+        "Fine-tuned MPNet": 0.7160983681678772
+      }
+    },
+    {
+      "criterion_id": "criterion-99c4e4d072f5a4d3",
+      "trial_id": "NCT01758614",
+      "importance": 0.82,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.76892248140856,
+        "Frozen MPNet + ridge": 0.7653240769963339,
+        "Fine-tuned MPNet": 0.8507444858551025
+      }
+    },
+    {
+      "criterion_id": "criterion-ad768f003d2a49a3",
+      "trial_id": "NCT01758614",
+      "importance": 0.76,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7408061418061287,
+        "Frozen MPNet + ridge": 0.7561409788244122,
+        "Fine-tuned MPNet": 0.7520186901092529
+      }
+    },
+    {
+      "criterion_id": "criterion-ba272bae7056f2155511",
+      "trial_id": "NCT01758614",
+      "importance": 0.84,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7404705219790093,
+        "Frozen MPNet + ridge": 0.7506174529297592,
+        "Fine-tuned MPNet": 0.8683739900588989
+      }
+    },
+    {
+      "criterion_id": "criterion-bc5c0d87ad97ee26",
+      "trial_id": "NCT01758614",
+      "importance": 0.72,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7118476639769051,
+        "Frozen MPNet + ridge": 0.7311947321076423,
+        "Fine-tuned MPNet": 0.681650698184967
+      }
+    },
+    {
+      "criterion_id": "criterion-cb84a21191fb11ff",
+      "trial_id": "NCT01758614",
+      "importance": 0.83,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7622162506342506,
+        "Frozen MPNet + ridge": 0.7865393687700121,
+        "Fine-tuned MPNet": 0.795548677444458
+      }
+    },
+    {
+      "criterion_id": "criterion-e77f632619ea40f3",
+      "trial_id": "NCT01758614",
+      "importance": 0.84,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7573619926939317,
+        "Frozen MPNet + ridge": 0.7698530794942208,
+        "Fine-tuned MPNet": 0.8630161285400391
+      }
+    },
+    {
+      "criterion_id": "criterion-f5337462a8eda3d2",
+      "trial_id": "NCT01758614",
+      "importance": 0.84,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.763957246114136,
+        "Frozen MPNet + ridge": 0.771471028251759,
+        "Fine-tuned MPNet": 0.8700200319290161
+      }
+    },
+    {
+      "criterion_id": "criterion-fe14f5024fc6a6c4",
+      "trial_id": "NCT01758614",
+      "importance": 0.97,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7750685089054697,
+        "Frozen MPNet + ridge": 0.7639122232511161,
+        "Fine-tuned MPNet": 0.8513485789299011
+      }
+    },
+    {
+      "criterion_id": "criterion-107cd8aefccb3df8",
+      "trial_id": "NCT02118753",
+      "importance": 0.66,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7609457280792421,
+        "Frozen MPNet + ridge": 0.7376952315587614,
+        "Fine-tuned MPNet": 0.7569633722305298
+      }
+    },
+    {
+      "criterion_id": "criterion-3088686e7344a99f",
+      "trial_id": "NCT02118753",
+      "importance": 0.55,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7476257355681974,
+        "Frozen MPNet + ridge": 0.7215348167216934,
+        "Fine-tuned MPNet": 0.6021445989608765
+      }
+    },
+    {
+      "criterion_id": "criterion-30e344974320c0a9",
+      "trial_id": "NCT02118753",
+      "importance": 0.53,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7384897454804978,
+        "Frozen MPNet + ridge": 0.7305701589218606,
+        "Fine-tuned MPNet": 0.6647951006889343
+      }
+    },
+    {
+      "criterion_id": "criterion-44431dc89c726036",
+      "trial_id": "NCT02118753",
+      "importance": 0.57,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.782314054077131,
+        "Frozen MPNet + ridge": 0.77652277176763,
+        "Fine-tuned MPNet": 0.8402640223503113
+      }
+    },
+    {
+      "criterion_id": "criterion-704896f1f95ed9ba",
+      "trial_id": "NCT02118753",
+      "importance": 0.57,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7381127381557119,
+        "Frozen MPNet + ridge": 0.718322316202676,
+        "Fine-tuned MPNet": 0.6117209792137146
+      }
+    },
+    {
+      "criterion_id": "criterion-b7b220358da4ad8c",
+      "trial_id": "NCT02118753",
+      "importance": 0.73,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.5979904223339674,
+        "Frozen MPNet + ridge": 0.7186339768195801,
+        "Fine-tuned MPNet": 0.7033626437187195
+      }
+    },
+    {
+      "criterion_id": "criterion-c779602b22ec8d29",
+      "trial_id": "NCT02118753",
+      "importance": 0.73,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7944922966134597,
+        "Frozen MPNet + ridge": 0.809136389599099,
+        "Fine-tuned MPNet": 0.8301132917404175
+      }
+    },
+    {
+      "criterion_id": "criterion-c968ba92d395c21b",
+      "trial_id": "NCT02118753",
+      "importance": 0.64,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7477903018399793,
+        "Frozen MPNet + ridge": 0.7496574730736328,
+        "Fine-tuned MPNet": 0.7155545949935913
+      }
+    },
+    {
+      "criterion_id": "criterion-d84da757a0f194b7",
+      "trial_id": "NCT02118753",
+      "importance": 0.97,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.73092051341223,
+        "Frozen MPNet + ridge": 0.767469297041841,
+        "Fine-tuned MPNet": 0.805354654788971
+      }
+    },
+    {
+      "criterion_id": "criterion-f79f8379da97e148",
+      "trial_id": "NCT02118753",
+      "importance": 0.9,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7409569017331687,
+        "Frozen MPNet + ridge": 0.6504859687864901,
+        "Fine-tuned MPNet": 0.6057131290435791
+      }
+    },
+    {
+      "criterion_id": "criterion-12031b27d1a91e0c",
+      "trial_id": "NCT02178098",
+      "importance": 0.38,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.678711035144623,
+        "Frozen MPNet + ridge": 0.6931805553930952,
+        "Fine-tuned MPNet": 0.6334636211395264
+      }
+    },
+    {
+      "criterion_id": "criterion-48d1aadf6a15f36c",
+      "trial_id": "NCT02178098",
+      "importance": 0.67,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7131183546933705,
+        "Frozen MPNet + ridge": 0.7175665381176807,
+        "Fine-tuned MPNet": 0.7778255343437195
+      }
+    },
+    {
+      "criterion_id": "criterion-52a819a71a09e64a",
+      "trial_id": "NCT02178098",
+      "importance": 0.58,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.6929433490560002,
+        "Frozen MPNet + ridge": 0.678968571696454,
+        "Fine-tuned MPNet": 0.7353763580322266
+      }
+    },
+    {
+      "criterion_id": "criterion-5af1c07dfbd194a7",
+      "trial_id": "NCT02178098",
+      "importance": 0.91,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7422176765004725,
+        "Frozen MPNet + ridge": 0.7524107453165831,
+        "Fine-tuned MPNet": 0.8416033983230591
+      }
+    },
+    {
+      "criterion_id": "criterion-8c33d55b5c3c7bbb",
+      "trial_id": "NCT02178098",
+      "importance": 0.57,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.6898819991943771,
+        "Frozen MPNet + ridge": 0.7343439185806422,
+        "Fine-tuned MPNet": 0.7722187638282776
+      }
+    },
+    {
+      "criterion_id": "criterion-a8840428ab9531e4",
+      "trial_id": "NCT02178098",
+      "importance": 0.76,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7150185230481451,
+        "Frozen MPNet + ridge": 0.717820446815833,
+        "Fine-tuned MPNet": 0.815780758857727
+      }
+    },
+    {
+      "criterion_id": "criterion-bf9edf401cae9916",
+      "trial_id": "NCT02178098",
+      "importance": 0.65,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7102271157273621,
+        "Frozen MPNet + ridge": 0.7075187496520812,
+        "Fine-tuned MPNet": 0.7614619731903076
+      }
+    },
+    {
+      "criterion_id": "criterion-cfd91984a9aa10b7",
+      "trial_id": "NCT02178098",
+      "importance": 0.86,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7258535348830849,
+        "Frozen MPNet + ridge": 0.711950078189233,
+        "Fine-tuned MPNet": 0.7175432443618774
+      }
+    },
+    {
+      "criterion_id": "criterion-d0efc0beaa543d61",
+      "trial_id": "NCT02178098",
+      "importance": 0.78,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7086374350059242,
+        "Frozen MPNet + ridge": 0.7283055000928972,
+        "Fine-tuned MPNet": 0.7826950550079346
+      }
+    },
+    {
+      "criterion_id": "criterion-d994441131940f92",
+      "trial_id": "NCT02178098",
+      "importance": 0.86,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7224500806891343,
+        "Frozen MPNet + ridge": 0.7159302197902437,
+        "Fine-tuned MPNet": 0.7444698810577393
+      }
+    },
+    {
+      "criterion_id": "criterion-fa5dc12d467b0221",
+      "trial_id": "NCT02178098",
+      "importance": 0.82,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.730301378574434,
+        "Frozen MPNet + ridge": 0.713591251499219,
+        "Fine-tuned MPNet": 0.843442440032959
+      }
+    },
+    {
+      "criterion_id": "criterion-0f66518007a65a177989",
+      "trial_id": "NCT02594111",
+      "importance": 0.82,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.6974551927371162,
+        "Frozen MPNet + ridge": 0.7351030919047657,
+        "Fine-tuned MPNet": 0.7742711305618286
+      }
+    },
+    {
+      "criterion_id": "criterion-1a926a6e10c71319",
+      "trial_id": "NCT02594111",
+      "importance": 0.9,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7370552202687145,
+        "Frozen MPNet + ridge": 0.7572888935681249,
+        "Fine-tuned MPNet": 0.8867260217666626
+      }
+    },
+    {
+      "criterion_id": "criterion-3921cbb0bbc2bdf9",
+      "trial_id": "NCT02594111",
+      "importance": 0.63,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7334277877779835,
+        "Frozen MPNet + ridge": 0.7606029444251166,
+        "Fine-tuned MPNet": 0.8152488470077515
+      }
+    },
+    {
+      "criterion_id": "criterion-3ca6f7ba29e8f3b9",
+      "trial_id": "NCT02594111",
+      "importance": 0.7,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.725514529105803,
+        "Frozen MPNet + ridge": 0.7300838437687802,
+        "Fine-tuned MPNet": 0.7536773085594177
+      }
+    },
+    {
+      "criterion_id": "criterion-466b151c2887b0e1623f",
+      "trial_id": "NCT02594111",
+      "importance": 0.68,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7302426279781719,
+        "Frozen MPNet + ridge": 0.7424460823543283,
+        "Fine-tuned MPNet": 0.8163892030715942
+      }
+    },
+    {
+      "criterion_id": "criterion-5b0d99a4110c4561b391",
+      "trial_id": "NCT02594111",
+      "importance": 0.66,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7304367665739349,
+        "Frozen MPNet + ridge": 0.7361872804902595,
+        "Fine-tuned MPNet": 0.797001838684082
+      }
+    },
+    {
+      "criterion_id": "criterion-5c26ac730a0967d3ac35",
+      "trial_id": "NCT02594111",
+      "importance": 0.82,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.6975027791414482,
+        "Frozen MPNet + ridge": 0.7387533830741351,
+        "Fine-tuned MPNet": 0.7799109816551208
+      }
+    },
+    {
+      "criterion_id": "criterion-5f85177be2d1669e",
+      "trial_id": "NCT02594111",
+      "importance": 0.48,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7032276982772282,
+        "Frozen MPNet + ridge": 0.691247486530444,
+        "Fine-tuned MPNet": 0.49338263273239136
+      }
+    },
+    {
+      "criterion_id": "criterion-8bcf612b3a853c10",
+      "trial_id": "NCT02594111",
+      "importance": 0.69,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7567006122810147,
+        "Frozen MPNet + ridge": 0.7474540999073984,
+        "Fine-tuned MPNet": 0.7533347010612488
+      }
+    },
+    {
+      "criterion_id": "criterion-9fea69dad15a49f8",
+      "trial_id": "NCT02594111",
+      "importance": 0.95,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7789827211590977,
+        "Frozen MPNet + ridge": 0.7775007311404437,
+        "Fine-tuned MPNet": 0.8062354922294617
+      }
+    },
+    {
+      "criterion_id": "criterion-a0cbea7e156c03382382",
+      "trial_id": "NCT02594111",
+      "importance": 0.81,
+      "exact_source_eligible": false,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7401211981442541,
+        "Frozen MPNet + ridge": 0.7314388194249892,
+        "Fine-tuned MPNet": 0.8137022852897644
+      }
+    },
+    {
+      "criterion_id": "criterion-abc400af1f45cd19",
+      "trial_id": "NCT02594111",
+      "importance": 0.78,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7242605915497428,
+        "Frozen MPNet + ridge": 0.7442207853037864,
+        "Fine-tuned MPNet": 0.8294752240180969
+      }
+    },
+    {
+      "criterion_id": "criterion-b017ae563197403c2bf0",
+      "trial_id": "NCT02594111",
+      "importance": 0.81,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7373897655450228,
+        "Frozen MPNet + ridge": 0.7270916943808378,
+        "Fine-tuned MPNet": 0.8198539018630981
+      }
+    },
+    {
+      "criterion_id": "criterion-e8cbec945573a761",
+      "trial_id": "NCT02594111",
+      "importance": 0.7,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7069042368629267,
+        "Frozen MPNet + ridge": 0.702420598545454,
+        "Fine-tuned MPNet": 0.72811359167099
+      }
+    },
+    {
+      "criterion_id": "criterion-0f4d3a80b4bc224886dc",
+      "trial_id": "NCT02672098",
+      "importance": 0.82,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.8017158583573694,
+        "Frozen MPNet + ridge": 0.7317959030562399,
+        "Fine-tuned MPNet": 0.7762341499328613
+      }
+    },
+    {
+      "criterion_id": "criterion-401ef5be004e9d36",
+      "trial_id": "NCT02672098",
+      "importance": 0.82,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7813471929100513,
+        "Frozen MPNet + ridge": 0.6933843532943669,
+        "Fine-tuned MPNet": 0.8801695108413696
+      }
+    },
+    {
+      "criterion_id": "criterion-4bd9a0969c44d7b1",
+      "trial_id": "NCT02672098",
+      "importance": 0.94,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7569180745535162,
+        "Frozen MPNet + ridge": 0.6708126762083189,
+        "Fine-tuned MPNet": 0.8305953741073608
+      }
+    },
+    {
+      "criterion_id": "criterion-5e39f623513b4380",
+      "trial_id": "NCT02672098",
+      "importance": 0.73,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7738189624804956,
+        "Frozen MPNet + ridge": 0.6086360341176498,
+        "Fine-tuned MPNet": 0.5566271543502808
+      }
+    },
+    {
+      "criterion_id": "criterion-671d1e2fe4af234a",
+      "trial_id": "NCT02672098",
+      "importance": 0.76,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.8009102658996049,
+        "Frozen MPNet + ridge": 0.6897430344907304,
+        "Fine-tuned MPNet": 0.6770006418228149
+      }
+    },
+    {
+      "criterion_id": "criterion-6ec533e47197a8448236",
+      "trial_id": "NCT02672098",
+      "importance": 0.97,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7827324781198948,
+        "Frozen MPNet + ridge": 0.7393283649650726,
+        "Fine-tuned MPNet": 0.8827780485153198
+      }
+    },
+    {
+      "criterion_id": "criterion-6f1be94e2ed7f61e",
+      "trial_id": "NCT02672098",
+      "importance": 0.73,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7705761564559365,
+        "Frozen MPNet + ridge": 0.7077684596121402,
+        "Fine-tuned MPNet": 0.7388866543769836
+      }
+    },
+    {
+      "criterion_id": "criterion-78ecc5b395b938f4",
+      "trial_id": "NCT02672098",
+      "importance": 0.87,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7997714389160475,
+        "Frozen MPNet + ridge": 0.6889461382682388,
+        "Fine-tuned MPNet": 0.7501204013824463
+      }
+    },
+    {
+      "criterion_id": "criterion-8429f87fe1a3b168",
+      "trial_id": "NCT02672098",
+      "importance": 0.81,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.8007485264586213,
+        "Frozen MPNet + ridge": 0.6947360688660326,
+        "Fine-tuned MPNet": 0.8319653272628784
+      }
+    },
+    {
+      "criterion_id": "criterion-9d24f41d709be35e",
+      "trial_id": "NCT02672098",
+      "importance": 0.89,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7847006696170428,
+        "Frozen MPNet + ridge": 0.7309414332797722,
+        "Fine-tuned MPNet": 0.8647353053092957
+      }
+    },
+    {
+      "criterion_id": "criterion-b178653dbcb7eda0",
+      "trial_id": "NCT02672098",
+      "importance": 0.78,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.798951304261055,
+        "Frozen MPNet + ridge": 0.7014337289088257,
+        "Fine-tuned MPNet": 0.7657121419906616
+      }
+    },
+    {
+      "criterion_id": "criterion-d005b4201bba522c",
+      "trial_id": "NCT02672098",
+      "importance": 0.61,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7647820348658653,
+        "Frozen MPNet + ridge": 0.6264805059904182,
+        "Fine-tuned MPNet": 0.5942890644073486
+      }
+    },
+    {
+      "criterion_id": "criterion-d0b4e502413a4ed7",
+      "trial_id": "NCT02672098",
+      "importance": 0.91,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7761235854275093,
+        "Frozen MPNet + ridge": 0.7039269173756192,
+        "Fine-tuned MPNet": 0.764642059803009
+      }
+    },
+    {
+      "criterion_id": "criterion-dc1bf3bc450273bf",
+      "trial_id": "NCT02672098",
+      "importance": 0.89,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7848032765688724,
+        "Frozen MPNet + ridge": 0.7355245984867798,
+        "Fine-tuned MPNet": 0.8635841608047485
+      }
+    },
+    {
+      "criterion_id": "criterion-e4299af92a50b771cf05",
+      "trial_id": "NCT02672098",
+      "importance": 0.6,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.743604383947817,
+        "Frozen MPNet + ridge": 0.7084485912531523,
+        "Fine-tuned MPNet": 0.6478525996208191
+      }
+    },
+    {
+      "criterion_id": "criterion-fdf885f8006d19b0",
+      "trial_id": "NCT02672098",
+      "importance": 0.8,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7665842808259964,
+        "Frozen MPNet + ridge": 0.7009506636008254,
+        "Fine-tuned MPNet": 0.7001171112060547
+      }
+    },
+    {
+      "criterion_id": "criterion-0895b22a1285fd01",
+      "trial_id": "NCT02760199",
+      "importance": 0.74,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.659841395551614,
+        "Frozen MPNet + ridge": 0.7548925529082667,
+        "Fine-tuned MPNet": 0.7704067826271057
+      }
+    },
+    {
+      "criterion_id": "criterion-08fd3f98d24c10df",
+      "trial_id": "NCT02760199",
+      "importance": 0.66,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.6351321257544371,
+        "Frozen MPNet + ridge": 0.7531695402428271,
+        "Fine-tuned MPNet": 0.6954894065856934
+      }
+    },
+    {
+      "criterion_id": "criterion-1956a5e9c78e5e6d",
+      "trial_id": "NCT02760199",
+      "importance": 0.98,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.6709783562949485,
+        "Frozen MPNet + ridge": 0.8677276800976738,
+        "Fine-tuned MPNet": 0.9453040957450867
+      }
+    },
+    {
+      "criterion_id": "criterion-34b35ae4c78323ba13f2",
+      "trial_id": "NCT02760199",
+      "importance": 0.57,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.6179128492665262,
+        "Frozen MPNet + ridge": 0.6393799164935963,
+        "Fine-tuned MPNet": 0.5746132731437683
+      }
+    },
+    {
+      "criterion_id": "criterion-513556727887b973",
+      "trial_id": "NCT02760199",
+      "importance": 0.58,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.6034587354126986,
+        "Frozen MPNet + ridge": 0.6653094757493572,
+        "Fine-tuned MPNet": 0.6587883234024048
+      }
+    },
+    {
+      "criterion_id": "criterion-53aecec96e7560c7",
+      "trial_id": "NCT02760199",
+      "importance": 0.81,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.6363072635202316,
+        "Frozen MPNet + ridge": 0.7664674723841028,
+        "Fine-tuned MPNet": 0.8664875626564026
+      }
+    },
+    {
+      "criterion_id": "criterion-5c483c6c84795736",
+      "trial_id": "NCT02760199",
+      "importance": 0.62,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.6443411945056551,
+        "Frozen MPNet + ridge": 0.7198756467495055,
+        "Fine-tuned MPNet": 0.49194103479385376
+      }
+    },
+    {
+      "criterion_id": "criterion-64ede9131e5c48be-a",
+      "trial_id": "NCT02760199",
+      "importance": 0.62,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.6147061034224635,
+        "Frozen MPNet + ridge": 0.6682442737489475,
+        "Fine-tuned MPNet": 0.5874127745628357
+      }
+    },
+    {
+      "criterion_id": "criterion-64ede9131e5c48be-b",
+      "trial_id": "NCT02760199",
+      "importance": 0.62,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.6105546872286638,
+        "Frozen MPNet + ridge": 0.6439392417706733,
+        "Fine-tuned MPNet": 0.5698302388191223
+      }
+    },
+    {
+      "criterion_id": "criterion-64ede9131e5c48be-c",
+      "trial_id": "NCT02760199",
+      "importance": 0.62,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.6132143783417114,
+        "Frozen MPNet + ridge": 0.6772834082716007,
+        "Fine-tuned MPNet": 0.6116443276405334
+      }
+    },
+    {
+      "criterion_id": "criterion-64ede9131e5c48be-d",
+      "trial_id": "NCT02760199",
+      "importance": 0.62,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.6125459089962759,
+        "Frozen MPNet + ridge": 0.6595578356066656,
+        "Fine-tuned MPNet": 0.5775788426399231
+      }
+    },
+    {
+      "criterion_id": "criterion-64ede9131e5c48be-e",
+      "trial_id": "NCT02760199",
+      "importance": 0.62,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.6143374376079096,
+        "Frozen MPNet + ridge": 0.6514661465064999,
+        "Fine-tuned MPNet": 0.5334344506263733
+      }
+    },
+    {
+      "criterion_id": "criterion-82b8b4024fa77cf2",
+      "trial_id": "NCT02760199",
+      "importance": 0.78,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.6514430494663939,
+        "Frozen MPNet + ridge": 0.7248372671058414,
+        "Fine-tuned MPNet": 0.8092096447944641
+      }
+    },
+    {
+      "criterion_id": "criterion-954e05b4afe0166e",
+      "trial_id": "NCT02760199",
+      "importance": 0.67,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.6021672127746159,
+        "Frozen MPNet + ridge": 0.7082413337165577,
+        "Fine-tuned MPNet": 0.653074324131012
+      }
+    },
+    {
+      "criterion_id": "criterion-a1c4f6f21b03c469",
+      "trial_id": "NCT02760199",
+      "importance": 0.84,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7027981719153132,
+        "Frozen MPNet + ridge": 0.7831288781556578,
+        "Fine-tuned MPNet": 0.7800751328468323
+      }
+    },
+    {
+      "criterion_id": "criterion-a7022bf6ac4c7e58-a",
+      "trial_id": "NCT02760199",
+      "importance": 0.83,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.6993274277414777,
+        "Frozen MPNet + ridge": 0.7144686156926782,
+        "Fine-tuned MPNet": 0.8313949704170227
+      }
+    },
+    {
+      "criterion_id": "criterion-a7022bf6ac4c7e58-b",
+      "trial_id": "NCT02760199",
+      "importance": 0.73,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.6831718827319803,
+        "Frozen MPNet + ridge": 0.6960966851280384,
+        "Fine-tuned MPNet": 0.765577495098114
+      }
+    },
+    {
+      "criterion_id": "criterion-a7022bf6ac4c7e58-c",
+      "trial_id": "NCT02760199",
+      "importance": 0.79,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.6911449317564902,
+        "Frozen MPNet + ridge": 0.7461278113143738,
+        "Fine-tuned MPNet": 0.822576105594635
+      }
+    },
+    {
+      "criterion_id": "criterion-a7022bf6ac4c7e58-d",
+      "trial_id": "NCT02760199",
+      "importance": 0.7,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.6759691832282295,
+        "Frozen MPNet + ridge": 0.7071348690054122,
+        "Fine-tuned MPNet": 0.743192732334137
+      }
+    },
+    {
+      "criterion_id": "criterion-b2d9588d07ec09cb",
+      "trial_id": "NCT02760199",
+      "importance": 0.94,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.6980203446627691,
+        "Frozen MPNet + ridge": 0.7834678729854516,
+        "Fine-tuned MPNet": 0.6641170382499695
+      }
+    },
+    {
+      "criterion_id": "criterion-d18f4084d7e2d704",
+      "trial_id": "NCT02760199",
+      "importance": 0.63,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.6704202918896945,
+        "Frozen MPNet + ridge": 0.7389736016611432,
+        "Fine-tuned MPNet": 0.6524618268013
+      }
+    },
+    {
+      "criterion_id": "criterion-d961e68ecb8ca91e",
+      "trial_id": "NCT02760199",
+      "importance": 0.74,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.6621069856366797,
+        "Frozen MPNet + ridge": 0.7430042665803941,
+        "Fine-tuned MPNet": 0.7922219038009644
+      }
+    },
+    {
+      "criterion_id": "criterion-e31b799b464cd3c5",
+      "trial_id": "NCT02760199",
+      "importance": 0.82,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.5523426568484766,
+        "Frozen MPNet + ridge": 0.7767878384728687,
+        "Fine-tuned MPNet": 0.6159855127334595
+      }
+    },
+    {
+      "criterion_id": "criterion-e6a67bfe573a5bf6",
+      "trial_id": "NCT02760199",
+      "importance": 0.74,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.6608365964579801,
+        "Frozen MPNet + ridge": 0.7630641160272298,
+        "Fine-tuned MPNet": 0.7985633611679077
+      }
+    },
+    {
+      "criterion_id": "criterion-fc3dce0a25b62a4da0a6",
+      "trial_id": "NCT02760199",
+      "importance": 0.6,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.6017757714074983,
+        "Frozen MPNet + ridge": 0.662662004374687,
+        "Fine-tuned MPNet": 0.6171713471412659
+      }
+    },
+    {
+      "criterion_id": "criterion-05b706319780dbf6",
+      "trial_id": "NCT02964949",
+      "importance": 0.78,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.6949601844081041,
+        "Frozen MPNet + ridge": 0.6955065498012357,
+        "Fine-tuned MPNet": 0.7060626745223999
+      }
+    },
+    {
+      "criterion_id": "criterion-0b30f11d6f15e311",
+      "trial_id": "NCT02964949",
+      "importance": 0.63,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7043758148349426,
+        "Frozen MPNet + ridge": 0.6875919084228025,
+        "Fine-tuned MPNet": 0.6706786751747131
+      }
+    },
+    {
+      "criterion_id": "criterion-723f0d7da9aaba7a",
+      "trial_id": "NCT02964949",
+      "importance": 0.84,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7721644209429323,
+        "Frozen MPNet + ridge": 0.7387123348225706,
+        "Fine-tuned MPNet": 0.846690833568573
+      }
+    },
+    {
+      "criterion_id": "criterion-ac7db5747ab0cd44",
+      "trial_id": "NCT02964949",
+      "importance": 0.72,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7101473246610144,
+        "Frozen MPNet + ridge": 0.6596277110082557,
+        "Fine-tuned MPNet": 0.5592090487480164
+      }
+    },
+    {
+      "criterion_id": "criterion-cae90608b09c9782",
+      "trial_id": "NCT02964949",
+      "importance": 0.9,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7345532226362514,
+        "Frozen MPNet + ridge": 0.6675296583460248,
+        "Fine-tuned MPNet": 0.7178601026535034
+      }
+    },
+    {
+      "criterion_id": "criterion-06707264b266dc6c",
+      "trial_id": "NCT03875781",
+      "importance": 0.32,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.708518549958775,
+        "Frozen MPNet + ridge": 0.7028411003569349,
+        "Fine-tuned MPNet": 0.665222704410553
+      }
+    },
+    {
+      "criterion_id": "criterion-07067b904fe8eab9",
+      "trial_id": "NCT03875781",
+      "importance": 0.91,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7541502488380586,
+        "Frozen MPNet + ridge": 0.7800123393383073,
+        "Fine-tuned MPNet": 0.7930235862731934
+      }
+    },
+    {
+      "criterion_id": "criterion-077b3ce9f1c762bf",
+      "trial_id": "NCT03875781",
+      "importance": 0.78,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7278120074044863,
+        "Frozen MPNet + ridge": 0.7895562127690412,
+        "Fine-tuned MPNet": 0.8900498151779175
+      }
+    },
+    {
+      "criterion_id": "criterion-07b07896a79e1c708df0",
+      "trial_id": "NCT03875781",
+      "importance": 0.7,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7514672640487794,
+        "Frozen MPNet + ridge": 0.7723617758045535,
+        "Fine-tuned MPNet": 0.7287299633026123
+      }
+    },
+    {
+      "criterion_id": "criterion-1940bb660488ea82",
+      "trial_id": "NCT03875781",
+      "importance": 0.74,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7573041460139496,
+        "Frozen MPNet + ridge": 0.7658302600019757,
+        "Fine-tuned MPNet": 0.8752574920654297
+      }
+    },
+    {
+      "criterion_id": "criterion-1b1dc7166dc28e54",
+      "trial_id": "NCT03875781",
+      "importance": 0.48,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.722341860504565,
+        "Frozen MPNet + ridge": 0.7698307473419299,
+        "Fine-tuned MPNet": 0.7929267287254333
+      }
+    },
+    {
+      "criterion_id": "criterion-1d35525596da8624be53",
+      "trial_id": "NCT03875781",
+      "importance": 0.92,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7582422610544178,
+        "Frozen MPNet + ridge": 0.8318249503695877,
+        "Fine-tuned MPNet": 0.8520220518112183
+      }
+    },
+    {
+      "criterion_id": "criterion-1ff7516b10798f00",
+      "trial_id": "NCT03875781",
+      "importance": 0.86,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7385799648491791,
+        "Frozen MPNet + ridge": 0.7703001371463989,
+        "Fine-tuned MPNet": 0.896970808506012
+      }
+    },
+    {
+      "criterion_id": "criterion-25100c5c59caeb0c",
+      "trial_id": "NCT03875781",
+      "importance": 0.58,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7190230324079154,
+        "Frozen MPNet + ridge": 0.7409255565521486,
+        "Fine-tuned MPNet": 0.6956527233123779
+      }
+    },
+    {
+      "criterion_id": "criterion-2ee9446889180e6e",
+      "trial_id": "NCT03875781",
+      "importance": 0.6,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7411821695621749,
+        "Frozen MPNet + ridge": 0.7561572220668724,
+        "Fine-tuned MPNet": 0.8300470113754272
+      }
+    },
+    {
+      "criterion_id": "criterion-30af04d478961121",
+      "trial_id": "NCT03875781",
+      "importance": 0.91,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7535474523056871,
+        "Frozen MPNet + ridge": 0.8086449496995766,
+        "Fine-tuned MPNet": 0.9049844741821289
+      }
+    },
+    {
+      "criterion_id": "criterion-35459d9b22744b0e",
+      "trial_id": "NCT03875781",
+      "importance": 0.77,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7349777992155908,
+        "Frozen MPNet + ridge": 0.7606297095793408,
+        "Fine-tuned MPNet": 0.7820003032684326
+      }
+    },
+    {
+      "criterion_id": "criterion-36561717895c437b",
+      "trial_id": "NCT03875781",
+      "importance": 0.63,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7646413246692559,
+        "Frozen MPNet + ridge": 0.7831592573956359,
+        "Fine-tuned MPNet": 0.851254403591156
+      }
+    },
+    {
+      "criterion_id": "criterion-3cfd1590996645a8",
+      "trial_id": "NCT03875781",
+      "importance": 0.57,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7278896357353626,
+        "Frozen MPNet + ridge": 0.7384037625153383,
+        "Fine-tuned MPNet": 0.8293650150299072
+      }
+    },
+    {
+      "criterion_id": "criterion-4c78ea76b7e535a7",
+      "trial_id": "NCT03875781",
+      "importance": 0.2,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.6823999488177633,
+        "Frozen MPNet + ridge": 0.7480976519204035,
+        "Fine-tuned MPNet": 0.5562373995780945
+      }
+    },
+    {
+      "criterion_id": "criterion-5cef187b0173b776",
+      "trial_id": "NCT03875781",
+      "importance": 0.85,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7977390029905829,
+        "Frozen MPNet + ridge": 0.7579853785062328,
+        "Fine-tuned MPNet": 0.7996923327445984
+      }
+    },
+    {
+      "criterion_id": "criterion-5f050a834fae8bfc",
+      "trial_id": "NCT03875781",
+      "importance": 0.6,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.6776894258977572,
+        "Frozen MPNet + ridge": 0.754584696367698,
+        "Fine-tuned MPNet": 0.7298651933670044
+      }
+    },
+    {
+      "criterion_id": "criterion-660f70bb2546307361d7",
+      "trial_id": "NCT03875781",
+      "importance": 0.91,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7535559191895483,
+        "Frozen MPNet + ridge": 0.8734072645503718,
+        "Fine-tuned MPNet": 0.9088214039802551
+      }
+    },
+    {
+      "criterion_id": "criterion-6c2adc24d99c6dce",
+      "trial_id": "NCT03875781",
+      "importance": 0.86,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7605473740181073,
+        "Frozen MPNet + ridge": 0.7526561199239691,
+        "Fine-tuned MPNet": 0.8360517621040344
+      }
+    },
+    {
+      "criterion_id": "criterion-6d6d2e265172b686",
+      "trial_id": "NCT03875781",
+      "importance": 0.96,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7699156605055231,
+        "Frozen MPNet + ridge": 0.8111286815277241,
+        "Fine-tuned MPNet": 0.8264880180358887
+      }
+    },
+    {
+      "criterion_id": "criterion-72557c36e12afdc2",
+      "trial_id": "NCT03875781",
+      "importance": 0.56,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7424314348667875,
+        "Frozen MPNet + ridge": 0.7609418250616604,
+        "Fine-tuned MPNet": 0.8477712273597717
+      }
+    },
+    {
+      "criterion_id": "criterion-73df10e23ce61750",
+      "trial_id": "NCT03875781",
+      "importance": 0.9,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7607231877466583,
+        "Frozen MPNet + ridge": 0.7610149407605692,
+        "Fine-tuned MPNet": 0.8582248687744141
+      }
+    },
+    {
+      "criterion_id": "criterion-7fd4148457bdcd19",
+      "trial_id": "NCT03875781",
+      "importance": 0.67,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7599818984189332,
+        "Frozen MPNet + ridge": 0.7302670907339724,
+        "Fine-tuned MPNet": 0.800852358341217
+      }
+    },
+    {
+      "criterion_id": "criterion-818f72c898e2bc95",
+      "trial_id": "NCT03875781",
+      "importance": 0.79,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7517116588559911,
+        "Frozen MPNet + ridge": 0.7213360920545254,
+        "Fine-tuned MPNet": 0.8668683767318726
+      }
+    },
+    {
+      "criterion_id": "criterion-8594ffd5583dd627",
+      "trial_id": "NCT03875781",
+      "importance": 0.82,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7373158258942293,
+        "Frozen MPNet + ridge": 0.7678121441260908,
+        "Fine-tuned MPNet": 0.8755766153335571
+      }
+    },
+    {
+      "criterion_id": "criterion-9a35a796c991199d786f",
+      "trial_id": "NCT03875781",
+      "importance": 0.86,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7571031988638854,
+        "Frozen MPNet + ridge": 0.8369542917614221,
+        "Fine-tuned MPNet": 0.823323130607605
+      }
+    },
+    {
+      "criterion_id": "criterion-9ac459b89e7f215b",
+      "trial_id": "NCT03875781",
+      "importance": 0.92,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7591807379078922,
+        "Frozen MPNet + ridge": 0.774643001980396,
+        "Fine-tuned MPNet": 0.8576406240463257
+      }
+    },
+    {
+      "criterion_id": "criterion-9c75e752676c8096",
+      "trial_id": "NCT03875781",
+      "importance": 0.55,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.6857475754514152,
+        "Frozen MPNet + ridge": 0.6975288918612655,
+        "Fine-tuned MPNet": 0.7715135216712952
+      }
+    },
+    {
+      "criterion_id": "criterion-a4798ed512defb4ed1b4",
+      "trial_id": "NCT03875781",
+      "importance": 0.98,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7784237282738976,
+        "Frozen MPNet + ridge": 0.8471944608603195,
+        "Fine-tuned MPNet": 0.9290890097618103
+      }
+    },
+    {
+      "criterion_id": "criterion-aa6c1a11034fd81e",
+      "trial_id": "NCT03875781",
+      "importance": 0.91,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7599968541008012,
+        "Frozen MPNet + ridge": 0.7956232243591687,
+        "Fine-tuned MPNet": 0.8594735264778137
+      }
+    },
+    {
+      "criterion_id": "criterion-b0359b437f567ee7",
+      "trial_id": "NCT03875781",
+      "importance": 0.6,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7065235870862798,
+        "Frozen MPNet + ridge": 0.7434829089894752,
+        "Fine-tuned MPNet": 0.7680928707122803
+      }
+    },
+    {
+      "criterion_id": "criterion-b864ef4c8c090cd2d6e3",
+      "trial_id": "NCT03875781",
+      "importance": 0.69,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7586816457404637,
+        "Frozen MPNet + ridge": 0.7846548695706539,
+        "Fine-tuned MPNet": 0.8400614261627197
+      }
+    },
+    {
+      "criterion_id": "criterion-c945fe651cc9a9db",
+      "trial_id": "NCT03875781",
+      "importance": 0.9,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7568961605010682,
+        "Frozen MPNet + ridge": 0.8055911056678638,
+        "Fine-tuned MPNet": 0.8702271580696106
+      }
+    },
+    {
+      "criterion_id": "criterion-d57d707c1526331e",
+      "trial_id": "NCT03875781",
+      "importance": 0.85,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7607231877466583,
+        "Frozen MPNet + ridge": 0.7577456866493714,
+        "Fine-tuned MPNet": 0.8315272927284241
+      }
+    },
+    {
+      "criterion_id": "criterion-d97c0b57b961d0db",
+      "trial_id": "NCT03875781",
+      "importance": 0.8,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.728992379729217,
+        "Frozen MPNet + ridge": 0.7138130098286687,
+        "Fine-tuned MPNet": 0.7931155562400818
+      }
+    },
+    {
+      "criterion_id": "criterion-e332f59de7d0c817",
+      "trial_id": "NCT03875781",
+      "importance": 0.94,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7535781498277895,
+        "Frozen MPNet + ridge": 0.8108327636860454,
+        "Fine-tuned MPNet": 0.8795430064201355
+      }
+    },
+    {
+      "criterion_id": "criterion-f1e65f27d32902f3",
+      "trial_id": "NCT03875781",
+      "importance": 0.91,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7595113897339527,
+        "Frozen MPNet + ridge": 0.8023842344988681,
+        "Fine-tuned MPNet": 0.8343655467033386
+      }
+    },
+    {
+      "criterion_id": "criterion-f5dbf01b9e78b71e",
+      "trial_id": "NCT03875781",
+      "importance": 0.82,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7324817620104508,
+        "Frozen MPNet + ridge": 0.7734150501734036,
+        "Fine-tuned MPNet": 0.8562026023864746
+      }
+    },
+    {
+      "criterion_id": "criterion-f7cf3b1e69b339cd",
+      "trial_id": "NCT03875781",
+      "importance": 0.85,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7376263996558038,
+        "Frozen MPNet + ridge": 0.7435790305076768,
+        "Fine-tuned MPNet": 0.8402557969093323
+      }
+    },
+    {
+      "criterion_id": "criterion-f84ced5ff622a354",
+      "trial_id": "NCT03875781",
+      "importance": 0.83,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7431955791048239,
+        "Frozen MPNet + ridge": 0.7750437330660043,
+        "Fine-tuned MPNet": 0.8950697183609009
+      }
+    },
+    {
+      "criterion_id": "criterion-f96c6d2b57056b33",
+      "trial_id": "NCT03875781",
+      "importance": 0.67,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7313215774678876,
+        "Frozen MPNet + ridge": 0.7230159357013147,
+        "Fine-tuned MPNet": 0.8071439862251282
+      }
+    },
+    {
+      "criterion_id": "criterion-fd1ba46e5a8f238c",
+      "trial_id": "NCT03875781",
+      "importance": 0.82,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7524275813639556,
+        "Frozen MPNet + ridge": 0.780142403941934,
+        "Fine-tuned MPNet": 0.8807688355445862
+      }
+    },
+    {
+      "criterion_id": "criterion-09f0e8fbc1d3f538",
+      "trial_id": "NCT04062565",
+      "importance": 0.6,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.678453188129972,
+        "Frozen MPNet + ridge": 0.7242126855389807,
+        "Fine-tuned MPNet": 0.6806647181510925
+      }
+    },
+    {
+      "criterion_id": "criterion-144f68ca500592d5",
+      "trial_id": "NCT04062565",
+      "importance": 0.93,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.8085418829893876,
+        "Frozen MPNet + ridge": 0.8126069881558275,
+        "Fine-tuned MPNet": 0.8330696225166321
+      }
+    },
+    {
+      "criterion_id": "criterion-2056f6ebb9549b6d",
+      "trial_id": "NCT04062565",
+      "importance": 0.82,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.6844009955999389,
+        "Frozen MPNet + ridge": 0.7768999173611991,
+        "Fine-tuned MPNet": 0.859631359577179
+      }
+    },
+    {
+      "criterion_id": "criterion-2b73a95e14f2b8bd",
+      "trial_id": "NCT04062565",
+      "importance": 0.98,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.8518872004571858,
+        "Frozen MPNet + ridge": 0.8489544020429458,
+        "Fine-tuned MPNet": 0.8833465576171875
+      }
+    },
+    {
+      "criterion_id": "criterion-3211f149d136df84",
+      "trial_id": "NCT04062565",
+      "importance": 0.82,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.8479021303384018,
+        "Frozen MPNet + ridge": 0.8371726252705777,
+        "Fine-tuned MPNet": 0.8354905843734741
+      }
+    },
+    {
+      "criterion_id": "criterion-344047f0f39afbfa7deb",
+      "trial_id": "NCT04062565",
+      "importance": 0.9,
+      "exact_source_eligible": false,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7847148391242567,
+        "Frozen MPNet + ridge": 0.8487999512061933,
+        "Fine-tuned MPNet": 0.8568281531333923
+      }
+    },
+    {
+      "criterion_id": "criterion-461ee9597063aff7",
+      "trial_id": "NCT04062565",
+      "importance": 0.64,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7730874637577495,
+        "Frozen MPNet + ridge": 0.8315186883789938,
+        "Fine-tuned MPNet": 0.7885770201683044
+      }
+    },
+    {
+      "criterion_id": "criterion-46b90633ef4ffb7a",
+      "trial_id": "NCT04062565",
+      "importance": 0.84,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.8113291253274202,
+        "Frozen MPNet + ridge": 0.7877996645828395,
+        "Fine-tuned MPNet": 0.6595158576965332
+      }
+    },
+    {
+      "criterion_id": "criterion-4951e9389bcfa1d8",
+      "trial_id": "NCT04062565",
+      "importance": 0.67,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.738119604733326,
+        "Frozen MPNet + ridge": 0.7672175210556372,
+        "Fine-tuned MPNet": 0.7218406200408936
+      }
+    },
+    {
+      "criterion_id": "criterion-4cab27f5bf3e0668",
+      "trial_id": "NCT04062565",
+      "importance": 0.95,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.8703315992200781,
+        "Frozen MPNet + ridge": 0.8613361460307688,
+        "Fine-tuned MPNet": 0.8712061643600464
+      }
+    },
+    {
+      "criterion_id": "criterion-4e7b3774eb57d60d",
+      "trial_id": "NCT04062565",
+      "importance": 0.88,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.8186337682654399,
+        "Frozen MPNet + ridge": 0.8326448558963773,
+        "Fine-tuned MPNet": 0.8299813270568848
+      }
+    },
+    {
+      "criterion_id": "criterion-4f8fd81b78e40913e66c",
+      "trial_id": "NCT04062565",
+      "importance": 0.86,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.6878329435428001,
+        "Frozen MPNet + ridge": 0.8296382964183797,
+        "Fine-tuned MPNet": 0.8156746029853821
+      }
+    },
+    {
+      "criterion_id": "criterion-526999821ea9f973ca90",
+      "trial_id": "NCT04062565",
+      "importance": 0.86,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.8566631404682059,
+        "Frozen MPNet + ridge": 0.8948608203832222,
+        "Fine-tuned MPNet": 0.9117374420166016
+      }
+    },
+    {
+      "criterion_id": "criterion-52f29e3249c9fe4b70b3",
+      "trial_id": "NCT04062565",
+      "importance": 0.79,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7792246160485904,
+        "Frozen MPNet + ridge": 0.8347963126679231,
+        "Fine-tuned MPNet": 0.8215956091880798
+      }
+    },
+    {
+      "criterion_id": "criterion-5ba35ef2e45952d02489",
+      "trial_id": "NCT04062565",
+      "importance": 0.86,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.8647113201799944,
+        "Frozen MPNet + ridge": 0.873279372741141,
+        "Fine-tuned MPNet": 0.8785755038261414
+      }
+    },
+    {
+      "criterion_id": "criterion-6cd656821419b78e",
+      "trial_id": "NCT04062565",
+      "importance": 0.96,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.8269520179762873,
+        "Frozen MPNet + ridge": 0.8779587216069107,
+        "Fine-tuned MPNet": 0.8614445328712463
+      }
+    },
+    {
+      "criterion_id": "criterion-71a686d090081b0e",
+      "trial_id": "NCT04062565",
+      "importance": 0.91,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.673263506863744,
+        "Frozen MPNet + ridge": 0.8381988686964104,
+        "Fine-tuned MPNet": 0.751259446144104
+      }
+    },
+    {
+      "criterion_id": "criterion-758d82bd4f734816f549",
+      "trial_id": "NCT04062565",
+      "importance": 0.84,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.692357829400501,
+        "Frozen MPNet + ridge": 0.8245148386647442,
+        "Fine-tuned MPNet": 0.9201468229293823
+      }
+    },
+    {
+      "criterion_id": "criterion-7952807dd062e655",
+      "trial_id": "NCT04062565",
+      "importance": 0.8,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.681245266323958,
+        "Frozen MPNet + ridge": 0.8166393272059708,
+        "Fine-tuned MPNet": 0.7837309837341309
+      }
+    },
+    {
+      "criterion_id": "criterion-7c6175eeb3fa9594",
+      "trial_id": "NCT04062565",
+      "importance": 0.95,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.8231829957213207,
+        "Frozen MPNet + ridge": 0.8442184264182669,
+        "Fine-tuned MPNet": 0.8520017266273499
+      }
+    },
+    {
+      "criterion_id": "criterion-7ff1287e0fc15734",
+      "trial_id": "NCT04062565",
+      "importance": 0.88,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.8112459849626322,
+        "Frozen MPNet + ridge": 0.8265405502767308,
+        "Fine-tuned MPNet": 0.820350706577301
+      }
+    },
+    {
+      "criterion_id": "criterion-82535181ed2d80c7",
+      "trial_id": "NCT04062565",
+      "importance": 0.91,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.8676121804114063,
+        "Frozen MPNet + ridge": 0.7981773086488375,
+        "Fine-tuned MPNet": 0.8497883081436157
+      }
+    },
+    {
+      "criterion_id": "criterion-842137a767234294",
+      "trial_id": "NCT04062565",
+      "importance": 0.78,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.6659965167323818,
+        "Frozen MPNet + ridge": 0.7662948910119312,
+        "Fine-tuned MPNet": 0.8129127621650696
+      }
+    },
+    {
+      "criterion_id": "criterion-8889512ac3d36e8f",
+      "trial_id": "NCT04062565",
+      "importance": 0.94,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.8385594340313606,
+        "Frozen MPNet + ridge": 0.8564721246467883,
+        "Fine-tuned MPNet": 0.9082719683647156
+      }
+    },
+    {
+      "criterion_id": "criterion-9adba92a02448e6d",
+      "trial_id": "NCT04062565",
+      "importance": 0.78,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7853951472864817,
+        "Frozen MPNet + ridge": 0.8159453201136452,
+        "Fine-tuned MPNet": 0.8292755484580994
+      }
+    },
+    {
+      "criterion_id": "criterion-9d6a3625b5792424",
+      "trial_id": "NCT04062565",
+      "importance": 0.89,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.8656821093684536,
+        "Frozen MPNet + ridge": 0.8267121501205492,
+        "Fine-tuned MPNet": 0.8252329230308533
+      }
+    },
+    {
+      "criterion_id": "criterion-a10b0c381d6cd1de",
+      "trial_id": "NCT04062565",
+      "importance": 0.88,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.8476261102099517,
+        "Frozen MPNet + ridge": 0.8420036709684733,
+        "Fine-tuned MPNet": 0.8460832238197327
+      }
+    },
+    {
+      "criterion_id": "criterion-a43a4309b8a013d6",
+      "trial_id": "NCT04062565",
+      "importance": 0.74,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7026936072733632,
+        "Frozen MPNet + ridge": 0.7860134342466825,
+        "Fine-tuned MPNet": 0.8594620823860168
+      }
+    },
+    {
+      "criterion_id": "criterion-a4415e38f608bef80f5e",
+      "trial_id": "NCT04062565",
+      "importance": 0.68,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.6852062542614364,
+        "Frozen MPNet + ridge": 0.8378824743298092,
+        "Fine-tuned MPNet": 0.751187801361084
+      }
+    },
+    {
+      "criterion_id": "criterion-a5605cb5719d0fea",
+      "trial_id": "NCT04062565",
+      "importance": 0.67,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7375864510118071,
+        "Frozen MPNet + ridge": 0.7438162901116058,
+        "Fine-tuned MPNet": 0.7076660394668579
+      }
+    },
+    {
+      "criterion_id": "criterion-b3729c6cf90a29f4",
+      "trial_id": "NCT04062565",
+      "importance": 0.91,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.865108907679272,
+        "Frozen MPNet + ridge": 0.826814199723659,
+        "Fine-tuned MPNet": 0.8737825751304626
+      }
+    },
+    {
+      "criterion_id": "criterion-bff8598d961285710b5a",
+      "trial_id": "NCT04062565",
+      "importance": 0.82,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.8541202824983322,
+        "Frozen MPNet + ridge": 0.8451934851983421,
+        "Fine-tuned MPNet": 0.8731265664100647
+      }
+    },
+    {
+      "criterion_id": "criterion-c3432ee08e285552",
+      "trial_id": "NCT04062565",
+      "importance": 0.55,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.6966136859536259,
+        "Frozen MPNet + ridge": 0.8055239862663063,
+        "Fine-tuned MPNet": 0.6747546792030334
+      }
+    },
+    {
+      "criterion_id": "criterion-c954a7fbdf6c43b2",
+      "trial_id": "NCT04062565",
+      "importance": 0.76,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.8046664847280319,
+        "Frozen MPNet + ridge": 0.8536965142416615,
+        "Fine-tuned MPNet": 0.8219338059425354
+      }
+    },
+    {
+      "criterion_id": "criterion-d6cadc48b390d26b",
+      "trial_id": "NCT04062565",
+      "importance": 0.8,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.8565109082043949,
+        "Frozen MPNet + ridge": 0.8265024315513061,
+        "Fine-tuned MPNet": 0.7699966430664062
+      }
+    },
+    {
+      "criterion_id": "criterion-e3066e0a42300b50",
+      "trial_id": "NCT04062565",
+      "importance": 0.76,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.8395370917144676,
+        "Frozen MPNet + ridge": 0.8397140704006558,
+        "Fine-tuned MPNet": 0.8211889266967773
+      }
+    },
+    {
+      "criterion_id": "criterion-ecbbc12c830bf923",
+      "trial_id": "NCT04062565",
+      "importance": 0.95,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.8246391683721106,
+        "Frozen MPNet + ridge": 0.8339839821190397,
+        "Fine-tuned MPNet": 0.8028842806816101
+      }
+    },
+    {
+      "criterion_id": "criterion-f2bc1ddf599e3ed4",
+      "trial_id": "NCT04062565",
+      "importance": 0.67,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7481438186841,
+        "Frozen MPNet + ridge": 0.7585757041906241,
+        "Fine-tuned MPNet": 0.7475543022155762
+      }
+    },
+    {
+      "criterion_id": "criterion-f6ed2953ff6e876d",
+      "trial_id": "NCT04062565",
+      "importance": 0.68,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7052957787518565,
+        "Frozen MPNet + ridge": 0.8087977733963707,
+        "Fine-tuned MPNet": 0.7869538068771362
+      }
+    },
+    {
+      "criterion_id": "criterion-fbbc56b4def0a03c",
+      "trial_id": "NCT04062565",
+      "importance": 0.55,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.6926291076119739,
+        "Frozen MPNet + ridge": 0.8059898928236231,
+        "Fine-tuned MPNet": 0.6773657202720642
+      }
+    },
+    {
+      "criterion_id": "criterion-fcbf46fbfaa7755b03cf",
+      "trial_id": "NCT04062565",
+      "importance": 0.89,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.6939993797436593,
+        "Frozen MPNet + ridge": 0.8306677237950782,
+        "Fine-tuned MPNet": 0.9173696637153625
+      }
+    },
+    {
+      "criterion_id": "criterion-05a8e41a76beb92e18b9",
+      "trial_id": "NCT05195632",
+      "importance": 0.76,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7695387905491851,
+        "Frozen MPNet + ridge": 0.6951039129960603,
+        "Fine-tuned MPNet": 0.778785765171051
+      }
+    },
+    {
+      "criterion_id": "criterion-05e3a6ecb0d8500e",
+      "trial_id": "NCT05195632",
+      "importance": 0.82,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7515498761097528,
+        "Frozen MPNet + ridge": 0.7186327055800978,
+        "Fine-tuned MPNet": 0.8660408854484558
+      }
+    },
+    {
+      "criterion_id": "criterion-109ecc5c9b1f9de3a4d8",
+      "trial_id": "NCT05195632",
+      "importance": 0.86,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7524799707886785,
+        "Frozen MPNet + ridge": 0.6825083127462468,
+        "Fine-tuned MPNet": 0.42814210057258606
+      }
+    },
+    {
+      "criterion_id": "criterion-14a1410b442c4833",
+      "trial_id": "NCT05195632",
+      "importance": 0.58,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.6586237532880455,
+        "Frozen MPNet + ridge": 0.6906714609909578,
+        "Fine-tuned MPNet": 0.6063992977142334
+      }
+    },
+    {
+      "criterion_id": "criterion-17b6b413b3eb517d14c3",
+      "trial_id": "NCT05195632",
+      "importance": 0.69,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7173521327446337,
+        "Frozen MPNet + ridge": 0.6783965125602098,
+        "Fine-tuned MPNet": 0.7302995920181274
+      }
+    },
+    {
+      "criterion_id": "criterion-1b13fb49f8e3f6a1",
+      "trial_id": "NCT05195632",
+      "importance": 0.78,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7317137682261037,
+        "Frozen MPNet + ridge": 0.6847289281463292,
+        "Fine-tuned MPNet": 0.7919478416442871
+      }
+    },
+    {
+      "criterion_id": "criterion-2067e181c7b1823e70c2",
+      "trial_id": "NCT05195632",
+      "importance": 0.61,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7194701317685943,
+        "Frozen MPNet + ridge": 0.678482207589242,
+        "Fine-tuned MPNet": 0.6585972905158997
+      }
+    },
+    {
+      "criterion_id": "criterion-22f6677c868ea6f9",
+      "trial_id": "NCT05195632",
+      "importance": 0.88,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7583386075229581,
+        "Frozen MPNet + ridge": 0.7498965347953905,
+        "Fine-tuned MPNet": 0.8495350480079651
+      }
+    },
+    {
+      "criterion_id": "criterion-2384c98502900d9f",
+      "trial_id": "NCT05195632",
+      "importance": 0.76,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7125593765493892,
+        "Frozen MPNet + ridge": 0.7332480890165352,
+        "Fine-tuned MPNet": 0.7879654765129089
+      }
+    },
+    {
+      "criterion_id": "criterion-24c39e01ab099ec7",
+      "trial_id": "NCT05195632",
+      "importance": 0.35,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7284822293212866,
+        "Frozen MPNet + ridge": 0.6427896182572991,
+        "Fine-tuned MPNet": 0.491880863904953
+      }
+    },
+    {
+      "criterion_id": "criterion-26df1bb840ae61cd",
+      "trial_id": "NCT05195632",
+      "importance": 0.78,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7023916349369002,
+        "Frozen MPNet + ridge": 0.6870757686604619,
+        "Fine-tuned MPNet": 0.7647671103477478
+      }
+    },
+    {
+      "criterion_id": "criterion-2a7444283a30af5ae606",
+      "trial_id": "NCT05195632",
+      "importance": 0.67,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7254317615800348,
+        "Frozen MPNet + ridge": 0.7080508430544827,
+        "Fine-tuned MPNet": 0.7172417044639587
+      }
+    },
+    {
+      "criterion_id": "criterion-2b8c267d03305845",
+      "trial_id": "NCT05195632",
+      "importance": 0.8,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7082014943676155,
+        "Frozen MPNet + ridge": 0.783669807009533,
+        "Fine-tuned MPNet": 0.7697438597679138
+      }
+    },
+    {
+      "criterion_id": "criterion-2d36ccc72a790abd",
+      "trial_id": "NCT05195632",
+      "importance": 0.72,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7409711372101947,
+        "Frozen MPNet + ridge": 0.7026687994920711,
+        "Fine-tuned MPNet": 0.7993336915969849
+      }
+    },
+    {
+      "criterion_id": "criterion-2db73fdc60494236",
+      "trial_id": "NCT05195632",
+      "importance": 0.34,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7198268103132085,
+        "Frozen MPNet + ridge": 0.6854294848328117,
+        "Fine-tuned MPNet": 0.7360216379165649
+      }
+    },
+    {
+      "criterion_id": "criterion-30dd3c50863b4bbd",
+      "trial_id": "NCT05195632",
+      "importance": 0.7,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.6679928801139234,
+        "Frozen MPNet + ridge": 0.5871907337988265,
+        "Fine-tuned MPNet": 0.5371057391166687
+      }
+    },
+    {
+      "criterion_id": "criterion-466f09ddb0c83767353e",
+      "trial_id": "NCT05195632",
+      "importance": 0.71,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7283662324631024,
+        "Frozen MPNet + ridge": 0.710946380617634,
+        "Fine-tuned MPNet": 0.7217690348625183
+      }
+    },
+    {
+      "criterion_id": "criterion-4bec515607cfe3b4",
+      "trial_id": "NCT05195632",
+      "importance": 0.78,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7120627303213936,
+        "Frozen MPNet + ridge": 0.7287310857854306,
+        "Fine-tuned MPNet": 0.7928146123886108
+      }
+    },
+    {
+      "criterion_id": "criterion-52375fba0c6dfa8eaea1",
+      "trial_id": "NCT05195632",
+      "importance": 0.85,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7725126388039945,
+        "Frozen MPNet + ridge": 0.7047627791942664,
+        "Fine-tuned MPNet": 0.7898310422897339
+      }
+    },
+    {
+      "criterion_id": "criterion-5456492923732c8c",
+      "trial_id": "NCT05195632",
+      "importance": 0.77,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7493616163918072,
+        "Frozen MPNet + ridge": 0.7376386074209158,
+        "Fine-tuned MPNet": 0.7878852486610413
+      }
+    },
+    {
+      "criterion_id": "criterion-57dd19b792bc776298d4",
+      "trial_id": "NCT05195632",
+      "importance": 0.67,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7254317615800348,
+        "Frozen MPNet + ridge": 0.7158915518580868,
+        "Fine-tuned MPNet": 0.7212387323379517
+      }
+    },
+    {
+      "criterion_id": "criterion-591da6bebd6040f03ffa",
+      "trial_id": "NCT05195632",
+      "importance": 0.98,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7726013068029773,
+        "Frozen MPNet + ridge": 0.7490900315394644,
+        "Fine-tuned MPNet": 0.8402518630027771
+      }
+    },
+    {
+      "criterion_id": "criterion-6576a8560d2af5af",
+      "trial_id": "NCT05195632",
+      "importance": 0.7,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7724611656459848,
+        "Frozen MPNet + ridge": 0.7429777514782916,
+        "Fine-tuned MPNet": 0.8527349829673767
+      }
+    },
+    {
+      "criterion_id": "criterion-68af98bf07dd0ec71872",
+      "trial_id": "NCT05195632",
+      "importance": 0.73,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7358795380287326,
+        "Frozen MPNet + ridge": 0.7780964862354176,
+        "Fine-tuned MPNet": 0.7928140759468079
+      }
+    },
+    {
+      "criterion_id": "criterion-6c3dfc03189ccde1",
+      "trial_id": "NCT05195632",
+      "importance": 0.75,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7734508692958431,
+        "Frozen MPNet + ridge": 0.7332541650354459,
+        "Fine-tuned MPNet": 0.8131487369537354
+      }
+    },
+    {
+      "criterion_id": "criterion-6e7c81f509658bce8542",
+      "trial_id": "NCT05195632",
+      "importance": 0.76,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7342327126667529,
+        "Frozen MPNet + ridge": 0.782997541780983,
+        "Fine-tuned MPNet": 0.8027973771095276
+      }
+    },
+    {
+      "criterion_id": "criterion-6f8a88c156bbf7ba",
+      "trial_id": "NCT05195632",
+      "importance": 0.32,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7249824696979613,
+        "Frozen MPNet + ridge": 0.6678418978006262,
+        "Fine-tuned MPNet": 0.7353898286819458
+      }
+    },
+    {
+      "criterion_id": "criterion-872e5f3b80f68b153422",
+      "trial_id": "NCT05195632",
+      "importance": 0.76,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7275666422216848,
+        "Frozen MPNet + ridge": 0.7203653503323482,
+        "Fine-tuned MPNet": 0.7827569246292114
+      }
+    },
+    {
+      "criterion_id": "criterion-8ebff1436dfbc4f421d4",
+      "trial_id": "NCT05195632",
+      "importance": 0.6,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.6906529159596315,
+        "Frozen MPNet + ridge": 0.6693322227187267,
+        "Fine-tuned MPNet": 0.644023597240448
+      }
+    },
+    {
+      "criterion_id": "criterion-93ef82b696686eac",
+      "trial_id": "NCT05195632",
+      "importance": 0.7,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.767829967607867,
+        "Frozen MPNet + ridge": 0.7423477136137423,
+        "Fine-tuned MPNet": 0.8150285482406616
+      }
+    },
+    {
+      "criterion_id": "criterion-9c08e55d277f224c3669",
+      "trial_id": "NCT05195632",
+      "importance": 0.82,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7454777186553359,
+        "Frozen MPNet + ridge": 0.7369292028045025,
+        "Fine-tuned MPNet": 0.7602728009223938
+      }
+    },
+    {
+      "criterion_id": "criterion-a1d9253175df2dee",
+      "trial_id": "NCT05195632",
+      "importance": 0.98,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7782478485084479,
+        "Frozen MPNet + ridge": 0.7301752208325765,
+        "Fine-tuned MPNet": 0.8734107613563538
+      }
+    },
+    {
+      "criterion_id": "criterion-a49582ba7c52566e",
+      "trial_id": "NCT05195632",
+      "importance": 0.38,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7267681013649403,
+        "Frozen MPNet + ridge": 0.6152472891651852,
+        "Fine-tuned MPNet": 0.5350611805915833
+      }
+    },
+    {
+      "criterion_id": "criterion-a8034248dd7225ae",
+      "trial_id": "NCT05195632",
+      "importance": 0.76,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7009804044441653,
+        "Frozen MPNet + ridge": 0.6643230435138697,
+        "Fine-tuned MPNet": 0.44155189394950867
+      }
+    },
+    {
+      "criterion_id": "criterion-a8a7eca96ac4c797",
+      "trial_id": "NCT05195632",
+      "importance": 0.78,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.737500470761258,
+        "Frozen MPNet + ridge": 0.78446769480467,
+        "Fine-tuned MPNet": 0.8538200855255127
+      }
+    },
+    {
+      "criterion_id": "criterion-ab61882437820dc7",
+      "trial_id": "NCT05195632",
+      "importance": 0.84,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.728147876987621,
+        "Frozen MPNet + ridge": 0.8120408504579805,
+        "Fine-tuned MPNet": 0.8463157415390015
+      }
+    },
+    {
+      "criterion_id": "criterion-b192f4ec8f546314",
+      "trial_id": "NCT05195632",
+      "importance": 0.76,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7209355303665406,
+        "Frozen MPNet + ridge": 0.7546475752823782,
+        "Fine-tuned MPNet": 0.6985021829605103
+      }
+    },
+    {
+      "criterion_id": "criterion-b471fdd40272894b",
+      "trial_id": "NCT05195632",
+      "importance": 0.65,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7453845965112038,
+        "Frozen MPNet + ridge": 0.6979517083132215,
+        "Fine-tuned MPNet": 0.7463541030883789
+      }
+    },
+    {
+      "criterion_id": "criterion-b54cd48751b95be1",
+      "trial_id": "NCT05195632",
+      "importance": 0.66,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7276523035680964,
+        "Frozen MPNet + ridge": 0.6549596894866507,
+        "Fine-tuned MPNet": 0.6769390106201172
+      }
+    },
+    {
+      "criterion_id": "criterion-b998afc138964d1f",
+      "trial_id": "NCT05195632",
+      "importance": 0.82,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7290533267971462,
+        "Frozen MPNet + ridge": 0.7387777343075936,
+        "Fine-tuned MPNet": 0.8123177289962769
+      }
+    },
+    {
+      "criterion_id": "criterion-c2004469fb24f0fcfa75",
+      "trial_id": "NCT05195632",
+      "importance": 0.98,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.768995245046282,
+        "Frozen MPNet + ridge": 0.7535841116185984,
+        "Fine-tuned MPNet": 0.8370101451873779
+      }
+    },
+    {
+      "criterion_id": "criterion-ce9b0004b0f22ae7",
+      "trial_id": "NCT05195632",
+      "importance": 0.8,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7377628928421859,
+        "Frozen MPNet + ridge": 0.7901865858422269,
+        "Fine-tuned MPNet": 0.8718687295913696
+      }
+    },
+    {
+      "criterion_id": "criterion-d7ebcf78a9beba56",
+      "trial_id": "NCT05195632",
+      "importance": 0.69,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7337308688713384,
+        "Frozen MPNet + ridge": 0.7161082489545563,
+        "Fine-tuned MPNet": 0.7327733635902405
+      }
+    },
+    {
+      "criterion_id": "criterion-da26caf1721608eb",
+      "trial_id": "NCT05195632",
+      "importance": 0.72,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7089976758322833,
+        "Frozen MPNet + ridge": 0.7418860512433259,
+        "Fine-tuned MPNet": 0.7114503979682922
+      }
+    },
+    {
+      "criterion_id": "criterion-dabcddc53e84d678",
+      "trial_id": "NCT05195632",
+      "importance": 0.84,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7476710695678227,
+        "Frozen MPNet + ridge": 0.7300946530183337,
+        "Fine-tuned MPNet": 0.8452637791633606
+      }
+    },
+    {
+      "criterion_id": "criterion-e3c1797df3bdc92e",
+      "trial_id": "NCT05195632",
+      "importance": 0.79,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7307040962760925,
+        "Frozen MPNet + ridge": 0.7087742183717256,
+        "Fine-tuned MPNet": 0.8262930512428284
+      }
+    },
+    {
+      "criterion_id": "criterion-ec3d9e749b7694e77228",
+      "trial_id": "NCT05195632",
+      "importance": 0.76,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7692862364321263,
+        "Frozen MPNet + ridge": 0.6817119572053733,
+        "Fine-tuned MPNet": 0.7069850564002991
+      }
+    },
+    {
+      "criterion_id": "criterion-f0132d71fd035f69",
+      "trial_id": "NCT05195632",
+      "importance": 0.63,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7533913586108103,
+        "Frozen MPNet + ridge": 0.6920041152205836,
+        "Fine-tuned MPNet": 0.7495941519737244
+      }
+    },
+    {
+      "criterion_id": "criterion-f0c1e76f7ea786ec",
+      "trial_id": "NCT05195632",
+      "importance": 0.3,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.6500914055200407,
+        "Frozen MPNet + ridge": 0.7243955204784386,
+        "Fine-tuned MPNet": 0.6886799931526184
+      }
+    },
+    {
+      "criterion_id": "criterion-f2fb156f526fa108",
+      "trial_id": "NCT05195632",
+      "importance": 0.7,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7692548504190914,
+        "Frozen MPNet + ridge": 0.7261343108806816,
+        "Fine-tuned MPNet": 0.8584983348846436
+      }
+    },
+    {
+      "criterion_id": "criterion-f54f8fb4d0cd7025",
+      "trial_id": "NCT05195632",
+      "importance": 0.89,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7392910478146264,
+        "Frozen MPNet + ridge": 0.7015740953478986,
+        "Fine-tuned MPNet": 0.7505647540092468
+      }
+    },
+    {
+      "criterion_id": "criterion-f89167b1e7ab3b1f092c",
+      "trial_id": "NCT05195632",
+      "importance": 0.88,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.762429000746372,
+        "Frozen MPNet + ridge": 0.762026733565869,
+        "Fine-tuned MPNet": 0.7935504913330078
+      }
+    },
+    {
+      "criterion_id": "criterion-fc2af4f2ebfa2d8f",
+      "trial_id": "NCT05195632",
+      "importance": 0.66,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.6945486339861884,
+        "Frozen MPNet + ridge": 0.6541767936585339,
+        "Fine-tuned MPNet": 0.668331503868103
+      }
+    },
+    {
+      "criterion_id": "criterion-07a8d9a3cd5223b6",
+      "trial_id": "NCT06490328",
+      "importance": 0.97,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.879904998997272,
+        "Frozen MPNet + ridge": 0.7731599782822578,
+        "Fine-tuned MPNet": 0.8794410228729248
+      }
+    },
+    {
+      "criterion_id": "criterion-18278f5a48394f2b",
+      "trial_id": "NCT06490328",
+      "importance": 0.78,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7930017586190831,
+        "Frozen MPNet + ridge": 0.6483399986113756,
+        "Fine-tuned MPNet": 0.6082351803779602
+      }
+    },
+    {
+      "criterion_id": "criterion-1d64bd44339b0184",
+      "trial_id": "NCT06490328",
+      "importance": 0.62,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7730681619277685,
+        "Frozen MPNet + ridge": 0.7839978502057647,
+        "Fine-tuned MPNet": 0.7473955750465393
+      }
+    },
+    {
+      "criterion_id": "criterion-1fc53696e147fb414323",
+      "trial_id": "NCT06490328",
+      "importance": 0.9,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.777630351065627,
+        "Frozen MPNet + ridge": 0.8140822087411883,
+        "Fine-tuned MPNet": 0.8738100528717041
+      }
+    },
+    {
+      "criterion_id": "criterion-21bf1d0ccfcb1d28",
+      "trial_id": "NCT06490328",
+      "importance": 0.82,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.755622346358649,
+        "Frozen MPNet + ridge": 0.7108242709403388,
+        "Fine-tuned MPNet": 0.6049602031707764
+      }
+    },
+    {
+      "criterion_id": "criterion-2fb2bc991d0fd169",
+      "trial_id": "NCT06490328",
+      "importance": 0.68,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7969888376891917,
+        "Frozen MPNet + ridge": 0.6866332699560043,
+        "Fine-tuned MPNet": 0.6252855062484741
+      }
+    },
+    {
+      "criterion_id": "criterion-394f6d902c94db9aaa03",
+      "trial_id": "NCT06490328",
+      "importance": 0.08,
+      "exact_source_eligible": false,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7618425841223646,
+        "Frozen MPNet + ridge": 0.8169265515148376,
+        "Fine-tuned MPNet": 0.8644249439239502
+      }
+    },
+    {
+      "criterion_id": "criterion-398ab68b18c2f93c",
+      "trial_id": "NCT06490328",
+      "importance": 0.48,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7543231705047074,
+        "Frozen MPNet + ridge": 0.7057025630810037,
+        "Fine-tuned MPNet": 0.6181186437606812
+      }
+    },
+    {
+      "criterion_id": "criterion-4c97f788bc228294",
+      "trial_id": "NCT06490328",
+      "importance": 0.57,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7263547284954737,
+        "Frozen MPNet + ridge": 0.7098354325851082,
+        "Fine-tuned MPNet": 0.41920554637908936
+      }
+    },
+    {
+      "criterion_id": "criterion-530d53272d6688ed",
+      "trial_id": "NCT06490328",
+      "importance": 0.84,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7915080528483345,
+        "Frozen MPNet + ridge": 0.6483467110073542,
+        "Fine-tuned MPNet": 0.5642662644386292
+      }
+    },
+    {
+      "criterion_id": "criterion-54458d984b786c91f977",
+      "trial_id": "NCT06490328",
+      "importance": 0.93,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7815831648758601,
+        "Frozen MPNet + ridge": 0.8023290013415462,
+        "Fine-tuned MPNet": 0.8676764965057373
+      }
+    },
+    {
+      "criterion_id": "criterion-5db2f9df6fd0f650",
+      "trial_id": "NCT06490328",
+      "importance": 0.78,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7943063571314247,
+        "Frozen MPNet + ridge": 0.7345651598432598,
+        "Fine-tuned MPNet": 0.6764577031135559
+      }
+    },
+    {
+      "criterion_id": "criterion-734423ae25529aeafcbb",
+      "trial_id": "NCT06490328",
+      "importance": 0.63,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7409445441929285,
+        "Frozen MPNet + ridge": 0.812137746297317,
+        "Fine-tuned MPNet": 0.8606559038162231
+      }
+    },
+    {
+      "criterion_id": "criterion-7694933e0d26cd6c",
+      "trial_id": "NCT06490328",
+      "importance": 0.82,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7811885578288438,
+        "Frozen MPNet + ridge": 0.6531676368687812,
+        "Fine-tuned MPNet": 0.6097673773765564
+      }
+    },
+    {
+      "criterion_id": "criterion-84d823311e0a1c94",
+      "trial_id": "NCT06490328",
+      "importance": 0.68,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7955323118419745,
+        "Frozen MPNet + ridge": 0.772386326243965,
+        "Fine-tuned MPNet": 0.7933268547058105
+      }
+    },
+    {
+      "criterion_id": "criterion-8924c3bcab261920",
+      "trial_id": "NCT06490328",
+      "importance": 0.94,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7758477453443988,
+        "Frozen MPNet + ridge": 0.734011887052399,
+        "Fine-tuned MPNet": 0.5986315011978149
+      }
+    },
+    {
+      "criterion_id": "criterion-8a2e2e508cc4c19f",
+      "trial_id": "NCT06490328",
+      "importance": 0.64,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7610162076817619,
+        "Frozen MPNet + ridge": 0.7662255072133851,
+        "Fine-tuned MPNet": 0.6992042660713196
+      }
+    },
+    {
+      "criterion_id": "criterion-8f366854e8d6d61a",
+      "trial_id": "NCT06490328",
+      "importance": 0.9,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.8378833315536429,
+        "Frozen MPNet + ridge": 0.7150523495497836,
+        "Fine-tuned MPNet": 0.6862425804138184
+      }
+    },
+    {
+      "criterion_id": "criterion-a5435a7f92b88dfe",
+      "trial_id": "NCT06490328",
+      "importance": 0.7,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.791627938358798,
+        "Frozen MPNet + ridge": 0.7005514208929624,
+        "Fine-tuned MPNet": 0.6772840023040771
+      }
+    },
+    {
+      "criterion_id": "criterion-b2079029d48b7b57-a",
+      "trial_id": "NCT06490328",
+      "importance": 0.76,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7792707070045631,
+        "Frozen MPNet + ridge": 0.7628509626333779,
+        "Fine-tuned MPNet": 0.7396811842918396
+      }
+    },
+    {
+      "criterion_id": "criterion-b2079029d48b7b57-b",
+      "trial_id": "NCT06490328",
+      "importance": 0.81,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.782070975477738,
+        "Frozen MPNet + ridge": 0.7498179617419375,
+        "Fine-tuned MPNet": 0.7453789710998535
+      }
+    },
+    {
+      "criterion_id": "criterion-bb018191c671c9b6",
+      "trial_id": "NCT06490328",
+      "importance": 0.66,
+      "exact_source_eligible": false,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7827789825542973,
+        "Frozen MPNet + ridge": 0.7765918950373678,
+        "Fine-tuned MPNet": 0.7943833470344543
+      }
+    },
+    {
+      "criterion_id": "criterion-c2858ea4997a63bb",
+      "trial_id": "NCT06490328",
+      "importance": 0.84,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7444757544455949,
+        "Frozen MPNet + ridge": 0.6526691557961797,
+        "Fine-tuned MPNet": 0.5849961042404175
+      }
+    },
+    {
+      "criterion_id": "criterion-d235ee9e6c00aa81",
+      "trial_id": "NCT06490328",
+      "importance": 0.79,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.8137089292699472,
+        "Frozen MPNet + ridge": 0.7496398333490756,
+        "Fine-tuned MPNet": 0.7542780041694641
+      }
+    },
+    {
+      "criterion_id": "criterion-d4ea35f8dfb0ad03",
+      "trial_id": "NCT06490328",
+      "importance": 0.74,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.786964775827702,
+        "Frozen MPNet + ridge": 0.6933612210083862,
+        "Fine-tuned MPNet": 0.6690235733985901
+      }
+    },
+    {
+      "criterion_id": "criterion-d56f0484ee646421",
+      "trial_id": "NCT06490328",
+      "importance": 0.62,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7545475183369211,
+        "Frozen MPNet + ridge": 0.7112772061752772,
+        "Fine-tuned MPNet": 0.7824575304985046
+      }
+    },
+    {
+      "criterion_id": "criterion-e17a4e0da962713f",
+      "trial_id": "NCT06490328",
+      "importance": 0.72,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7516729924807402,
+        "Frozen MPNet + ridge": 0.7103348606475215,
+        "Fine-tuned MPNet": 0.7056096792221069
+      }
+    },
+    {
+      "criterion_id": "criterion-0b7e445a9e6bd4cb",
+      "trial_id": "NCT07010263",
+      "importance": 0.76,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7484453213036524,
+        "Frozen MPNet + ridge": 0.724091814300263,
+        "Fine-tuned MPNet": 0.7227076292037964
+      }
+    },
+    {
+      "criterion_id": "criterion-0b9a364d7e1e615b",
+      "trial_id": "NCT07010263",
+      "importance": 0.82,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7322530046669264,
+        "Frozen MPNet + ridge": 0.6932169910569088,
+        "Fine-tuned MPNet": 0.7308791279792786
+      }
+    },
+    {
+      "criterion_id": "criterion-0e9cd555d46895ac",
+      "trial_id": "NCT07010263",
+      "importance": 0.72,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7281192721774886,
+        "Frozen MPNet + ridge": 0.7429386593636275,
+        "Fine-tuned MPNet": 0.7317348122596741
+      }
+    },
+    {
+      "criterion_id": "criterion-16e64a0520d7c992",
+      "trial_id": "NCT07010263",
+      "importance": 0.73,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7467548315549916,
+        "Frozen MPNet + ridge": 0.7354813758355605,
+        "Fine-tuned MPNet": 0.6595127582550049
+      }
+    },
+    {
+      "criterion_id": "criterion-17611601f94b5b6ae7b7",
+      "trial_id": "NCT07010263",
+      "importance": 0.94,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7942312604282896,
+        "Frozen MPNet + ridge": 0.7585946078454624,
+        "Fine-tuned MPNet": 0.7591724991798401
+      }
+    },
+    {
+      "criterion_id": "criterion-1a9babb965f47091-a",
+      "trial_id": "NCT07010263",
+      "importance": 0.72,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7412263623446027,
+        "Frozen MPNet + ridge": 0.758781812846561,
+        "Fine-tuned MPNet": 0.7800959944725037
+      }
+    },
+    {
+      "criterion_id": "criterion-1a9babb965f47091-b",
+      "trial_id": "NCT07010263",
+      "importance": 0.72,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7413385513715097,
+        "Frozen MPNet + ridge": 0.7645298952192928,
+        "Fine-tuned MPNet": 0.7950012683868408
+      }
+    },
+    {
+      "criterion_id": "criterion-1f5bafb687659779",
+      "trial_id": "NCT07010263",
+      "importance": 0.78,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.728114977495962,
+        "Frozen MPNet + ridge": 0.6573573121196796,
+        "Fine-tuned MPNet": 0.6426604390144348
+      }
+    },
+    {
+      "criterion_id": "criterion-25a0fb8c3986ee62d8a8",
+      "trial_id": "NCT07010263",
+      "importance": 0.62,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7645249755757454,
+        "Frozen MPNet + ridge": 0.7386318534820657,
+        "Fine-tuned MPNet": 0.7247209548950195
+      }
+    },
+    {
+      "criterion_id": "criterion-28548589372907134fb7",
+      "trial_id": "NCT07010263",
+      "importance": 0.96,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.8109759166712951,
+        "Frozen MPNet + ridge": 0.7992755962492311,
+        "Fine-tuned MPNet": 0.8727872371673584
+      }
+    },
+    {
+      "criterion_id": "criterion-28ab0e2f59143935273f",
+      "trial_id": "NCT07010263",
+      "importance": 0.58,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7389653608171972,
+        "Frozen MPNet + ridge": 0.6918020626336736,
+        "Fine-tuned MPNet": 0.7059653401374817
+      }
+    },
+    {
+      "criterion_id": "criterion-2929a643fb0ab8777d10",
+      "trial_id": "NCT07010263",
+      "importance": 0.64,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7574384884084002,
+        "Frozen MPNet + ridge": 0.7389820688378594,
+        "Fine-tuned MPNet": 0.6909674406051636
+      }
+    },
+    {
+      "criterion_id": "criterion-296659a7b42926f0",
+      "trial_id": "NCT07010263",
+      "importance": 0.97,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.8440208876591231,
+        "Frozen MPNet + ridge": 0.7990181832163077,
+        "Fine-tuned MPNet": 0.9355565309524536
+      }
+    },
+    {
+      "criterion_id": "criterion-2c9ea6600986639b",
+      "trial_id": "NCT07010263",
+      "importance": 0.98,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.809757608084056,
+        "Frozen MPNet + ridge": 0.8034609037401953,
+        "Fine-tuned MPNet": 0.9153278470039368
+      }
+    },
+    {
+      "criterion_id": "criterion-2ef1c6783b338f06ab8b",
+      "trial_id": "NCT07010263",
+      "importance": 0.85,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7978040863852155,
+        "Frozen MPNet + ridge": 0.7707877434175427,
+        "Fine-tuned MPNet": 0.8486874103546143
+      }
+    },
+    {
+      "criterion_id": "criterion-4307a59361e1ccd2",
+      "trial_id": "NCT07010263",
+      "importance": 0.82,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7257835741049605,
+        "Frozen MPNet + ridge": 0.7169375751678319,
+        "Fine-tuned MPNet": 0.7580570578575134
+      }
+    },
+    {
+      "criterion_id": "criterion-47633ec3ca281159fe14",
+      "trial_id": "NCT07010263",
+      "importance": 0.63,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7167701353303322,
+        "Frozen MPNet + ridge": 0.7203856600649808,
+        "Fine-tuned MPNet": 0.6093394160270691
+      }
+    },
+    {
+      "criterion_id": "criterion-5b9e3fb4630e7290-a",
+      "trial_id": "NCT07010263",
+      "importance": 0.9,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7834418306682398,
+        "Frozen MPNet + ridge": 0.794467538488566,
+        "Fine-tuned MPNet": 0.8689376711845398
+      }
+    },
+    {
+      "criterion_id": "criterion-5b9e3fb4630e7290-b",
+      "trial_id": "NCT07010263",
+      "importance": 0.86,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7754259854413902,
+        "Frozen MPNet + ridge": 0.8224150171719102,
+        "Fine-tuned MPNet": 0.8507633805274963
+      }
+    },
+    {
+      "criterion_id": "criterion-671bad9d3e55637d-a",
+      "trial_id": "NCT07010263",
+      "importance": 0.67,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7845373419323223,
+        "Frozen MPNet + ridge": 0.8092498411427842,
+        "Fine-tuned MPNet": 0.7932056784629822
+      }
+    },
+    {
+      "criterion_id": "criterion-671bad9d3e55637d-b",
+      "trial_id": "NCT07010263",
+      "importance": 0.7,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7826948177639924,
+        "Frozen MPNet + ridge": 0.7833517234602083,
+        "Fine-tuned MPNet": 0.7769600749015808
+      }
+    },
+    {
+      "criterion_id": "criterion-671bad9d3e55637d-c",
+      "trial_id": "NCT07010263",
+      "importance": 0.65,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7872134277148445,
+        "Frozen MPNet + ridge": 0.7681123448388592,
+        "Fine-tuned MPNet": 0.8001269102096558
+      }
+    },
+    {
+      "criterion_id": "criterion-79f8f5c243612e68",
+      "trial_id": "NCT07010263",
+      "importance": 0.73,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7245425714595152,
+        "Frozen MPNet + ridge": 0.7136630390804544,
+        "Fine-tuned MPNet": 0.6977698802947998
+      }
+    },
+    {
+      "criterion_id": "criterion-8033c93e0cdfc9e6-a",
+      "trial_id": "NCT07010263",
+      "importance": 0.66,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7499085270388001,
+        "Frozen MPNet + ridge": 0.7598102554675698,
+        "Fine-tuned MPNet": 0.7373496890068054
+      }
+    },
+    {
+      "criterion_id": "criterion-8033c93e0cdfc9e6-b",
+      "trial_id": "NCT07010263",
+      "importance": 0.64,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7490868198422685,
+        "Frozen MPNet + ridge": 0.7310122277267281,
+        "Fine-tuned MPNet": 0.6827422380447388
+      }
+    },
+    {
+      "criterion_id": "criterion-8f8b0761ff62ed21",
+      "trial_id": "NCT07010263",
+      "importance": 0.76,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7846473372622635,
+        "Frozen MPNet + ridge": 0.8145726937625566,
+        "Fine-tuned MPNet": 0.8647688627243042
+      }
+    },
+    {
+      "criterion_id": "criterion-9368418ab842cbb3",
+      "trial_id": "NCT07010263",
+      "importance": 0.69,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7472273260309699,
+        "Frozen MPNet + ridge": 0.6860841971345568,
+        "Fine-tuned MPNet": 0.7188037633895874
+      }
+    },
+    {
+      "criterion_id": "criterion-98bcac0501bcf250",
+      "trial_id": "NCT07010263",
+      "importance": 0.84,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7470226122731752,
+        "Frozen MPNet + ridge": 0.8056633847573405,
+        "Fine-tuned MPNet": 0.8120301365852356
+      }
+    },
+    {
+      "criterion_id": "criterion-99710459afc0d3c7179c",
+      "trial_id": "NCT07010263",
+      "importance": 0.84,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7914640189846741,
+        "Frozen MPNet + ridge": 0.7461653528714753,
+        "Fine-tuned MPNet": 0.859670877456665
+      }
+    },
+    {
+      "criterion_id": "criterion-9b57c5cb6258f844",
+      "trial_id": "NCT07010263",
+      "importance": 0.74,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7484245342816357,
+        "Frozen MPNet + ridge": 0.7090410037342523,
+        "Fine-tuned MPNet": 0.705172598361969
+      }
+    },
+    {
+      "criterion_id": "criterion-9c788ee23c52ddae11b3",
+      "trial_id": "NCT07010263",
+      "importance": 0.38,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7353181575044063,
+        "Frozen MPNet + ridge": 0.6819193330133804,
+        "Fine-tuned MPNet": 0.609058141708374
+      }
+    },
+    {
+      "criterion_id": "criterion-a05965e2779745ceb6c6",
+      "trial_id": "NCT07010263",
+      "importance": 0.56,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7108255026444719,
+        "Frozen MPNet + ridge": 0.7275965564588863,
+        "Fine-tuned MPNet": 0.6184283494949341
+      }
+    },
+    {
+      "criterion_id": "criterion-a37f9d1b0dd6be97",
+      "trial_id": "NCT07010263",
+      "importance": 0.58,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.700772707561263,
+        "Frozen MPNet + ridge": 0.7508112658618601,
+        "Fine-tuned MPNet": 0.6796469688415527
+      }
+    },
+    {
+      "criterion_id": "criterion-a6ac4854ca7347a5",
+      "trial_id": "NCT07010263",
+      "importance": 0.86,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.8174142508640299,
+        "Frozen MPNet + ridge": 0.803487758176222,
+        "Fine-tuned MPNet": 0.8915101885795593
+      }
+    },
+    {
+      "criterion_id": "criterion-adf517bb2ed5f6c9",
+      "trial_id": "NCT07010263",
+      "importance": 0.8,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7918752829585762,
+        "Frozen MPNet + ridge": 0.7821301084696376,
+        "Fine-tuned MPNet": 0.7871029376983643
+      }
+    },
+    {
+      "criterion_id": "criterion-b5a0507c46665182",
+      "trial_id": "NCT07010263",
+      "importance": 0.79,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7847411889129156,
+        "Frozen MPNet + ridge": 0.7666613070600238,
+        "Fine-tuned MPNet": 0.79045170545578
+      }
+    },
+    {
+      "criterion_id": "criterion-b9be6245d5a40b10",
+      "trial_id": "NCT07010263",
+      "importance": 0.59,
+      "exact_source_eligible": false,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7927045192132127,
+        "Frozen MPNet + ridge": 0.7702082950467762,
+        "Fine-tuned MPNet": 0.6721647381782532
+      }
+    },
+    {
+      "criterion_id": "criterion-bd5858b584e9fc32",
+      "trial_id": "NCT07010263",
+      "importance": 0.65,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7305042359118484,
+        "Frozen MPNet + ridge": 0.732930475118798,
+        "Fine-tuned MPNet": 0.7070866823196411
+      }
+    },
+    {
+      "criterion_id": "criterion-bfb80f401c7ab070",
+      "trial_id": "NCT07010263",
+      "importance": 0.8,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7836335174500322,
+        "Frozen MPNet + ridge": 0.7708487980261778,
+        "Fine-tuned MPNet": 0.8443644642829895
+      }
+    },
+    {
+      "criterion_id": "criterion-c1e53457930559ef",
+      "trial_id": "NCT07010263",
+      "importance": 0.69,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7245425714595152,
+        "Frozen MPNet + ridge": 0.721661287487137,
+        "Fine-tuned MPNet": 0.7012777328491211
+      }
+    },
+    {
+      "criterion_id": "criterion-ca1bcb5763000e6d",
+      "trial_id": "NCT07010263",
+      "importance": 0.5,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7311413759696838,
+        "Frozen MPNet + ridge": 0.7462174759873017,
+        "Fine-tuned MPNet": 0.7326219081878662
+      }
+    },
+    {
+      "criterion_id": "criterion-cf926471e9cc3d49",
+      "trial_id": "NCT07010263",
+      "importance": 0.81,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7358357612802469,
+        "Frozen MPNet + ridge": 0.7679249088543064,
+        "Fine-tuned MPNet": 0.7881370186805725
+      }
+    },
+    {
+      "criterion_id": "criterion-e6d6fc4652a22f3f",
+      "trial_id": "NCT07010263",
+      "importance": 0.83,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7879462910465138,
+        "Frozen MPNet + ridge": 0.7859128821741473,
+        "Fine-tuned MPNet": 0.8556939363479614
+      }
+    },
+    {
+      "criterion_id": "criterion-f221a35b0c1a4b5a",
+      "trial_id": "NCT07010263",
+      "importance": 0.78,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7500021986902946,
+        "Frozen MPNet + ridge": 0.7143694647149366,
+        "Fine-tuned MPNet": 0.6618812680244446
+      }
+    },
+    {
+      "criterion_id": "criterion-f5fa8494df3a8411",
+      "trial_id": "NCT07010263",
+      "importance": 0.86,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.734178171806939,
+        "Frozen MPNet + ridge": 0.703311315097445,
+        "Fine-tuned MPNet": 0.768322229385376
+      }
+    },
+    {
+      "criterion_id": "criterion-000284a3442056c14271",
+      "trial_id": "NCT07310992",
+      "importance": 0.72,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.725997471214234,
+        "Frozen MPNet + ridge": 0.674707821500954,
+        "Fine-tuned MPNet": 0.5615643858909607
+      }
+    },
+    {
+      "criterion_id": "criterion-0b8a1739752df51c1e42",
+      "trial_id": "NCT07310992",
+      "importance": 0.6,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.725997471214234,
+        "Frozen MPNet + ridge": 0.6586061093185185,
+        "Fine-tuned MPNet": 0.5776239037513733
+      }
+    },
+    {
+      "criterion_id": "criterion-1685cc0a171941027244",
+      "trial_id": "NCT07310992",
+      "importance": 0.7,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7360502364555896,
+        "Frozen MPNet + ridge": 0.7073831577171514,
+        "Fine-tuned MPNet": 0.7245903015136719
+      }
+    },
+    {
+      "criterion_id": "criterion-405a7dbe85bd26c2",
+      "trial_id": "NCT07310992",
+      "importance": 0.8,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.6986705551859319,
+        "Frozen MPNet + ridge": 0.6496934510968859,
+        "Fine-tuned MPNet": 0.5226854085922241
+      }
+    },
+    {
+      "criterion_id": "criterion-42294c2350f41e013df2",
+      "trial_id": "NCT07310992",
+      "importance": 0.9,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7967237175381383,
+        "Frozen MPNet + ridge": 0.7505936429624327,
+        "Fine-tuned MPNet": 0.8128237724304199
+      }
+    },
+    {
+      "criterion_id": "criterion-4c64c4df3257fd98be73",
+      "trial_id": "NCT07310992",
+      "importance": 0.92,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7978116758301598,
+        "Frozen MPNet + ridge": 0.7222686819280677,
+        "Fine-tuned MPNet": 0.761379063129425
+      }
+    },
+    {
+      "criterion_id": "criterion-5e29627fe95d41f3",
+      "trial_id": "NCT07310992",
+      "importance": 0.97,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7743906476425737,
+        "Frozen MPNet + ridge": 0.7282530274852081,
+        "Fine-tuned MPNet": 0.8505785465240479
+      }
+    },
+    {
+      "criterion_id": "criterion-64c3c5066944006e",
+      "trial_id": "NCT07310992",
+      "importance": 0.72,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.6767592057354214,
+        "Frozen MPNet + ridge": 0.6842334835405984,
+        "Fine-tuned MPNet": 0.5968853831291199
+      }
+    },
+    {
+      "criterion_id": "criterion-82f5eb98dfb55512",
+      "trial_id": "NCT07310992",
+      "importance": 0.96,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7831377640570736,
+        "Frozen MPNet + ridge": 0.7400907056040062,
+        "Fine-tuned MPNet": 0.7918357253074646
+      }
+    },
+    {
+      "criterion_id": "criterion-88fd32413faca12f",
+      "trial_id": "NCT07310992",
+      "importance": 0.9,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7596377691555001,
+        "Frozen MPNet + ridge": 0.6963383505996992,
+        "Fine-tuned MPNet": 0.7832416892051697
+      }
+    },
+    {
+      "criterion_id": "criterion-96ae41a51f044e28",
+      "trial_id": "NCT07310992",
+      "importance": 0.58,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7072232451012358,
+        "Frozen MPNet + ridge": 0.7052753114945615,
+        "Fine-tuned MPNet": 0.42835789918899536
+      }
+    },
+    {
+      "criterion_id": "criterion-af6006a8ec11d569",
+      "trial_id": "NCT07310992",
+      "importance": 0.88,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7451989335659467,
+        "Frozen MPNet + ridge": 0.7090528844331195,
+        "Fine-tuned MPNet": 0.686305820941925
+      }
+    },
+    {
+      "criterion_id": "criterion-d34394376f1499ec2c98",
+      "trial_id": "NCT07310992",
+      "importance": 0.59,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.7243890207869595,
+        "Frozen MPNet + ridge": 0.6572270213384788,
+        "Fine-tuned MPNet": 0.5524489283561707
+      }
+    },
+    {
+      "criterion_id": "criterion-f04a0dabfb6f543d",
+      "trial_id": "NCT07310992",
+      "importance": 0.91,
+      "exact_source_eligible": true,
+      "predictions": {
+        "Constant": 0.7374133006935945,
+        "TF-IDF + ridge": 0.779644322719463,
+        "Frozen MPNet + ridge": 0.7318228726816561,
+        "Fine-tuned MPNet": 0.7806599736213684
+      }
+    }
+  ],
+  "approval_record": "configs/annotation_approval.json",
+  "approval_confirmation_date": "2026-12-16"
+}

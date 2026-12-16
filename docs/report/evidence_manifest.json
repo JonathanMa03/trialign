@@ -1,0 +1,255 @@
+{
+  "report_scope": "Implemented main-branch system before eligibility-embedding redesign",
+  "source_repository_commit": "0f7d8e89b512256ddda074331b19d73edac3ba6d",
+  "archive_root": "/Users/jonathanma/Desktop/Projects/trialign-archive-2026-12-08",
+  "sources": [
+    {
+      "path": "docs/logging/importance_mpnet_finetuned_2026-12-02/evaluation/test.json",
+      "location": "archive",
+      "sha256": "47c0cb148453d5c7bcd98a6ab853758115ccc324ae9180fdbafa8311977bc1e1"
+    },
+    {
+      "path": "docs/logging/importance_mpnet_finetuned_2026-12-02/evaluation/validation.json",
+      "location": "archive",
+      "sha256": "98cb8871790b699e8aed13cbd23e4bbdf7147de26152b5a8f9e650711fbb80a5"
+    },
+    {
+      "path": "docs/logging/importance_mpnet_finetuned_2026-12-02/evaluation/test_plan.json",
+      "location": "archive",
+      "sha256": "372344020ce9fc9de152de4647d8a57aa6f56281d7dfaffc5a9927a52fd9c377"
+    },
+    {
+      "path": "docs/logging/importance_mpnet_finetuned_2026-12-02/fit.json",
+      "location": "archive",
+      "sha256": "46767ad426dc63a17f0ac51dcaf236e8d319a38ffd9b0c26369e8a18336b9236"
+    },
+    {
+      "path": "docs/logging/importance_mpnet_finetuned_2026-12-02/model/manifest.json",
+      "location": "archive",
+      "sha256": "938b7da068e2c68183ca6272534ef582c17bb8a144119368e8c546554fc741b7"
+    },
+    {
+      "path": "docs/logging/importance_mpnet_finetuned_2026-12-02/model.training/progress.json",
+      "location": "archive",
+      "sha256": "09fc6f231338ccaa4ff8769782172a0f44894401beb90605dc26967b90d6532a"
+    },
+    {
+      "path": "docs/logging/importance_ai_pilot_2026-12-02/fit.json",
+      "location": "archive",
+      "sha256": "fdc7a3ee81073d05a782a7c2473bf6fdb1ece5e85e715e2d55bcc540ebba98b2"
+    },
+    {
+      "path": "docs/logging/importance_ai_pilot_2026-12-02/validation_predictions.csv",
+      "location": "archive",
+      "sha256": "5db4493908b2f5af6f56a32aa344d76bb369302514e4e62bd675c3e9ffdddc76"
+    },
+    {
+      "path": "docs/logging/importance_ai_pilot_2026-12-02/training_workbook_snapshot.xlsx",
+      "location": "archive",
+      "sha256": "30e5ca1568ad06695240866a9b0b658169a68774a3118ee841ca113bbb7fd3b1"
+    },
+    {
+      "path": "data/current/corpus/trial100_v1.parquet",
+      "location": "repository",
+      "sha256": "8d194ef308bc55e5e05ce80d455633a03e225672e0e69b8abddcb762f3bad158"
+    },
+    {
+      "path": "data/current/support/partitions_v1/partitions.json",
+      "location": "repository",
+      "sha256": "9a8263d0567d382b57c7547b6df202bbfbd19484639eb47494b7ce3348b729c4"
+    },
+    {
+      "path": "docs/logging/importance_mpnet_finetuned_2026-12-02/evaluation/normalized_weight_comparison.json",
+      "location": "archive",
+      "sha256": "c807f757a330612e80da2a381a4b0bebddd44e28ca882c303b70e68740eec800"
+    },
+    {
+      "path": "artifacts/baselines/validation.json",
+      "location": "archive",
+      "sha256": "44e3e0b44cd16b2dac18e6224f60a3e6ed32b8246c036e2f159642e9519ab2c7"
+    },
+    {
+      "path": "artifacts/baselines/tfidf/neighbors.parquet",
+      "location": "archive",
+      "sha256": "64e4b8b082f44535881955bf5e93b4f45d7ecedf9bfe2a1673d39851ff13fa26"
+    },
+    {
+      "path": "artifacts/baselines/tfidf/run.json",
+      "location": "archive",
+      "sha256": "6259c8a245d4ab9d22494cf6cab01b930103ef3a116689c3ea924727b1de832f"
+    },
+    {
+      "path": "artifacts/baselines/repeat/tfidf/neighbors.parquet",
+      "location": "archive",
+      "sha256": "64e4b8b082f44535881955bf5e93b4f45d7ecedf9bfe2a1673d39851ff13fa26"
+    },
+    {
+      "path": "artifacts/baselines/mpnet/neighbors.parquet",
+      "location": "archive",
+      "sha256": "0605729c8b2a6c1bc8c2b7577bc36f65fd115a94baf17c89b27cc9f3bd20c28c"
+    },
+    {
+      "path": "artifacts/baselines/mpnet/run.json",
+      "location": "archive",
+      "sha256": "0e774300987e091eb2c6d346837cf95b353f4e3b0ecaedae373973cb573edfc6"
+    },
+    {
+      "path": "artifacts/baselines/repeat/mpnet/neighbors.parquet",
+      "location": "archive",
+      "sha256": "0605729c8b2a6c1bc8c2b7577bc36f65fd115a94baf17c89b27cc9f3bd20c28c"
+    },
+    {
+      "path": "artifacts/baselines/biolord/neighbors.parquet",
+      "location": "archive",
+      "sha256": "ddf932a99d263fcf1c6258a6a04171ecc79876bfea06f123a92d64d10a1970e4"
+    },
+    {
+      "path": "artifacts/baselines/biolord/run.json",
+      "location": "archive",
+      "sha256": "12611f2cac80b038566dac10c44343749bb2ee00e25977d3aea1a2894f0151a6"
+    },
+    {
+      "path": "artifacts/baselines/repeat/biolord/neighbors.parquet",
+      "location": "archive",
+      "sha256": "ddf932a99d263fcf1c6258a6a04171ecc79876bfea06f123a92d64d10a1970e4"
+    },
+    {
+      "path": "artifacts/baselines/bm25/neighbors.parquet",
+      "location": "archive",
+      "sha256": "9d90c9167c4c251b91db73e936e60dfa42c4e4cb127259a4dd5b60e97b55ccfc"
+    },
+    {
+      "path": "artifacts/baselines/bm25/run.json",
+      "location": "archive",
+      "sha256": "555df137b7d30f614b82772570dadcc31d4628097aae0acca14acd0a0a170f32"
+    },
+    {
+      "path": "artifacts/baselines/biobert/neighbors.parquet",
+      "location": "archive",
+      "sha256": "4ba96abb4819da45fca10885ea0c8c53d59f97ec0c72946bb7bf7a244b1c0f6b"
+    },
+    {
+      "path": "artifacts/baselines/biobert/run.json",
+      "location": "archive",
+      "sha256": "6bc620ed51f273534d081db36f8ddb6d569a5f22fe57aa7ac2589fb275eb1f11"
+    }
+  ],
+  "verification": [
+    "Saved importance metrics and bootstrap intervals reproduced from all 405 held-out predictions",
+    "Five retrieval outputs checked for full coverage, distinct cross-trial neighbors and finite scores",
+    "Three repeat retrieval outputs checked for identical rankings and tolerant score equality",
+    "No model fitting, new model inference or paid provider calls used to build report results",
+    "Current main runtime independently reproduces normalized score/bounds, within-trial unit budgets and contribution reconciliation"
+  ],
+  "result_files": [
+    {
+      "path": "results/demo_case_results.json",
+      "sha256": "e49989b6459f98f551e312adfd6447a803ef850b90483025d267d64a96ef4d13"
+    },
+    {
+      "path": "results/importance_case_results.json",
+      "sha256": "aa998299a98ff5ba3cf51ad022a0b0159461a7f7b896e60b79e1b2f80b5e2e69"
+    },
+    {
+      "path": "results/importance_per_trial.json",
+      "sha256": "75708c23d9e03ebbfc2a91dd3ba606076b3b2e75ddeafc5e78f8a103c24ce324"
+    },
+    {
+      "path": "results/importance_test.json",
+      "sha256": "47c0cb148453d5c7bcd98a6ab853758115ccc324ae9180fdbafa8311977bc1e1"
+    },
+    {
+      "path": "results/importance_test_plan.json",
+      "sha256": "372344020ce9fc9de152de4647d8a57aa6f56281d7dfaffc5a9927a52fd9c377"
+    },
+    {
+      "path": "results/importance_validation.json",
+      "sha256": "98cb8871790b699e8aed13cbd23e4bbdf7147de26152b5a8f9e650711fbb80a5"
+    },
+    {
+      "path": "results/retrieval/biobert_neighbors.parquet",
+      "sha256": "4ba96abb4819da45fca10885ea0c8c53d59f97ec0c72946bb7bf7a244b1c0f6b"
+    },
+    {
+      "path": "results/retrieval/biobert_run.json",
+      "sha256": "6bc620ed51f273534d081db36f8ddb6d569a5f22fe57aa7ac2589fb275eb1f11"
+    },
+    {
+      "path": "results/retrieval/biolord_neighbors.parquet",
+      "sha256": "ddf932a99d263fcf1c6258a6a04171ecc79876bfea06f123a92d64d10a1970e4"
+    },
+    {
+      "path": "results/retrieval/biolord_run.json",
+      "sha256": "12611f2cac80b038566dac10c44343749bb2ee00e25977d3aea1a2894f0151a6"
+    },
+    {
+      "path": "results/retrieval/bm25_neighbors.parquet",
+      "sha256": "9d90c9167c4c251b91db73e936e60dfa42c4e4cb127259a4dd5b60e97b55ccfc"
+    },
+    {
+      "path": "results/retrieval/bm25_run.json",
+      "sha256": "555df137b7d30f614b82772570dadcc31d4628097aae0acca14acd0a0a170f32"
+    },
+    {
+      "path": "results/retrieval/mpnet_neighbors.parquet",
+      "sha256": "0605729c8b2a6c1bc8c2b7577bc36f65fd115a94baf17c89b27cc9f3bd20c28c"
+    },
+    {
+      "path": "results/retrieval/mpnet_run.json",
+      "sha256": "0e774300987e091eb2c6d346837cf95b353f4e3b0ecaedae373973cb573edfc6"
+    },
+    {
+      "path": "results/retrieval/tfidf_neighbors.parquet",
+      "sha256": "64e4b8b082f44535881955bf5e93b4f45d7ecedf9bfe2a1673d39851ff13fa26"
+    },
+    {
+      "path": "results/retrieval/tfidf_run.json",
+      "sha256": "6259c8a245d4ab9d22494cf6cab01b930103ef3a116689c3ea924727b1de832f"
+    },
+    {
+      "path": "results/retrieval_checks.json",
+      "sha256": "323f69bba75940ed753c44844f962c2f4dfec3a3557ab9572e2f09a796d1bce4"
+    },
+    {
+      "path": "results/software_tests.xml",
+      "sha256": "dc20f642310f897eb37106dc999ef4a85271f51c20bb07d1acc927c87780aad3"
+    },
+    {
+      "path": "results/summary_metrics.json",
+      "sha256": "f0bf7f4881c3b58f7999a640ca5000ba3b316901b9d17f29a82e9542f2dc81ad"
+    },
+    {
+      "path": "results/test_deferred_cases.json",
+      "sha256": "a7cba1c1a1a36b8889d3865b7f29c44261a2de1a9016768657b1b7f0d92e13ed"
+    }
+  ],
+  "report_files": [
+    {
+      "path": "final_report.tex",
+      "sha256": "3b1e067fcd3b900fa3461befc4e631f561f394dd862e6b406a18a062a29f54bf"
+    },
+    {
+      "path": "final_report.pdf",
+      "sha256": "92feec789946df7ddec77d8613210313206b91525c1c33d6de768160ef8664a1"
+    },
+    {
+      "path": "neurips_2025.sty",
+      "sha256": "67a960f35da6fecb5a0ce0202fa400459f4c8bb6c294f1a3fdd82fbbd39244c2"
+    },
+    {
+      "path": "case_results.html",
+      "sha256": "f87aa6e3abdf2b130a403986a2211a9934b200502558b27d59790c1d9653b092"
+    },
+    {
+      "path": "figures/paired_error_intervals.pdf",
+      "sha256": "da65fba6c2a6f6453db82e7de5fb1974b419ad58632685746cafddca45c2a21b"
+    }
+  ],
+  "formatting": {
+    "style": "Official NeurIPS 2025, preprint mode with project-report notice",
+    "style_source": "https://media.neurips.cc/Conferences/NeurIPS2025/Styles.zip",
+    "palette": "monochrome",
+    "page_count": 8,
+    "note": "Formatting change only; numerical results and case data retained."
+  }
+}

@@ -1,0 +1,269 @@
+{
+  "checks": [
+    {
+      "model": "tfidf",
+      "queries": 3537,
+      "rows": 17685,
+      "distinct_cross_trial_top5": true,
+      "finite_scores": true,
+      "repeat_ranked_ids_and_scores_match": true,
+      "saved_metadata": {
+        "corpus": "/Users/jonathanma/Desktop/Projects/trialign/data/processed/trial100_v1.parquet",
+        "criteria": 3537,
+        "development_only": null,
+        "embedding_dtype": "float32",
+        "embedding_format": "csr",
+        "embedding_shape": [
+          3537,
+          15996
+        ],
+        "human_review_complete": null,
+        "model": "tfidf",
+        "model_revision": null,
+        "neighbors": 17685,
+        "runtime_seconds": 5.001007250044495,
+        "seed": 20261011,
+        "source_sha256": "88dcf453843bd7ecaf6d922ae81137c14a22acea35d49dd4658791929113b0f3",
+        "text_field": "comparison_text",
+        "top_k": 5,
+        "trials": 100
+      }
+    },
+    {
+      "model": "mpnet",
+      "queries": 3537,
+      "rows": 17685,
+      "distinct_cross_trial_top5": true,
+      "finite_scores": true,
+      "repeat_ranked_ids_and_scores_match": true,
+      "saved_metadata": {
+        "batch_size": 16,
+        "corpus": "/Users/jonathanma/Desktop/Projects/trialign/data/processed/trial100_v1.parquet",
+        "criteria": 3537,
+        "development_only": null,
+        "device": "cpu",
+        "embedding_dtype": "float32",
+        "embedding_format": "dense",
+        "embedding_shape": [
+          3537,
+          768
+        ],
+        "human_review_complete": null,
+        "model": "sentence-transformers/all-mpnet-base-v2",
+        "model_revision": "e8c3b32edf5434bc2275fc9bab85f82640a19130",
+        "neighbors": 17685,
+        "normalized": true,
+        "revision_status": "user_supplied; not independently resolved",
+        "runtime_seconds": 50.262619875138626,
+        "seed": 20261011,
+        "source_sha256": "88dcf453843bd7ecaf6d922ae81137c14a22acea35d49dd4658791929113b0f3",
+        "text_field": "comparison_text",
+        "top_k": 5,
+        "trials": 100
+      }
+    },
+    {
+      "model": "biolord",
+      "queries": 3537,
+      "rows": 17685,
+      "distinct_cross_trial_top5": true,
+      "finite_scores": true,
+      "repeat_ranked_ids_and_scores_match": true,
+      "saved_metadata": {
+        "batch_size": 16,
+        "corpus": "/Users/jonathanma/Desktop/Projects/trialign/data/processed/trial100_v1.parquet",
+        "criteria": 3537,
+        "development_only": null,
+        "device": "cpu",
+        "embedding_dtype": "float32",
+        "embedding_format": "dense",
+        "embedding_shape": [
+          3537,
+          768
+        ],
+        "human_review_complete": null,
+        "model": "FremyCompany/BioLORD-2023",
+        "model_revision": "167aab527b238a50ca65224e6319215d2ff4fc9f",
+        "neighbors": 17685,
+        "normalized": true,
+        "revision_status": "user_supplied; not independently resolved",
+        "runtime_seconds": 40.83439058298245,
+        "seed": 20261011,
+        "source_sha256": "88dcf453843bd7ecaf6d922ae81137c14a22acea35d49dd4658791929113b0f3",
+        "text_field": "comparison_text",
+        "top_k": 5,
+        "trials": 100
+      }
+    },
+    {
+      "model": "bm25",
+      "queries": 3537,
+      "rows": 17685,
+      "distinct_cross_trial_top5": true,
+      "finite_scores": true,
+      "repeat_ranked_ids_and_scores_match": null,
+      "saved_metadata": {
+        "corpus": "/Users/jonathanma/Desktop/Projects/trialign/data/processed/trial100_v1.parquet",
+        "corpus_sha256": "8d194ef308bc55e5e05ce80d455633a03e225672e0e69b8abddcb762f3bad158",
+        "criteria": 3537,
+        "development_only": null,
+        "document_features_usage": "normalized visualization features; not cosine ranking",
+        "human_review_complete": null,
+        "idf": "log(1 + (N-df+0.5)/(df+0.5))",
+        "model": "bm25",
+        "model_revision": "bm25-okapi-1",
+        "neighbors": 17685,
+        "parameters": {
+          "b": 0.75,
+          "k1": 1.5
+        },
+        "query_term_frequency": "binary",
+        "runtime_seconds": 5.112748958170414,
+        "score_type": "raw_directional_bm25",
+        "seed": 20261011,
+        "source_sha256": "88dcf453843bd7ecaf6d922ae81137c14a22acea35d49dd4658791929113b0f3",
+        "text_field": "comparison_text",
+        "tokenizer": "lowercase_word_unigrams_including_single_characters",
+        "top_k": 5,
+        "trials": 100
+      }
+    },
+    {
+      "model": "biobert",
+      "queries": 3537,
+      "rows": 17685,
+      "distinct_cross_trial_top5": true,
+      "finite_scores": true,
+      "repeat_ranked_ids_and_scores_match": null,
+      "saved_metadata": {
+        "batch_size": 16,
+        "corpus": "/Users/jonathanma/Desktop/Projects/trialign/data/processed/trial100_v1.parquet",
+        "criteria": 3537,
+        "development_only": null,
+        "device": "cpu",
+        "embedding_dtype": "float32",
+        "embedding_format": "dense",
+        "embedding_shape": [
+          3537,
+          768
+        ],
+        "human_review_complete": null,
+        "max_seq_length": 512,
+        "model": "dmis-lab/biobert-v1.1",
+        "model_revision": "551ca18efd7f052c8dfa0b01c94c2a8e68bc5488",
+        "neighbors": 17685,
+        "normalized": true,
+        "pooling": "masked-mean-excluding-special-tokens-l2-v1",
+        "revision_status": "pinned_immutable_revision",
+        "runtime_seconds": 36.080056166276336,
+        "seed": 20261011,
+        "source_sha256": "88dcf453843bd7ecaf6d922ae81137c14a22acea35d49dd4658791929113b0f3",
+        "text_field": "comparison_text",
+        "top_k": 5,
+        "trials": 100
+      }
+    }
+  ],
+  "archived_validation": {
+    "created_at": "2026-11-08T21:21:16.211937+00:00",
+    "corpus_sha256": "8d194ef308bc55e5e05ce80d455633a03e225672e0e69b8abddcb762f3bad158",
+    "criteria": 3537,
+    "trials": 100,
+    "top_k": 5,
+    "device": "cpu",
+    "dense_batch_size": 16,
+    "platform": "Darwin arm64",
+    "python_version": "3.12.14",
+    "dependencies": {
+      "torch": "2.15.0",
+      "transformers": "5.22.2",
+      "sentence-transformers": "5.7.0",
+      "numpy": "2.5.4",
+      "scikit-learn": "1.9.1",
+      "scipy": "1.18.1"
+    },
+    "interpretation": "Implementation and repeatability checks only. Clinical retrieval relevance has not been measured.",
+    "models": [
+      {
+        "name": "tfidf",
+        "model": "tfidf",
+        "revision": null,
+        "query_count": 3537,
+        "neighbor_rows": 17685,
+        "first_runtime_seconds": 5.001007250044495,
+        "repeat_runtime_seconds": 4.752745459089056,
+        "embedding_shape": [
+          3537,
+          15996
+        ],
+        "ranked_ids_identical": true,
+        "scores_within_tolerance": true,
+        "normalized": true,
+        "cross_trial_only": true,
+        "five_distinct_candidates_per_query": true
+      },
+      {
+        "name": "mpnet",
+        "model": "sentence-transformers/all-mpnet-base-v2",
+        "revision": "e8c3b32edf5434bc2275fc9bab85f82640a19130",
+        "query_count": 3537,
+        "neighbor_rows": 17685,
+        "first_runtime_seconds": 50.262619875138626,
+        "repeat_runtime_seconds": 28.58318916708231,
+        "embedding_shape": [
+          3537,
+          768
+        ],
+        "ranked_ids_identical": true,
+        "scores_within_tolerance": true,
+        "normalized": true,
+        "cross_trial_only": true,
+        "five_distinct_candidates_per_query": true,
+        "downloaded_snapshot_revision": "e8c3b32edf5434bc2275fc9bab85f82640a19130"
+      },
+      {
+        "name": "biolord",
+        "model": "FremyCompany/BioLORD-2023",
+        "revision": "167aab527b238a50ca65224e6319215d2ff4fc9f",
+        "query_count": 3537,
+        "neighbor_rows": 17685,
+        "first_runtime_seconds": 40.83439058298245,
+        "repeat_runtime_seconds": 28.299581333063543,
+        "embedding_shape": [
+          3537,
+          768
+        ],
+        "ranked_ids_identical": true,
+        "scores_within_tolerance": true,
+        "normalized": true,
+        "cross_trial_only": true,
+        "five_distinct_candidates_per_query": true,
+        "downloaded_snapshot_revision": "167aab527b238a50ca65224e6319215d2ff4fc9f"
+      }
+    ],
+    "cross_model_overlap": [
+      {
+        "models": [
+          "tfidf",
+          "mpnet"
+        ],
+        "mean_shared_candidates_out_of_5": 1.6423522759400622
+      },
+      {
+        "models": [
+          "tfidf",
+          "biolord"
+        ],
+        "mean_shared_candidates_out_of_5": 1.4676279332767883
+      },
+      {
+        "models": [
+          "mpnet",
+          "biolord"
+        ],
+        "mean_shared_candidates_out_of_5": 2.406559230986712
+      }
+    ]
+  },
+  "quality_claim": "Behavior/repeatability only; no clinical relevance labels evaluated."
+}

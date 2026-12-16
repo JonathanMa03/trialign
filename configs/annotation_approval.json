@@ -1,0 +1,29 @@
+{
+  "schema": "trialign-human-approval-1",
+  "confirmation_date": "2026-12-16",
+  "confirmation_source": "Project owner confirmation in the project conversation",
+  "owner_statement": "both the pair workbook and importance snapshot have been human approved",
+  "reviewer_identities": "Not provided in the confirmation",
+  "expert_clinical_adjudication_claimed": false,
+  "approval_timing": "Confirmation recorded after the reported model evaluation; historical training files and per-row review fields are preserved unchanged.",
+  "files": [
+    {
+      "dataset": "pair_labels",
+      "path": "data/current/reviews/pair_relationship_review.xlsx",
+      "sha256": "565fc5dc82debb3ab62672689033bef496ad70a77b82f8f1d659547750f8ed42",
+      "approval_status": "human_approved",
+      "scope": "Populated reference labels in this exact workbook; missing numerical targets remain deferred."
+    },
+    {
+      "dataset": "importance_labels",
+      "path": "docs/logging/importance_ai_pilot_2026-12-02/training_workbook_snapshot.xlsx",
+      "sha256": "30e5ca1568ad06695240866a9b0b658169a68774a3118ee841ca113bbb7fd3b1",
+      "approval_status": "human_approved",
+      "scope": "Populated reference labels in this exact workbook; missing numerical targets remain deferred."
+    }
+  ],
+  "limitations": [
+    "Human approval does not establish clinical calibration, population overlap or expert inter-rater agreement.",
+    "No new labels, model fitting, test tuning or blind evaluation are implied by this confirmation."
+  ]
+}

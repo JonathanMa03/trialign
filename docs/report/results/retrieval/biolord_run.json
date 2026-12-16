@@ -1,0 +1,25 @@
+{
+  "batch_size": 16,
+  "corpus": "/Users/jonathanma/Desktop/Projects/trialign/data/processed/trial100_v1.parquet",
+  "criteria": 3537,
+  "development_only": null,
+  "device": "cpu",
+  "embedding_dtype": "float32",
+  "embedding_format": "dense",
+  "embedding_shape": [
+    3537,
+    768
+  ],
+  "human_review_complete": null,
+  "model": "FremyCompany/BioLORD-2023",
+  "model_revision": "167aab527b238a50ca65224e6319215d2ff4fc9f",
+  "neighbors": 17685,
+  "normalized": true,
+  "revision_status": "user_supplied; not independently resolved",
+  "runtime_seconds": 40.83439058298245,
+  "seed": 20261011,
+  "source_sha256": "88dcf453843bd7ecaf6d922ae81137c14a22acea35d49dd4658791929113b0f3",
+  "text_field": "comparison_text",
+  "top_k": 5,
+  "trials": 100
+}

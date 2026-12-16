@@ -1,0 +1,135 @@
+{
+  "partition": "validation",
+  "label_description": "Human-approved non-expert importance labels; no independent expert clinical adjudication",
+  "same_cohort_verified": true,
+  "metrics": {
+    "Constant": {
+      "rows": 347,
+      "trials": 15,
+      "mae": 0.11188273444821087,
+      "rmse": 0.14527351041278191,
+      "macro_trial_mae": 0.11382285088624843,
+      "macro_within_trial_spearman": null,
+      "trials_with_defined_spearman": 0,
+      "baselines": {
+        "equal_importance_1": {
+          "mae": 0.24250720461095102,
+          "rmse": 0.2819768625413183
+        },
+        "training_mean": {
+          "mae": 0.11188273444821087,
+          "rmse": 0.14527351041278191
+        }
+      },
+      "within_0.1": 0.5561959654178674,
+      "median_absolute_error": 0.08741330069359443
+    },
+    "TF-IDF + ridge": {
+      "rows": 347,
+      "trials": 15,
+      "mae": 0.10110121113904665,
+      "rmse": 0.13285551293229445,
+      "macro_trial_mae": 0.10270834594753983,
+      "macro_within_trial_spearman": 0.3240298676920351,
+      "trials_with_defined_spearman": 15,
+      "baselines": {
+        "equal_importance_1": {
+          "mae": 0.24250720461095102,
+          "rmse": 0.2819768625413183
+        },
+        "training_mean": {
+          "mae": 0.11188273444821087,
+          "rmse": 0.14527351041278191
+        }
+      },
+      "within_0.1": 0.5821325648414986,
+      "median_absolute_error": 0.08509687870051219
+    },
+    "Frozen MPNet + ridge": {
+      "rows": 347,
+      "trials": 15,
+      "mae": 0.1061346844706137,
+      "rmse": 0.14070510591184804,
+      "macro_trial_mae": 0.10581222719551046,
+      "macro_within_trial_spearman": 0.2559671714575332,
+      "trials_with_defined_spearman": 15,
+      "baselines": {
+        "equal_importance_1": {
+          "mae": 0.24250720461095102,
+          "rmse": 0.2819768625413183
+        },
+        "training_mean": {
+          "mae": 0.11188273444821087,
+          "rmse": 0.14527351041278191
+        }
+      },
+      "within_0.1": 0.5648414985590778,
+      "median_absolute_error": 0.08380795240402217
+    },
+    "Fine-tuned MPNet": {
+      "rows": 347,
+      "trials": 15,
+      "mae": 0.09560786163772561,
+      "rmse": 0.12728899061773188,
+      "macro_trial_mae": 0.09487231844450306,
+      "macro_within_trial_spearman": 0.44174772158495046,
+      "trials_with_defined_spearman": 15,
+      "baselines": {
+        "equal_importance_1": {
+          "mae": 0.24250720461095102,
+          "rmse": 0.2819768625413183
+        },
+        "training_mean": {
+          "mae": 0.11188273444821087,
+          "rmse": 0.14527351041278191
+        }
+      },
+      "within_0.1": 0.6080691642651297,
+      "median_absolute_error": 0.08029781103134159
+    }
+  },
+  "macro_trial_mae_intervals": {
+    "Constant": [
+      0.09796677287171544,
+      0.13482381809877486
+    ],
+    "TF-IDF + ridge": [
+      0.08973601914904325,
+      0.11792191324194297
+    ],
+    "Frozen MPNet + ridge": [
+      0.09138998729401343,
+      0.1242098613075451
+    ],
+    "Fine-tuned MPNet": [
+      0.08145070243980553,
+      0.10959585592114084
+    ]
+  },
+  "paired_comparisons": {
+    "Constant": {
+      "macro_trial_mae_difference": -0.018950532441745372,
+      "paired_cluster_bootstrap_95_interval": [
+        -0.03817226708061954,
+        -0.0006332150207520296
+      ]
+    },
+    "TF-IDF + ridge": {
+      "macro_trial_mae_difference": -0.007836027503036806,
+      "paired_cluster_bootstrap_95_interval": [
+        -0.022991331028106163,
+        0.006541469668553953
+      ]
+    },
+    "Frozen MPNet + ridge": {
+      "macro_trial_mae_difference": -0.010939908751007421,
+      "paired_cluster_bootstrap_95_interval": [
+        -0.0255950228924398,
+        0.0044644074189436455
+      ]
+    }
+  },
+  "bootstrap": "10000 resamples of trial-family groups (one corpus trial per group), seed 20261202; descriptive intervals for fixed models and reviewed labels, not clinical calibration.",
+  "approval_record": "configs/annotation_approval.json",
+  "approval_confirmation_date": "2026-12-16"
+}
